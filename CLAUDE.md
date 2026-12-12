@@ -1,0 +1,66 @@
+# Trading-new: house rules
+
+Daily-bar algo trading system for an **IBKR paper account**, built from Netherlands (EU retail).
+Structure follows the "Alpha" framework: Architecture → Logic → Proof → Harness → Adapt.
+
+## Settings
+All tunable values live in `config/settings.toml`; tickers (Yahoo + IBKR contract) and research lists in `config/universe.toml`; books the scout/lab add in `config/auto_books.toml` (written only via `src/config.py`). `load_settings()` merges the three (a key in two files is an error). Code reads them from there; never hard-code a ticker, date or cost. See `docs/ARCHITECTURE.md` for processes, writers and safety layers.
+All bot times are **Netherlands time** (`bot.timezone = "Europe/Amsterdam"`): market 09:00–17:30, morning check 09:15, evening run 18:15.
+US stocks trade 15:30–22:00 NL: afternoon fill/stop check 15:45, US evening run 22:15.
+Books in `logs/state.json`: `core` (40%), `sleeve` (ETF breakout, 2 x 10%), `us_rs` (Nasdaq-100 relative strength, 5 x 6%), `us` (Nasdaq-100 breakout, 4 x 6%), `eu` (EU dip-buy, watch only since 2026-12-11), `eu_rs` (71 EU large caps relative strength, 3 x 5%, basket `eu50`).
+**Focus is the US market (user, 2026-12-11).** Rules tried for it: `rs_leader` passed training + lock (traded); `rsi2` failed training (dropped).
+**Sizing (user decision 2026-12-11): the tested sizing** (core 70%, ETF slots 10%, stock slots 5%). The 1% per-buy rule of 2026-12-09 was dropped: it kept ~95% in cash (0.4%/yr vs 13.9%/yr, 2022-24 training). `risk.max_order_weight` (75%) stays as a backstop against a runaway order, enforced in decide.py and as a hard gate in risk_check.
+**Evening review** (`src/bots/review.py`, 23:30 weekdays): read-only daily digest to the phone + `reports/review/<day>.md`.
+`[equity.sp500]` is watch only (`trade = false`): it failed the training funnel.
+Stock sleeves (`[equity.*]`) only use idle cash: `bot.max_gross` caps the whole account; core and ETF sleeve go first.
+
+## Rules for every change
+1. **Never open, print, log or edit `.env`.** It holds IBKR connection details and Telegram tokens. Use `.env.example` for the shape.
+2. **Paper only.** No code path may place an order unless `broker.mode = "paper"` and the connected account id starts with `DU`.
+3. **One source of signals.** Strategy rules live in `src/signals.py` only. The backtest and the live bot both import from it.
+4. **Signal at close, trade at next open.** A signal computed from day *t* data fills at day *t+1* open. No exceptions.
+5. **Costs always on.** Use `costs.cost_per_side` from settings in every backtest.
+6. **Train vs locked test.** Choose assets, rules and settings using the training window only. The locked window (`windows.lock_start` onward) runs once per strategy. Its result is written to `results/lock/` and the run refuses to repeat unless `--force` is passed. A failed locked test removes the strategy; it is never tuned to pass.
+7. **Seven checks before a strategy is accepted:** costs, next-open fills, recent data (2022+), locked test, return per drawdown, enough trades, neighbors also work.
+8. **Test the tester.** `pytest` must pass (planted edge, pure noise, look-ahead guard) before trusting any backtest.
+9. **No rule changes because of one bad week.**
+10. **EU retail constraint:** US-listed ETFs (SPY, QQQ, GLD…) can't be bought; use UCITS equivalents (CSPX, CNDX, IGLN…).
+
+## Layout
+```
+config/settings.toml   your settings: windows, costs, rules, books, risk, broker, bot times (only you edit it)
+config/universe.toml   every ticker (Yahoo symbol + IBKR contract) and the research basket lists
+config/auto_books.toml books added by the scout (after your Approve) and the algo lab
+src/baskets.py         every basket (list, price folder, result suffix, run) in one place
+src/data.py            download + cache daily bars (data/raw/*.csv)
+src/signals.py         strategy rules (shared by backtest and bot)
+src/backtest.py        engine: next-open fills, costs, metrics, look-ahead guard
+src/run_core.py        core strategy study: train, neighbors, locked test
+src/sleeves.py         sleeve funnel (basket per idea) + locked test
+src/history.py         history test: every strategy on 2015-2021 (never used to choose anything), year by year;
+                       prices in data/long/ (2013+); also the gate the scout and the algo lab apply before a locked test
+src/intraday.py        intraday study (hourly bars, US stocks): train 2024-25, lock 2026; orb, rsi_dip and gap_reversal all failed training 2026-12-09
+src/ath.py             all-time-high breakout study (user rule: +1% over ATH, +15% target, 5% trailing stop); failed training 2026-12-09
+src/account.py         whole account backtest: core 70% + 3 breakout slots
+src/decide.py          tonight's decisions for the live bot (same rules/order as account.py)
+src/broker.py          IBKRBroker (paper) + FakeBroker (tests, offline dry runs)
+src/bot.py             trader (evening / us-evening) + guard (morning) + pause / status / trim-core
+src/bots/              the scheduled bots: registry.py (who runs when), data_bot.py, scanner.py, watchdog.py,
+                       live.py (always-on executor in market hours: fills, stops, one gap retry; no new decisions)
+docs/HOW_IT_WORKS.md   plain-language overview of the bots, books and safety rules
+docs/ARCHITECTURE.md   layers, processes, who writes which file, safety layers, how to add a rule/basket/bot
+src/bots/review.py     23:30 read-only digest · scout.py safe fixes + rule proposals · lab.py algo lab (auto rules)
+src/notify.py          Telegram phone alerts (token + chat id in .env)
+src/tick.py            scheduler, started every 15 min by Windows Task Scheduler (acts every 15 min in market hours, 30 otherwise) ("Trading-new bot tick"): runs due bots in order
+src/ibkr_check.py      read-only IBKR paper connection check
+tests/                 backtester, sleeve, account and bot checks
+logs/state.json        what the bot thinks it owns (bot book: cash, core, sleeves, pending orders)
+PAUSE                  if this file exists: no new sleeve trades (core + exits still run)
+results/ reports/ logs/
+```
+
+## Environment
+Python venv lives outside OneDrive to avoid syncing thousands of files:
+`%USERPROFILE%\.venvs\trading-new\Scripts\python.exe`
+Run: `& "$env:USERPROFILE\.venvs\trading-new\Scripts\python.exe" -m pytest` (from the project folder; quiet output via `pytest.ini`).
+Study scripts (`src.run_core`, `src.sleeves`, `src.account`) take `--brief`: prefer it; full tables are still saved to `results/`.

@@ -1,0 +1,29 @@
+# --- secrets: NEVER upload -------------------------------------------------
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+credentials*.json
+.claude/settings.local.json
+
+# --- personal account data (balances, orders, fills, nightly reviews) ------
+logs/
+reports/
+PAUSE
+
+# --- big or generated: rebuilt by the scripts ------------------------------
+data/
+results/
+bot-workflow-film/
+config/*.tmp
+config/*.lock
+*.tmp
+*.lock
+
+# --- Python / tools --------------------------------------------------------
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/

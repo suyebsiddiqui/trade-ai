@@ -1,0 +1,7 @@
+pandas
+numpy
+yfinance
+ib_async
+python-dotenv
+pytest
+matplotlib

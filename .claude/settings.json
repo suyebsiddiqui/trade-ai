@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./data/**)",
+      "Read(./results/**/*.csv)",
+      "Read(./logs/watchlist.json)",
+      "Read(./logs/radar_us.json)",
+      "Read(./bot-workflow-film/node_modules/**)",
+      "Read(./bot-workflow-film/out/**)"
+    ]
+  }
+}

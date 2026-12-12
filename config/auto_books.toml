@@ -1,0 +1,2 @@
+# Books added automatically by the scout (after your Approve + a passed locked test) and the algo lab.
+# Written only through src/config.py (locked, atomic). Same format as [equity.*] in settings.toml.

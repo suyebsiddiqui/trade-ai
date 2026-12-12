@@ -1,0 +1,3069 @@
+# Tickers and research lists, split out of settings.toml on 2026-12-11 (machine-maintained data).
+# [universe.X]: how each ticker is priced (Yahoo) and traded (IBKR contract). [research.*]: basket lists.
+
+# UCITS ETFs on the London Stock Exchange, traded in USD (EU retail can't buy US-listed ETFs: PRIIPs/KID rule).
+# yahoo = ticker for data, ibkr = how IBKR identifies the same instrument.
+[universe.CNDX]
+yahoo = "CNDX.L"
+ibkr = { symbol = "CNDX", exchange = "LSEETF", currency = "USD", secType = "STK" }
+role = "core_risk"              # Nasdaq-100 (UCITS equivalent of QQQ)
+
+[universe.CSPX]
+yahoo = "CSPX.L"
+ibkr = { symbol = "CSPX", exchange = "LSEETF", currency = "USD", secType = "STK" }
+role = "benchmark"              # S&P 500 (UCITS equivalent of SPY)
+
+[universe.IGLN]
+yahoo = "IGLN.L"
+ibkr = { symbol = "IGLN", exchange = "LSEETF", currency = "USD", secType = "STK" }
+role = "core_safe"              # physical gold
+
+[universe.IB01]
+yahoo = "IB01.L"
+ibkr = { symbol = "IB01", exchange = "LSEETF", currency = "USD", secType = "STK" }
+role = "cash_proxy"             # 0-1 year US Treasury bills
+
+# --- sleeve candidates (all iShares/SPDR UCITS on LSE, USD; median volume > 40k shares/day) ---
+[universe.IWDA]
+yahoo = "IWDA.L"
+ibkr = { symbol = "IWDA", exchange = "LSEETF", currency = "USD", secType = "STK" }
+role = "sleeve"                 # MSCI World
+[universe.EIMI]
+yahoo = "EIMI.L"
+ibkr = { symbol = "EIMI", exchange = "LSEETF", currency = "USD", secType = "STK" }
+role = "sleeve"                 # Emerging markets
+[universe.R2US]
+yahoo = "R2US.L"
+ibkr = { symbol = "R2US", exchange = "LSEETF", currency = "USD", secType = "STK" }
+role = "sleeve"                 # US small caps (Russell 2000)
+[universe.IUIT]
+yahoo = "IUIT.L"
+ibkr = { symbol = "IUIT", exchange = "LSEETF", currency = "USD", secType = "STK" }
+role = "sleeve"                 # S&P 500 Info Tech
+[universe.IUFS]
+yahoo = "IUFS.L"
+ibkr = { symbol = "IUFS", exchange = "LSEETF", currency = "USD", secType = "STK" }
+role = "sleeve"                 # S&P 500 Financials
+[universe.IUHC]
+yahoo = "IUHC.L"
+ibkr = { symbol = "IUHC", exchange = "LSEETF", currency = "USD", secType = "STK" }
+role = "sleeve"                 # S&P 500 Health Care
+[universe.IUES]
+yahoo = "IUES.L"
+ibkr = { symbol = "IUES", exchange = "LSEETF", currency = "USD", secType = "STK" }
+role = "sleeve"                 # S&P 500 Energy
+[universe.IUCD]
+yahoo = "IUCD.L"
+ibkr = { symbol = "IUCD", exchange = "LSEETF", currency = "USD", secType = "STK" }
+role = "sleeve"                 # S&P 500 Consumer Discretionary
+[universe.IUCS]
+yahoo = "IUCS.L"
+ibkr = { symbol = "IUCS", exchange = "LSEETF", currency = "USD", secType = "STK" }
+role = "sleeve"                 # S&P 500 Consumer Staples
+[universe.IUIS]
+yahoo = "IUIS.L"
+ibkr = { symbol = "IUIS", exchange = "LSEETF", currency = "USD", secType = "STK" }
+role = "sleeve"                 # S&P 500 Industrials
+[universe.IUUS]
+yahoo = "IUUS.L"
+ibkr = { symbol = "IUUS", exchange = "LSEETF", currency = "USD", secType = "STK" }
+role = "sleeve"                 # S&P 500 Utilities
+[universe.IUMS]
+yahoo = "IUMS.L"
+ibkr = { symbol = "IUMS", exchange = "LSEETF", currency = "USD", secType = "STK" }
+role = "sleeve"                 # S&P 500 Materials
+[universe.IUCM]
+yahoo = "IUCM.L"
+ibkr = { symbol = "IUCM", exchange = "LSEETF", currency = "USD", secType = "STK" }
+role = "sleeve"                 # S&P 500 Communication
+[universe.IDTL]
+yahoo = "IDTL.L"
+ibkr = { symbol = "IDTL", exchange = "LSEETF", currency = "USD", secType = "STK" }
+role = "sleeve"                 # US Treasuries 20+ years
+[universe.ISLN]
+yahoo = "ISLN.L"
+ibkr = { symbol = "ISLN", exchange = "LSEETF", currency = "USD", secType = "STK" }
+role = "sleeve"                 # Physical silver
+[universe.SEMI]
+yahoo = "SEMI.AS"               # USD line on Euronext Amsterdam (SEMI.L on Yahoo is the GBP line)
+ibkr = { symbol = "SEMI", exchange = "AEB", currency = "USD", secType = "STK" }
+role = "sleeve"                 # Semiconductors, ISIN IE000I8KRLL9 (history from Aug 2021)
+
+# --- European stocks for the stock sleeve: EUR, all trade 09:00-17:30 NL (Euronext Amsterdam/Paris, Xetra) ---
+[universe.ASML]
+yahoo = "ASML.AS"
+ibkr = { symbol = "ASML", exchange = "AEB", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "stock_sleeve"            # ASML (chips equipment)
+[universe.SHELL]
+yahoo = "SHELL.AS"
+ibkr = { symbol = "SHELL", exchange = "AEB", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "stock_sleeve"            # Shell (energy)
+[universe.ADYEN]
+yahoo = "ADYEN.AS"
+ibkr = { symbol = "ADYEN", exchange = "AEB", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "stock_sleeve"            # Adyen (payments)
+[universe.INGA]
+yahoo = "INGA.AS"
+ibkr = { symbol = "INGA", exchange = "AEB", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "stock_sleeve"            # ING (bank)
+[universe.PRX]
+yahoo = "PRX.AS"
+ibkr = { symbol = "PRX", exchange = "AEB", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "stock_sleeve"            # Prosus (tech holding)
+[universe.HEIA]
+yahoo = "HEIA.AS"
+ibkr = { symbol = "HEIA", exchange = "AEB", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "stock_sleeve"            # Heineken (beer)
+[universe.AD]
+yahoo = "AD.AS"
+ibkr = { symbol = "AD", exchange = "AEB", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "stock_sleeve"            # Ahold Delhaize (supermarkets)
+[universe.WKL]
+yahoo = "WKL.AS"
+ibkr = { symbol = "WKL", exchange = "AEB", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "stock_sleeve"            # Wolters Kluwer (information)
+[universe.PHIA]
+yahoo = "PHIA.AS"
+ibkr = { symbol = "PHIA", exchange = "AEB", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "stock_sleeve"            # Philips (health tech)
+[universe.SAP]
+yahoo = "SAP.DE"
+ibkr = { symbol = "SAP", exchange = "IBIS", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "stock_sleeve"            # SAP (software)
+[universe.SIE]
+yahoo = "SIE.DE"
+ibkr = { symbol = "SIE", exchange = "IBIS", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "stock_sleeve"            # Siemens (industrials)
+[universe.ALV]
+yahoo = "ALV.DE"
+ibkr = { symbol = "ALV", exchange = "IBIS", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "stock_sleeve"            # Allianz (insurance)
+[universe.DTE]
+yahoo = "DTE.DE"
+ibkr = { symbol = "DTE", exchange = "IBIS", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "stock_sleeve"            # Deutsche Telekom (telecom)
+[universe.MC]
+yahoo = "MC.PA"
+ibkr = { symbol = "MC", exchange = "SBF", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "stock_sleeve"            # LVMH (luxury)
+[universe.OR]
+yahoo = "OR.PA"
+ibkr = { symbol = "OR", exchange = "SBF", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "stock_sleeve"            # L'Oreal (cosmetics)
+[universe.TTE]
+yahoo = "TTE.PA"
+ibkr = { symbol = "TTE", exchange = "SBF", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "stock_sleeve"            # TotalEnergies (energy)
+[universe.AIR]
+yahoo = "AIR.PA"
+ibkr = { symbol = "AIR", exchange = "SBF", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "stock_sleeve"            # Airbus (aerospace)
+[universe.SU]
+yahoo = "SU.PA"
+ibkr = { symbol = "SU", exchange = "SBF", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "stock_sleeve"            # Schneider Electric (electrical)
+
+# --- US stocks for the [equity.us] sleeve (Nasdaq-100 members; ASML trades as the Amsterdam line) ---
+[universe.AAPL]
+yahoo = "AAPL"
+ibkr = { symbol = "AAPL", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.AMAT]
+yahoo = "AMAT"
+ibkr = { symbol = "AMAT", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.AMGN]
+yahoo = "AMGN"
+ibkr = { symbol = "AMGN", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.CMCSA]
+yahoo = "CMCSA"
+ibkr = { symbol = "CMCSA", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.INTC]
+yahoo = "INTC"
+ibkr = { symbol = "INTC", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.KLAC]
+yahoo = "KLAC"
+ibkr = { symbol = "KLAC", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.PCAR]
+yahoo = "PCAR"
+ibkr = { symbol = "PCAR", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.CTAS]
+yahoo = "CTAS"
+ibkr = { symbol = "CTAS", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.PAYX]
+yahoo = "PAYX"
+ibkr = { symbol = "PAYX", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.LRCX]
+yahoo = "LRCX"
+ibkr = { symbol = "LRCX", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.ADSK]
+yahoo = "ADSK"
+ibkr = { symbol = "ADSK", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.ROST]
+yahoo = "ROST"
+ibkr = { symbol = "ROST", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.MNST]
+yahoo = "MNST"
+ibkr = { symbol = "MNST", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.MSFT]
+yahoo = "MSFT"
+ibkr = { symbol = "MSFT", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.ADBE]
+yahoo = "ADBE"
+ibkr = { symbol = "ADBE", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.FAST]
+yahoo = "FAST"
+ibkr = { symbol = "FAST", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.CSCO]
+yahoo = "CSCO"
+ibkr = { symbol = "CSCO", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.REGN]
+yahoo = "REGN"
+ibkr = { symbol = "REGN", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.IDXX]
+yahoo = "IDXX"
+ibkr = { symbol = "IDXX", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.VRTX]
+yahoo = "VRTX"
+ibkr = { symbol = "VRTX", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.ODFL]
+yahoo = "ODFL"
+ibkr = { symbol = "ODFL", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.QCOM]
+yahoo = "QCOM"
+ibkr = { symbol = "QCOM", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.GILD]
+yahoo = "GILD"
+ibkr = { symbol = "GILD", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.SNPS]
+yahoo = "SNPS"
+ibkr = { symbol = "SNPS", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.SBUX]
+yahoo = "SBUX"
+ibkr = { symbol = "SBUX", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.INTU]
+yahoo = "INTU"
+ibkr = { symbol = "INTU", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.MCHP]
+yahoo = "MCHP"
+ibkr = { symbol = "MCHP", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.ORLY]
+yahoo = "ORLY"
+ibkr = { symbol = "ORLY", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.COST]
+yahoo = "COST"
+ibkr = { symbol = "COST", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.CPRT]
+yahoo = "CPRT"
+ibkr = { symbol = "CPRT", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.TTWO]
+yahoo = "TTWO"
+ibkr = { symbol = "TTWO", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.AMZN]
+yahoo = "AMZN"
+ibkr = { symbol = "AMZN", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.MSTR]
+yahoo = "MSTR"
+ibkr = { symbol = "MSTR", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.NVDA]
+yahoo = "NVDA"
+ibkr = { symbol = "NVDA", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.BKNG]
+yahoo = "BKNG"
+ibkr = { symbol = "BKNG", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.ISRG]
+yahoo = "ISRG"
+ibkr = { symbol = "ISRG", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.MRVL]
+yahoo = "MRVL"
+ibkr = { symbol = "MRVL", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.ADI]
+yahoo = "ADI"
+ibkr = { symbol = "ADI", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.AEP]
+yahoo = "AEP"
+ibkr = { symbol = "AEP", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.AMD]
+yahoo = "AMD"
+ibkr = { symbol = "AMD", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.ADP]
+yahoo = "ADP"
+ibkr = { symbol = "ADP", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.CDNS]
+yahoo = "CDNS"
+ibkr = { symbol = "CDNS", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.CSX]
+yahoo = "CSX"
+ibkr = { symbol = "CSX", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.HON]
+yahoo = "HON"
+ibkr = { symbol = "HON", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.MAR]
+yahoo = "MAR"
+ibkr = { symbol = "MAR", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.MU]
+yahoo = "MU"
+ibkr = { symbol = "MU", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.XEL]
+yahoo = "XEL"
+ibkr = { symbol = "XEL", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.EXC]
+yahoo = "EXC"
+ibkr = { symbol = "EXC", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.PEP]
+yahoo = "PEP"
+ibkr = { symbol = "PEP", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.ROP]
+yahoo = "ROP"
+ibkr = { symbol = "ROP", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.TER]
+yahoo = "TER"
+ibkr = { symbol = "TER", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.TXN]
+yahoo = "TXN"
+ibkr = { symbol = "TXN", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.WDC]
+yahoo = "WDC"
+ibkr = { symbol = "WDC", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.WMT]
+yahoo = "WMT"
+ibkr = { symbol = "WMT", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.AXON]
+yahoo = "AXON"
+ibkr = { symbol = "AXON", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.MDLZ]
+yahoo = "MDLZ"
+ibkr = { symbol = "MDLZ", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.NFLX]
+yahoo = "NFLX"
+ibkr = { symbol = "NFLX", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.STX]
+yahoo = "STX"
+ibkr = { symbol = "STX", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.ALNY]
+yahoo = "ALNY"
+ibkr = { symbol = "ALNY", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.GOOGL]
+yahoo = "GOOGL"
+ibkr = { symbol = "GOOGL", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.MPWR]
+yahoo = "MPWR"
+ibkr = { symbol = "MPWR", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.DXCM]
+yahoo = "DXCM"
+ibkr = { symbol = "DXCM", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.TMUS]
+yahoo = "TMUS"
+ibkr = { symbol = "TMUS", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.MELI]
+yahoo = "MELI"
+ibkr = { symbol = "MELI", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.KDP]
+yahoo = "KDP"
+ibkr = { symbol = "KDP", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.NBIS]
+yahoo = "NBIS"
+ibkr = { symbol = "NBIS", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.AVGO]
+yahoo = "AVGO"
+ibkr = { symbol = "AVGO", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.FTNT]
+yahoo = "FTNT"
+ibkr = { symbol = "FTNT", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.TSLA]
+yahoo = "TSLA"
+ibkr = { symbol = "TSLA", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.NXPI]
+yahoo = "NXPI"
+ibkr = { symbol = "NXPI", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.FANG]
+yahoo = "FANG"
+ibkr = { symbol = "FANG", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.META]
+yahoo = "META"
+ibkr = { symbol = "META", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.PANW]
+yahoo = "PANW"
+ibkr = { symbol = "PANW", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.WDAY]
+yahoo = "WDAY"
+ibkr = { symbol = "WDAY", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.PYPL]
+yahoo = "PYPL"
+ibkr = { symbol = "PYPL", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.SHOP]
+yahoo = "SHOP"
+ibkr = { symbol = "SHOP", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.LITE]
+yahoo = "LITE"
+ibkr = { symbol = "LITE", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.CCEP]
+yahoo = "CCEP"
+ibkr = { symbol = "CCEP", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.BKR]
+yahoo = "BKR"
+ibkr = { symbol = "BKR", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.PDD]
+yahoo = "PDD"
+ibkr = { symbol = "PDD", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.MRNA]
+yahoo = "MRNA"
+ibkr = { symbol = "MRNA", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.CRWD]
+yahoo = "CRWD"
+ibkr = { symbol = "CRWD", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.DDOG]
+yahoo = "DDOG"
+ibkr = { symbol = "DDOG", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.RKLB]
+yahoo = "RKLB"
+ibkr = { symbol = "RKLB", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.PLTR]
+yahoo = "PLTR"
+ibkr = { symbol = "PLTR", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.ABNB]
+yahoo = "ABNB"
+ibkr = { symbol = "ABNB", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.DASH]
+yahoo = "DASH"
+ibkr = { symbol = "DASH", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.APP]
+yahoo = "APP"
+ibkr = { symbol = "APP", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.CEG]
+yahoo = "CEG"
+ibkr = { symbol = "CEG", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.GEHC]
+yahoo = "GEHC"
+ibkr = { symbol = "GEHC", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.LIN]
+yahoo = "LIN"
+ibkr = { symbol = "LIN", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.ARM]
+yahoo = "ARM"
+ibkr = { symbol = "ARM", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.TRI]
+yahoo = "TRI"
+ibkr = { symbol = "TRI", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.FER]
+yahoo = "FER"
+ibkr = { symbol = "FER", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.ALAB]
+yahoo = "ALAB"
+ibkr = { symbol = "ALAB", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.SNDK]
+yahoo = "SNDK"
+ibkr = { symbol = "SNDK", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.CRWV]
+yahoo = "CRWV"
+ibkr = { symbol = "CRWV", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.SPCX]
+yahoo = "SPCX"
+ibkr = { symbol = "SPCX", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+[universe.HONA]
+yahoo = "HONA"
+ibkr = { symbol = "HONA", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "us_stock"
+
+# --- crypto ETNs (Xetra, EUR): WATCH ONLY, see [equity.crypto] ---
+[universe.VBTC]
+yahoo = "VBTC.DE"
+ibkr = { symbol = "VBTC", exchange = "IBIS", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "crypto_watch"           # VanEck Bitcoin ETN
+[universe.VETH]
+yahoo = "VETH.DE"
+ibkr = { symbol = "VETH", exchange = "IBIS", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "crypto_watch"           # VanEck Ethereum ETN
+[universe.ESOL]
+yahoo = "ESOL.DE"
+ibkr = { symbol = "ESOL", exchange = "IBIS", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "crypto_watch"           # ETC Group Physical Solana
+# The scheduler (Task Scheduler "Trading-new bot tick", every 15 min; see tick_fast_minutes) starts small bots, each with one job
+# (src/bots/registry.py). The data bot, scanner and trader use the [bot] evening windows above; the guard uses
+# the morning / afternoon windows. The watchdog runs on every tick inside its own window:
+
+# --- RESEARCH ONLY (never traded by the bot): Nasdaq-100 members, from api.nasdaq.com on 2026-12-08 ---
+# GOOG dropped (same company as GOOGL). Prices cached in data/nasdaq100/, apart from the bot's data.
+# Caveat: today's members are partly members BECAUSE they went up (survivorship bias), which flatters
+# trend-following backtests. US market hours: 15:30-22:00 NL.
+[research.nasdaq100]
+candidates = ["AAPL", "AMAT", "AMGN", "CMCSA", "INTC", "KLAC", "PCAR", "CTAS", "PAYX", "LRCX", "ADSK", "ROST", "MNST", "MSFT", "ADBE", "FAST", "CSCO", "REGN", "IDXX", "VRTX", "ODFL", "QCOM", "GILD", "SNPS", "SBUX", "INTU", "MCHP", "ORLY", "COST", "CPRT", "ASML", "TTWO", "AMZN", "MSTR", "NVDA", "BKNG", "ISRG", "MRVL", "ADI", "AEP", "AMD", "ADP", "CDNS", "CSX", "HON", "MAR", "MU", "XEL", "EXC", "PEP", "ROP", "TER", "TXN", "WDC", "WMT", "AXON", "MDLZ", "NFLX", "STX", "ALNY", "GOOGL", "MPWR", "DXCM", "TMUS", "MELI", "KDP", "NBIS", "AVGO", "FTNT", "TSLA", "NXPI", "FANG", "META", "PANW", "WDAY", "PYPL", "SHOP", "LITE", "CCEP", "BKR", "PDD", "MRNA", "CRWD", "DDOG", "RKLB", "PLTR", "ABNB", "DASH", "APP", "CEG", "GEHC", "LIN", "ARM", "TRI", "FER", "ALAB", "SNDK", "CRWV", "SPCX", "HONA"]
+
+# --- RESEARCH: S&P 500 members, from Wikipedia on 2026-12-09 (GOOG, FOX, NWS dropped: second share class).
+# Prices cached in data/sp500/. Same survivorship-bias caveat as the Nasdaq-100 list.
+[research.sp500]
+candidates = ["MMM", "AOS", "ABT", "ABBV", "ACN", "ADBE", "AMD", "AFL", "A", "APD", "ABNB", "AKAM", "ALB", "ARE", "ALGN", "ALLE", "LNT", "ALL", "GOOGL", "MO", "AMZN", "AMCR", "AEE", "AEP", "AXP", "AIG", "AMT", "AWK", "AMP", "AME", "AMGN", "APH", "ADI", "AON", "APA", "APO", "AAPL", "AMAT", "APP", "APTV", "ACGL", "ADM", "ARES", "ANET", "AJG", "AIZ", "T", "ATO", "ADSK", "ADP", "AZO", "AVY", "AXON", "BKR", "BALL", "BAC", "BAX", "BDX", "BRK-B", "BBY", "BIIB", "BLK", "BX", "XYZ", "BE", "BNY", "BA", "BKNG", "BSX", "BMY", "AVGO", "BR", "BRO", "BF-B", "BG", "BXP", "CHRW", "CDNS", "CPT", "COF", "CAH", "CCL", "CARR", "CVNA", "CASY", "CAT", "CBOE", "CBRE", "CDW", "COR", "CNC", "CNP", "CF", "CRL", "SCHW", "CHTR", "CVX", "CMG", "CB", "CHD", "CIEN", "CI", "CINF", "CTAS", "CSCO", "C", "CFG", "CLX", "CME", "CMS", "KO", "CTSH", "COHR", "COIN", "CL", "CMCSA", "FIX", "COP", "ED", "STZ", "CEG", "COO", "CPRT", "GLW", "CPAY", "CSGP", "COST", "CRH", "CRWD", "CCI", "CSX", "CMI", "CVS", "DHR", "DRI", "DDOG", "DVA", "DECK", "DE", "DELL", "DAL", "DVN", "DXCM", "FANG", "DLR", "DG", "DLTR", "D", "DPZ", "DASH", "DOV", "DOW", "DHI", "DTE", "DUK", "DD", "ETN", "EBAY", "ECHO", "ECL", "EIX", "EW", "ELV", "EME", "EMR", "ETR", "EOG", "EQT", "EFX", "EQIX", "ERIE", "ESS", "EL", "EG", "EVRG", "P", "ES", "EXC", "EXE", "EXPE", "EXPD", "EXR", "XOM", "FFIV", "FDS", "FICO", "FAST", "FRT", "FDX", "FDXF", "FERG", "FIS", "FITB", "FSLR", "FE", "FISV", "FLEX", "F", "FTNT", "FTV", "FOXA", "BEN", "FCX", "GRMN", "IT", "GE", "GEHC", "GEV", "GEN", "GNRC", "GD", "GIS", "GM", "GPC", "GILD", "GPN", "GL", "GDDY", "GS", "HAL", "HIG", "HAS", "HCA", "DOC", "HSIC", "HSY", "HPE", "HLT", "HD", "HONA", "HON", "HRL", "HST", "HWM", "HPQ", "HUBB", "HUM", "HBAN", "HII", "IBM", "IEX", "IDXX", "ITW", "ILMN", "INCY", "IR", "PODD", "INTC", "IBKR", "ICE", "IFF", "IP", "INTU", "ISRG", "IVZ", "INVH", "IQV", "IRM", "JBHT", "JBL", "JKHY", "J", "JNJ", "JCI", "JPM", "KDP", "KEY", "KEYS", "KMB", "KIM", "KMI", "KKR", "KLAC", "KHC", "KR", "LHX", "LH", "LRCX", "LVS", "LDOS", "LEN", "LII", "LLY", "LIN", "LYV", "LMT", "L", "LOW", "LULU", "LITE", "LYB", "MTB", "MPC", "MAR", "MRSH", "MLM", "MRVL", "MAS", "MA", "MKC", "MCD", "MCK", "MDT", "MRK", "META", "MET", "MTD", "MGM", "MCHP", "MU", "MSFT", "MAA", "MRNA", "MDLZ", "MPWR", "MNST", "MCO", "MS", "MOS", "MSI", "MSCI", "NDAQ", "NTAP", "NFLX", "NEM", "NWSA", "NEE", "NKE", "NI", "NDSN", "NSC", "NTRS", "NOC", "NCLH", "NRG", "NUE", "NVDA", "NVR", "NXPI", "ORLY", "OXY", "OKTA", "ODFL", "OMC", "ON", "OKE", "ORCL", "OTIS", "PCAR", "PKG", "PLTR", "PANW", "PH", "PAYX", "PYPL", "PNR", "PEP", "PFE", "PCG", "PM", "PSX", "PNW", "PNC", "PPG", "PPL", "PFG", "PG", "PGR", "PLD", "PRU", "PTC", "PEG", "PSA", "PHM", "Q", "QCOM", "PWR", "DGX", "RL", "RJF", "RDDT", "O", "REG", "REGN", "RF", "RSG", "RMD", "RVTY", "HOOD", "RKT", "ROK", "ROL", "ROP", "ROST", "RCL", "RTX", "SPGI", "CRM", "SNDK", "SBAC", "SLB", "STX", "SRE", "NOW", "SN", "SHW", "SPG", "SKYD", "SWKS", "SJM", "SW", "SNA", "SOLV", "SO", "LUV", "SWK", "SBUX", "STT", "STLD", "STE", "SYK", "SMCI", "SYF", "SNPS", "SYY", "TMUS", "TROW", "TTWO", "TPR", "TRGP", "TGT", "TEL", "TDY", "TER", "TSLA", "TXN", "TPL", "TXT", "TMO", "TJX", "TKO", "TSCO", "TT", "TDG", "TRV", "TRMB", "TFC", "TWLO", "TYL", "TSN", "USB", "UBER", "UDR", "ULTA", "UNP", "UAL", "UPS", "URI", "UNH", "UHS", "VLO", "VEEV", "VTR", "VLTO", "VRSN", "VRSK", "VZ", "VRTX", "VRT", "VTRS", "VICI", "V", "VST", "VMRK", "VMC", "VYLR", "WRB", "GWW", "WAB", "WMT", "DIS", "WM", "WAT", "WEC", "WFC", "WELL", "WST", "WDC", "WY", "WSM", "WMB", "WTW", "WDAY", "WYNN", "XEL", "XYL", "YUM", "ZBRA", "ZBH", "ZTS"]
+# WATCH ONLY. The S&P 500 failed the training funnel (breakout PF 1.26, dip-buy 1.12 < 1.30 gate, 2026-12-09),
+# so by rule 6 it is not lock-tested and not traded. Shown in the dashboard watchlist with the breakout rule.
+# DTE (DTE Energy) left out: the key DTE is Deutsche Telekom in the EU sleeve.
+
+# --- RESEARCH: crypto through physically backed ETNs on Xetra (EUR, 09:00-17:30 NL), checked 2026-12-09:
+# IBKR recognises them and Yahoo has history. VBTC = VanEck Bitcoin, VETH = VanEck Ethereum, ESOL = ETC Group
+# Physical Solana. ZETH dropped (second Ethereum), BTC1 / BTCE too new to test. Prices in data/crypto/.
+[research.crypto]
+candidates = ["VBTC", "VETH", "ESOL"]
+yahoo = { VBTC = "VBTC.DE", VETH = "VETH.DE", ESOL = "ESOL.DE" }
+# Intraday study (hourly bars, US stocks). Yahoo keeps ~2 years of 1-hour bars, so this study has its own windows:
+# training 2024-01 -> 2025-12, locked test 2026 -> (run once). Same gates as the sleeves ([sleeves.gates_*]).
+# Rules: src/signals.py INTRADAY_IDEAS (fixed 2026-12-09 before testing). Prices: data/intraday/.
+
+# --- RESEARCH: EU large caps (Euro Stoxx 50 members + big AEX names), list of 2026-12-11. Prices in data/eu50/.
+# Same survivorship-bias caveat as the US lists. Keys that clash with a US ticker use the Yahoo symbol (e.g. DG.PA).
+[research.eu50]
+candidates = ["ASML", "SHELL", "ADYEN", "INGA", "PRX", "HEIA", "AD", "WKL", "PHIA", "SAP", "SIE", "ALV", "DTE", "MC", "OR", "TTE", "AIR", "SU", "ADS", "BAS", "BAYN", "BMW", "DB1", "DBK", "DHL", "IFX", "MBG", "MUV2", "RHM", "VOW3", "ENR", "EOAN", "AI", "BNP", "CS", "DG.PA", "EL.PA", "RMS", "SAF", "SAN", "SGO", "BN", "KER", "RI", "CAP", "DSY", "ENGI", "ASM", "BESI", "UMG", "NN", "ASRNL", "KPN", "RAND", "IMCD", "AKZA", "MT", "ENEL", "ENI", "ISP", "UCG", "RACE", "STLAM", "G", "IBE", "ITX", "SAN.MC", "BBVA", "ABI", "NDA_FI", "NOKIA"]
+[universe.ADS]
+yahoo = "ADS.DE"
+ibkr = { symbol = "ADS", exchange = "IBIS", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "eu50"                   # Adidas
+[universe.BAS]
+yahoo = "BAS.DE"
+ibkr = { symbol = "BAS", exchange = "IBIS", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "eu50"                   # BASF
+[universe.BAYN]
+yahoo = "BAYN.DE"
+ibkr = { symbol = "BAYN", exchange = "IBIS", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "eu50"                   # Bayer
+[universe.BMW]
+yahoo = "BMW.DE"
+ibkr = { symbol = "BMW", exchange = "IBIS", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "eu50"                   # BMW
+[universe.DB1]
+yahoo = "DB1.DE"
+ibkr = { symbol = "DB1", exchange = "IBIS", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "eu50"                   # Deutsche Boerse
+[universe.DBK]
+yahoo = "DBK.DE"
+ibkr = { symbol = "DBK", exchange = "IBIS", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "eu50"                   # Deutsche Bank
+[universe.DHL]
+yahoo = "DHL.DE"
+ibkr = { symbol = "DHL", exchange = "IBIS", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "eu50"                   # DHL Group
+[universe.IFX]
+yahoo = "IFX.DE"
+ibkr = { symbol = "IFX", exchange = "IBIS", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "eu50"                   # Infineon
+[universe.MBG]
+yahoo = "MBG.DE"
+ibkr = { symbol = "MBG", exchange = "IBIS", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "eu50"                   # Mercedes-Benz
+[universe.MUV2]
+yahoo = "MUV2.DE"
+ibkr = { symbol = "MUV2", exchange = "IBIS", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "eu50"                   # Munich Re
+[universe.RHM]
+yahoo = "RHM.DE"
+ibkr = { symbol = "RHM", exchange = "IBIS", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "eu50"                   # Rheinmetall
+[universe.VOW3]
+yahoo = "VOW3.DE"
+ibkr = { symbol = "VOW3", exchange = "IBIS", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "eu50"                   # Volkswagen (pref)
+[universe.ENR]
+yahoo = "ENR.DE"
+ibkr = { symbol = "ENR", exchange = "IBIS", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "eu50"                   # Siemens Energy
+[universe.EOAN]
+yahoo = "EOAN.DE"
+ibkr = { symbol = "EOAN", exchange = "IBIS", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "eu50"                   # E.ON
+[universe.AI]
+yahoo = "AI.PA"
+ibkr = { symbol = "AI", exchange = "SBF", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "eu50"                   # Air Liquide
+[universe.BNP]
+yahoo = "BNP.PA"
+ibkr = { symbol = "BNP", exchange = "SBF", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "eu50"                   # BNP Paribas
+[universe.CS]
+yahoo = "CS.PA"
+ibkr = { symbol = "CS", exchange = "SBF", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "eu50"                   # AXA
+[universe."DG.PA"]
+yahoo = "DG.PA"
+ibkr = { symbol = "DG", exchange = "SBF", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "eu50"                   # Vinci
+[universe."EL.PA"]
+yahoo = "EL.PA"
+ibkr = { symbol = "EL", exchange = "SBF", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "eu50"                   # EssilorLuxottica
+[universe.RMS]
+yahoo = "RMS.PA"
+ibkr = { symbol = "RMS", exchange = "SBF", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "eu50"                   # Hermes
+[universe.SAF]
+yahoo = "SAF.PA"
+ibkr = { symbol = "SAF", exchange = "SBF", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "eu50"                   # Safran
+[universe.SAN]
+yahoo = "SAN.PA"
+ibkr = { symbol = "SAN1", exchange = "SBF", currency = "EUR", secType = "STK" }   # IBKR's symbol for Sanofi (checked 2026-12-11)
+currency = "EUR"
+role = "eu50"                   # Sanofi
+[universe.SGO]
+yahoo = "SGO.PA"
+ibkr = { symbol = "SGO", exchange = "SBF", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "eu50"                   # Saint-Gobain
+[universe.BN]
+yahoo = "BN.PA"
+ibkr = { symbol = "BN", exchange = "SBF", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "eu50"                   # Danone
+[universe.KER]
+yahoo = "KER.PA"
+ibkr = { symbol = "KER", exchange = "SBF", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "eu50"                   # Kering
+[universe.RI]
+yahoo = "RI.PA"
+ibkr = { symbol = "RI", exchange = "SBF", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "eu50"                   # Pernod Ricard
+[universe.CAP]
+yahoo = "CAP.PA"
+ibkr = { symbol = "CAP", exchange = "SBF", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "eu50"                   # Capgemini
+[universe.DSY]
+yahoo = "DSY.PA"
+ibkr = { symbol = "DSY", exchange = "SBF", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "eu50"                   # Dassault Systemes
+[universe.ENGI]
+yahoo = "ENGI.PA"
+ibkr = { symbol = "ENGI", exchange = "SBF", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "eu50"                   # Engie
+[universe.ASM]
+yahoo = "ASM.AS"
+ibkr = { symbol = "ASM", exchange = "AEB", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "eu50"                   # ASM International
+[universe.BESI]
+yahoo = "BESI.AS"
+ibkr = { symbol = "BESI", exchange = "AEB", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "eu50"                   # BE Semiconductor
+[universe.UMG]
+yahoo = "UMG.AS"
+ibkr = { symbol = "UMG", exchange = "AEB", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "eu50"                   # Universal Music
+[universe.NN]
+yahoo = "NN.AS"
+ibkr = { symbol = "NN", exchange = "AEB", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "eu50"                   # NN Group
+[universe.ASRNL]
+yahoo = "ASRNL.AS"
+ibkr = { symbol = "ASRNL", exchange = "AEB", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "eu50"                   # ASR Nederland
+[universe.KPN]
+yahoo = "KPN.AS"
+ibkr = { symbol = "KPN", exchange = "AEB", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "eu50"                   # KPN
+[universe.RAND]
+yahoo = "RAND.AS"
+ibkr = { symbol = "RAND", exchange = "AEB", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "eu50"                   # Randstad
+[universe.IMCD]
+yahoo = "IMCD.AS"
+ibkr = { symbol = "IMCD", exchange = "AEB", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "eu50"                   # IMCD
+[universe.AKZA]
+yahoo = "AKZA.AS"
+ibkr = { symbol = "AKZA", exchange = "AEB", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "eu50"                   # Akzo Nobel
+[universe.MT]
+yahoo = "MT.AS"
+ibkr = { symbol = "MT", exchange = "AEB", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "eu50"                   # ArcelorMittal
+[universe.ENEL]
+yahoo = "ENEL.MI"
+ibkr = { symbol = "ENEL", exchange = "BVME", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "eu50"                   # Enel
+[universe.ENI]
+yahoo = "ENI.MI"
+ibkr = { symbol = "ENI", exchange = "BVME", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "eu50"                   # Eni
+[universe.ISP]
+yahoo = "ISP.MI"
+ibkr = { symbol = "ISP", exchange = "BVME", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "eu50"                   # Intesa Sanpaolo
+[universe.UCG]
+yahoo = "UCG.MI"
+ibkr = { symbol = "UCG", exchange = "BVME", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "eu50"                   # UniCredit
+[universe.RACE]
+yahoo = "RACE.MI"
+ibkr = { symbol = "RACE", exchange = "BVME", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "eu50"                   # Ferrari
+[universe.STLAM]
+yahoo = "STLAP.PA"
+ibkr = { symbol = "STLAP", exchange = "SBF", currency = "EUR", secType = "STK" }   # Stellantis, Paris line (IBKR has no Milan STK, checked 2026-12-11)
+currency = "EUR"
+role = "eu50"                   # Stellantis
+[universe.G]
+yahoo = "G.MI"
+ibkr = { symbol = "G", exchange = "BVME", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "eu50"                   # Generali
+[universe.IBE]
+yahoo = "IBE.MC"
+ibkr = { symbol = "IBE", exchange = "BM", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "eu50"                   # Iberdrola
+[universe.ITX]
+yahoo = "ITX.MC"
+ibkr = { symbol = "ITX", exchange = "BM", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "eu50"                   # Inditex
+[universe."SAN.MC"]
+yahoo = "SAN.MC"
+ibkr = { symbol = "SAN", exchange = "BM", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "eu50"                   # Banco Santander
+[universe.BBVA]
+yahoo = "BBVA.MC"
+ibkr = { symbol = "BBVA", exchange = "BM", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "eu50"                   # BBVA
+[universe.ABI]
+yahoo = "ABI.BR"
+ibkr = { symbol = "ABI", exchange = "ENEXT.BE", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "eu50"                   # AB InBev
+[universe.NDA_FI]
+yahoo = "NDA-FI.HE"
+ibkr = { symbol = "NDA FI", exchange = "HEX", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "eu50"                   # Nordea
+[universe.NOKIA]
+yahoo = "NOKIA.HE"
+ibkr = { symbol = "NOKIA", exchange = "HEX", currency = "EUR", secType = "STK" }
+currency = "EUR"
+role = "eu50"                   # Nokia
+# Algo lab (src/bots/lab.py): builds rule ideas from fixed building blocks, tests one per run, adds passers at full size
+# automatically (user decision 2026-12-11). Gates: training + neighbours + a luck check that gets stricter with every
+# idea tried + one locked test. Paper only.
+
+# --- S&P 500 contracts for the sp_rs book (checked read-only with IBKR on 2026-12-11) ---
+[universe.MMM]
+yahoo = "MMM"
+ibkr = { symbol = "MMM", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.AOS]
+yahoo = "AOS"
+ibkr = { symbol = "AOS", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.ABT]
+yahoo = "ABT"
+ibkr = { symbol = "ABT", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.ABBV]
+yahoo = "ABBV"
+ibkr = { symbol = "ABBV", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.ACN]
+yahoo = "ACN"
+ibkr = { symbol = "ACN", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.AFL]
+yahoo = "AFL"
+ibkr = { symbol = "AFL", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.A]
+yahoo = "A"
+ibkr = { symbol = "A", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.APD]
+yahoo = "APD"
+ibkr = { symbol = "APD", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.AKAM]
+yahoo = "AKAM"
+ibkr = { symbol = "AKAM", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.ALB]
+yahoo = "ALB"
+ibkr = { symbol = "ALB", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.ARE]
+yahoo = "ARE"
+ibkr = { symbol = "ARE", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.ALGN]
+yahoo = "ALGN"
+ibkr = { symbol = "ALGN", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.ALLE]
+yahoo = "ALLE"
+ibkr = { symbol = "ALLE", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.LNT]
+yahoo = "LNT"
+ibkr = { symbol = "LNT", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.ALL]
+yahoo = "ALL"
+ibkr = { symbol = "ALL", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.MO]
+yahoo = "MO"
+ibkr = { symbol = "MO", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.AMCR]
+yahoo = "AMCR"
+ibkr = { symbol = "AMCR", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.AEE]
+yahoo = "AEE"
+ibkr = { symbol = "AEE", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.AXP]
+yahoo = "AXP"
+ibkr = { symbol = "AXP", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.AIG]
+yahoo = "AIG"
+ibkr = { symbol = "AIG", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.AMT]
+yahoo = "AMT"
+ibkr = { symbol = "AMT", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.AWK]
+yahoo = "AWK"
+ibkr = { symbol = "AWK", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.AMP]
+yahoo = "AMP"
+ibkr = { symbol = "AMP", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.AME]
+yahoo = "AME"
+ibkr = { symbol = "AME", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.APH]
+yahoo = "APH"
+ibkr = { symbol = "APH", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.AON]
+yahoo = "AON"
+ibkr = { symbol = "AON", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.APA]
+yahoo = "APA"
+ibkr = { symbol = "APA", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.APO]
+yahoo = "APO"
+ibkr = { symbol = "APO", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.APTV]
+yahoo = "APTV"
+ibkr = { symbol = "APTV", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.ACGL]
+yahoo = "ACGL"
+ibkr = { symbol = "ACGL", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.ADM]
+yahoo = "ADM"
+ibkr = { symbol = "ADM", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.ARES]
+yahoo = "ARES"
+ibkr = { symbol = "ARES", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.ANET]
+yahoo = "ANET"
+ibkr = { symbol = "ANET", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.AJG]
+yahoo = "AJG"
+ibkr = { symbol = "AJG", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.AIZ]
+yahoo = "AIZ"
+ibkr = { symbol = "AIZ", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.T]
+yahoo = "T"
+ibkr = { symbol = "T", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.ATO]
+yahoo = "ATO"
+ibkr = { symbol = "ATO", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.AZO]
+yahoo = "AZO"
+ibkr = { symbol = "AZO", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.AVY]
+yahoo = "AVY"
+ibkr = { symbol = "AVY", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.BALL]
+yahoo = "BALL"
+ibkr = { symbol = "BALL", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.BAC]
+yahoo = "BAC"
+ibkr = { symbol = "BAC", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.BAX]
+yahoo = "BAX"
+ibkr = { symbol = "BAX", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.BDX]
+yahoo = "BDX"
+ibkr = { symbol = "BDX", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe."BRK-B"]
+yahoo = "BRK-B"
+ibkr = { symbol = "BRK B", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.BBY]
+yahoo = "BBY"
+ibkr = { symbol = "BBY", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.BIIB]
+yahoo = "BIIB"
+ibkr = { symbol = "BIIB", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.BLK]
+yahoo = "BLK"
+ibkr = { symbol = "BLK", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.BX]
+yahoo = "BX"
+ibkr = { symbol = "BX", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.XYZ]
+yahoo = "XYZ"
+ibkr = { symbol = "XYZ", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.BE]
+yahoo = "BE"
+ibkr = { symbol = "BE", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.BNY]
+yahoo = "BNY"
+ibkr = { symbol = "BNY", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.BA]
+yahoo = "BA"
+ibkr = { symbol = "BA", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.BSX]
+yahoo = "BSX"
+ibkr = { symbol = "BSX", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.BMY]
+yahoo = "BMY"
+ibkr = { symbol = "BMY", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.BR]
+yahoo = "BR"
+ibkr = { symbol = "BR", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.BRO]
+yahoo = "BRO"
+ibkr = { symbol = "BRO", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe."BF-B"]
+yahoo = "BF-B"
+ibkr = { symbol = "BF B", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.BG]
+yahoo = "BG"
+ibkr = { symbol = "BG", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.BXP]
+yahoo = "BXP"
+ibkr = { symbol = "BXP", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.CHRW]
+yahoo = "CHRW"
+ibkr = { symbol = "CHRW", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.CPT]
+yahoo = "CPT"
+ibkr = { symbol = "CPT", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.COF]
+yahoo = "COF"
+ibkr = { symbol = "COF", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.CAH]
+yahoo = "CAH"
+ibkr = { symbol = "CAH", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.CCL]
+yahoo = "CCL"
+ibkr = { symbol = "CCL", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.CARR]
+yahoo = "CARR"
+ibkr = { symbol = "CARR", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.CVNA]
+yahoo = "CVNA"
+ibkr = { symbol = "CVNA", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.CASY]
+yahoo = "CASY"
+ibkr = { symbol = "CASY", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.CAT]
+yahoo = "CAT"
+ibkr = { symbol = "CAT", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.CBOE]
+yahoo = "CBOE"
+ibkr = { symbol = "CBOE", exchange = "SMART", primaryExchange = "BATS", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.CBRE]
+yahoo = "CBRE"
+ibkr = { symbol = "CBRE", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.CDW]
+yahoo = "CDW"
+ibkr = { symbol = "CDW", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.COR]
+yahoo = "COR"
+ibkr = { symbol = "COR", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.CNC]
+yahoo = "CNC"
+ibkr = { symbol = "CNC", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.CNP]
+yahoo = "CNP"
+ibkr = { symbol = "CNP", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.CF]
+yahoo = "CF"
+ibkr = { symbol = "CF", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.CRL]
+yahoo = "CRL"
+ibkr = { symbol = "CRL", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.SCHW]
+yahoo = "SCHW"
+ibkr = { symbol = "SCHW", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.CHTR]
+yahoo = "CHTR"
+ibkr = { symbol = "CHTR", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.CVX]
+yahoo = "CVX"
+ibkr = { symbol = "CVX", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.CMG]
+yahoo = "CMG"
+ibkr = { symbol = "CMG", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.CB]
+yahoo = "CB"
+ibkr = { symbol = "CB", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.CHD]
+yahoo = "CHD"
+ibkr = { symbol = "CHD", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.CIEN]
+yahoo = "CIEN"
+ibkr = { symbol = "CIEN", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.CI]
+yahoo = "CI"
+ibkr = { symbol = "CI", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.CINF]
+yahoo = "CINF"
+ibkr = { symbol = "CINF", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.C]
+yahoo = "C"
+ibkr = { symbol = "C", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.CFG]
+yahoo = "CFG"
+ibkr = { symbol = "CFG", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.CLX]
+yahoo = "CLX"
+ibkr = { symbol = "CLX", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.CME]
+yahoo = "CME"
+ibkr = { symbol = "CME", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.CMS]
+yahoo = "CMS"
+ibkr = { symbol = "CMS", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.KO]
+yahoo = "KO"
+ibkr = { symbol = "KO", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.CTSH]
+yahoo = "CTSH"
+ibkr = { symbol = "CTSH", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.COHR]
+yahoo = "COHR"
+ibkr = { symbol = "COHR", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.COIN]
+yahoo = "COIN"
+ibkr = { symbol = "COIN", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.CL]
+yahoo = "CL"
+ibkr = { symbol = "CL", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.FIX]
+yahoo = "FIX"
+ibkr = { symbol = "FIX", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.COP]
+yahoo = "COP"
+ibkr = { symbol = "COP", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.ED]
+yahoo = "ED"
+ibkr = { symbol = "ED", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.STZ]
+yahoo = "STZ"
+ibkr = { symbol = "STZ", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.COO]
+yahoo = "COO"
+ibkr = { symbol = "COO", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.GLW]
+yahoo = "GLW"
+ibkr = { symbol = "GLW", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.CPAY]
+yahoo = "CPAY"
+ibkr = { symbol = "CPAY", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.CSGP]
+yahoo = "CSGP"
+ibkr = { symbol = "CSGP", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.CRH]
+yahoo = "CRH"
+ibkr = { symbol = "CRH", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.CCI]
+yahoo = "CCI"
+ibkr = { symbol = "CCI", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.CMI]
+yahoo = "CMI"
+ibkr = { symbol = "CMI", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.CVS]
+yahoo = "CVS"
+ibkr = { symbol = "CVS", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.DHR]
+yahoo = "DHR"
+ibkr = { symbol = "DHR", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.DRI]
+yahoo = "DRI"
+ibkr = { symbol = "DRI", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.DVA]
+yahoo = "DVA"
+ibkr = { symbol = "DVA", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.DECK]
+yahoo = "DECK"
+ibkr = { symbol = "DECK", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.DE]
+yahoo = "DE"
+ibkr = { symbol = "DE", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.DELL]
+yahoo = "DELL"
+ibkr = { symbol = "DELL", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.DAL]
+yahoo = "DAL"
+ibkr = { symbol = "DAL", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.DVN]
+yahoo = "DVN"
+ibkr = { symbol = "DVN", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.DLR]
+yahoo = "DLR"
+ibkr = { symbol = "DLR", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.DG]
+yahoo = "DG"
+ibkr = { symbol = "DG", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.DLTR]
+yahoo = "DLTR"
+ibkr = { symbol = "DLTR", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.D]
+yahoo = "D"
+ibkr = { symbol = "D", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.DPZ]
+yahoo = "DPZ"
+ibkr = { symbol = "DPZ", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.DOV]
+yahoo = "DOV"
+ibkr = { symbol = "DOV", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.DOW]
+yahoo = "DOW"
+ibkr = { symbol = "DOW", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.DHI]
+yahoo = "DHI"
+ibkr = { symbol = "DHI", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.DUK]
+yahoo = "DUK"
+ibkr = { symbol = "DUK", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.DD]
+yahoo = "DD"
+ibkr = { symbol = "DD", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.ETN]
+yahoo = "ETN"
+ibkr = { symbol = "ETN", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.EBAY]
+yahoo = "EBAY"
+ibkr = { symbol = "EBAY", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.ECHO]
+yahoo = "ECHO"
+ibkr = { symbol = "ECHO", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.ECL]
+yahoo = "ECL"
+ibkr = { symbol = "ECL", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.EIX]
+yahoo = "EIX"
+ibkr = { symbol = "EIX", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.EW]
+yahoo = "EW"
+ibkr = { symbol = "EW", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.ELV]
+yahoo = "ELV"
+ibkr = { symbol = "ELV", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.EME]
+yahoo = "EME"
+ibkr = { symbol = "EME", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.EMR]
+yahoo = "EMR"
+ibkr = { symbol = "EMR", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.ETR]
+yahoo = "ETR"
+ibkr = { symbol = "ETR", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.EOG]
+yahoo = "EOG"
+ibkr = { symbol = "EOG", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.EQT]
+yahoo = "EQT"
+ibkr = { symbol = "EQT", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.EFX]
+yahoo = "EFX"
+ibkr = { symbol = "EFX", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.EQIX]
+yahoo = "EQIX"
+ibkr = { symbol = "EQIX", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.ERIE]
+yahoo = "ERIE"
+ibkr = { symbol = "ERIE", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.ESS]
+yahoo = "ESS"
+ibkr = { symbol = "ESS", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.EL]
+yahoo = "EL"
+ibkr = { symbol = "EL", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.EG]
+yahoo = "EG"
+ibkr = { symbol = "EG", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.EVRG]
+yahoo = "EVRG"
+ibkr = { symbol = "EVRG", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.P]
+yahoo = "P"
+ibkr = { symbol = "P", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.ES]
+yahoo = "ES"
+ibkr = { symbol = "ES", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.EXE]
+yahoo = "EXE"
+ibkr = { symbol = "EXE", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.EXPE]
+yahoo = "EXPE"
+ibkr = { symbol = "EXPE", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.EXPD]
+yahoo = "EXPD"
+ibkr = { symbol = "EXPD", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.EXR]
+yahoo = "EXR"
+ibkr = { symbol = "EXR", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.XOM]
+yahoo = "XOM"
+ibkr = { symbol = "XOM", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.FFIV]
+yahoo = "FFIV"
+ibkr = { symbol = "FFIV", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.FDS]
+yahoo = "FDS"
+ibkr = { symbol = "FDS", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.FICO]
+yahoo = "FICO"
+ibkr = { symbol = "FICO", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.FRT]
+yahoo = "FRT"
+ibkr = { symbol = "FRT", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.FDX]
+yahoo = "FDX"
+ibkr = { symbol = "FDX", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.FDXF]
+yahoo = "FDXF"
+ibkr = { symbol = "FDXF", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.FERG]
+yahoo = "FERG"
+ibkr = { symbol = "FERG", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.FIS]
+yahoo = "FIS"
+ibkr = { symbol = "FIS", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.FITB]
+yahoo = "FITB"
+ibkr = { symbol = "FITB", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.FSLR]
+yahoo = "FSLR"
+ibkr = { symbol = "FSLR", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.FE]
+yahoo = "FE"
+ibkr = { symbol = "FE", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.FISV]
+yahoo = "FISV"
+ibkr = { symbol = "FISV", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.FLEX]
+yahoo = "FLEX"
+ibkr = { symbol = "FLEX", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.F]
+yahoo = "F"
+ibkr = { symbol = "F", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.FTV]
+yahoo = "FTV"
+ibkr = { symbol = "FTV", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.FOXA]
+yahoo = "FOXA"
+ibkr = { symbol = "FOXA", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.BEN]
+yahoo = "BEN"
+ibkr = { symbol = "BEN", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.FCX]
+yahoo = "FCX"
+ibkr = { symbol = "FCX", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.GRMN]
+yahoo = "GRMN"
+ibkr = { symbol = "GRMN", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.IT]
+yahoo = "IT"
+ibkr = { symbol = "IT", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.GE]
+yahoo = "GE"
+ibkr = { symbol = "GE", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.GEV]
+yahoo = "GEV"
+ibkr = { symbol = "GEV", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.GEN]
+yahoo = "GEN"
+ibkr = { symbol = "GEN", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.GNRC]
+yahoo = "GNRC"
+ibkr = { symbol = "GNRC", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.GD]
+yahoo = "GD"
+ibkr = { symbol = "GD", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.GIS]
+yahoo = "GIS"
+ibkr = { symbol = "GIS", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.GM]
+yahoo = "GM"
+ibkr = { symbol = "GM", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.GPC]
+yahoo = "GPC"
+ibkr = { symbol = "GPC", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.GPN]
+yahoo = "GPN"
+ibkr = { symbol = "GPN", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.GL]
+yahoo = "GL"
+ibkr = { symbol = "GL", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.GDDY]
+yahoo = "GDDY"
+ibkr = { symbol = "GDDY", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.GS]
+yahoo = "GS"
+ibkr = { symbol = "GS", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.HAL]
+yahoo = "HAL"
+ibkr = { symbol = "HAL", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.HIG]
+yahoo = "HIG"
+ibkr = { symbol = "HIG", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.HAS]
+yahoo = "HAS"
+ibkr = { symbol = "HAS", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.HCA]
+yahoo = "HCA"
+ibkr = { symbol = "HCA", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.DOC]
+yahoo = "DOC"
+ibkr = { symbol = "DOC", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.HSIC]
+yahoo = "HSIC"
+ibkr = { symbol = "HSIC", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.HSY]
+yahoo = "HSY"
+ibkr = { symbol = "HSY", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.HPE]
+yahoo = "HPE"
+ibkr = { symbol = "HPE", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.HLT]
+yahoo = "HLT"
+ibkr = { symbol = "HLT", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.HD]
+yahoo = "HD"
+ibkr = { symbol = "HD", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.HRL]
+yahoo = "HRL"
+ibkr = { symbol = "HRL", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.HST]
+yahoo = "HST"
+ibkr = { symbol = "HST", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.HWM]
+yahoo = "HWM"
+ibkr = { symbol = "HWM", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.HPQ]
+yahoo = "HPQ"
+ibkr = { symbol = "HPQ", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.HUBB]
+yahoo = "HUBB"
+ibkr = { symbol = "HUBB", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.HUM]
+yahoo = "HUM"
+ibkr = { symbol = "HUM", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.HBAN]
+yahoo = "HBAN"
+ibkr = { symbol = "HBAN", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.HII]
+yahoo = "HII"
+ibkr = { symbol = "HII", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.IBM]
+yahoo = "IBM"
+ibkr = { symbol = "IBM", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.IEX]
+yahoo = "IEX"
+ibkr = { symbol = "IEX", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.ITW]
+yahoo = "ITW"
+ibkr = { symbol = "ITW", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.ILMN]
+yahoo = "ILMN"
+ibkr = { symbol = "ILMN", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.INCY]
+yahoo = "INCY"
+ibkr = { symbol = "INCY", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.IR]
+yahoo = "IR"
+ibkr = { symbol = "IR", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.PODD]
+yahoo = "PODD"
+ibkr = { symbol = "PODD", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.IBKR]
+yahoo = "IBKR"
+ibkr = { symbol = "IBKR", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.ICE]
+yahoo = "ICE"
+ibkr = { symbol = "ICE", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.IFF]
+yahoo = "IFF"
+ibkr = { symbol = "IFF", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.IP]
+yahoo = "IP"
+ibkr = { symbol = "IP", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.IVZ]
+yahoo = "IVZ"
+ibkr = { symbol = "IVZ", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.INVH]
+yahoo = "INVH"
+ibkr = { symbol = "INVH", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.IQV]
+yahoo = "IQV"
+ibkr = { symbol = "IQV", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.IRM]
+yahoo = "IRM"
+ibkr = { symbol = "IRM", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.JBHT]
+yahoo = "JBHT"
+ibkr = { symbol = "JBHT", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.JBL]
+yahoo = "JBL"
+ibkr = { symbol = "JBL", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.JKHY]
+yahoo = "JKHY"
+ibkr = { symbol = "JKHY", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.J]
+yahoo = "J"
+ibkr = { symbol = "J", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.JNJ]
+yahoo = "JNJ"
+ibkr = { symbol = "JNJ", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.JCI]
+yahoo = "JCI"
+ibkr = { symbol = "JCI", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.JPM]
+yahoo = "JPM"
+ibkr = { symbol = "JPM", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.KEY]
+yahoo = "KEY"
+ibkr = { symbol = "KEY", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.KEYS]
+yahoo = "KEYS"
+ibkr = { symbol = "KEYS", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.KMB]
+yahoo = "KMB"
+ibkr = { symbol = "KMB", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.KIM]
+yahoo = "KIM"
+ibkr = { symbol = "KIM", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.KMI]
+yahoo = "KMI"
+ibkr = { symbol = "KMI", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.KKR]
+yahoo = "KKR"
+ibkr = { symbol = "KKR", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.KHC]
+yahoo = "KHC"
+ibkr = { symbol = "KHC", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.KR]
+yahoo = "KR"
+ibkr = { symbol = "KR", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.LHX]
+yahoo = "LHX"
+ibkr = { symbol = "LHX", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.LH]
+yahoo = "LH"
+ibkr = { symbol = "LH", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.LVS]
+yahoo = "LVS"
+ibkr = { symbol = "LVS", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.LDOS]
+yahoo = "LDOS"
+ibkr = { symbol = "LDOS", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.LEN]
+yahoo = "LEN"
+ibkr = { symbol = "LEN", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.LII]
+yahoo = "LII"
+ibkr = { symbol = "LII", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.LLY]
+yahoo = "LLY"
+ibkr = { symbol = "LLY", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.LYV]
+yahoo = "LYV"
+ibkr = { symbol = "LYV", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.LMT]
+yahoo = "LMT"
+ibkr = { symbol = "LMT", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.L]
+yahoo = "L"
+ibkr = { symbol = "L", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.LOW]
+yahoo = "LOW"
+ibkr = { symbol = "LOW", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.LULU]
+yahoo = "LULU"
+ibkr = { symbol = "LULU", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.LYB]
+yahoo = "LYB"
+ibkr = { symbol = "LYB", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.MTB]
+yahoo = "MTB"
+ibkr = { symbol = "MTB", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.MPC]
+yahoo = "MPC"
+ibkr = { symbol = "MPC", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.MRSH]
+yahoo = "MRSH"
+ibkr = { symbol = "MRSH", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.MLM]
+yahoo = "MLM"
+ibkr = { symbol = "MLM", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.MAS]
+yahoo = "MAS"
+ibkr = { symbol = "MAS", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.MA]
+yahoo = "MA"
+ibkr = { symbol = "MA", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.MKC]
+yahoo = "MKC"
+ibkr = { symbol = "MKC", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.MCD]
+yahoo = "MCD"
+ibkr = { symbol = "MCD", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.MCK]
+yahoo = "MCK"
+ibkr = { symbol = "MCK", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.MDT]
+yahoo = "MDT"
+ibkr = { symbol = "MDT", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.MRK]
+yahoo = "MRK"
+ibkr = { symbol = "MRK", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.MET]
+yahoo = "MET"
+ibkr = { symbol = "MET", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.MTD]
+yahoo = "MTD"
+ibkr = { symbol = "MTD", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.MGM]
+yahoo = "MGM"
+ibkr = { symbol = "MGM", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.MAA]
+yahoo = "MAA"
+ibkr = { symbol = "MAA", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.MCO]
+yahoo = "MCO"
+ibkr = { symbol = "MCO", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.MS]
+yahoo = "MS"
+ibkr = { symbol = "MS", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.MOS]
+yahoo = "MOS"
+ibkr = { symbol = "MOS", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.MSI]
+yahoo = "MSI"
+ibkr = { symbol = "MSI", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.MSCI]
+yahoo = "MSCI"
+ibkr = { symbol = "MSCI", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.NDAQ]
+yahoo = "NDAQ"
+ibkr = { symbol = "NDAQ", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.NTAP]
+yahoo = "NTAP"
+ibkr = { symbol = "NTAP", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.NEM]
+yahoo = "NEM"
+ibkr = { symbol = "NEM", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.NWSA]
+yahoo = "NWSA"
+ibkr = { symbol = "NWSA", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.NEE]
+yahoo = "NEE"
+ibkr = { symbol = "NEE", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.NKE]
+yahoo = "NKE"
+ibkr = { symbol = "NKE", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.NI]
+yahoo = "NI"
+ibkr = { symbol = "NI", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.NDSN]
+yahoo = "NDSN"
+ibkr = { symbol = "NDSN", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.NSC]
+yahoo = "NSC"
+ibkr = { symbol = "NSC", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.NTRS]
+yahoo = "NTRS"
+ibkr = { symbol = "NTRS", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.NOC]
+yahoo = "NOC"
+ibkr = { symbol = "NOC", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.NCLH]
+yahoo = "NCLH"
+ibkr = { symbol = "NCLH", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.NRG]
+yahoo = "NRG"
+ibkr = { symbol = "NRG", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.NUE]
+yahoo = "NUE"
+ibkr = { symbol = "NUE", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.NVR]
+yahoo = "NVR"
+ibkr = { symbol = "NVR", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.OXY]
+yahoo = "OXY"
+ibkr = { symbol = "OXY", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.OKTA]
+yahoo = "OKTA"
+ibkr = { symbol = "OKTA", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.OMC]
+yahoo = "OMC"
+ibkr = { symbol = "OMC", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.ON]
+yahoo = "ON"
+ibkr = { symbol = "ON", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.OKE]
+yahoo = "OKE"
+ibkr = { symbol = "OKE", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.ORCL]
+yahoo = "ORCL"
+ibkr = { symbol = "ORCL", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.OTIS]
+yahoo = "OTIS"
+ibkr = { symbol = "OTIS", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.PKG]
+yahoo = "PKG"
+ibkr = { symbol = "PKG", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.PH]
+yahoo = "PH"
+ibkr = { symbol = "PH", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.PNR]
+yahoo = "PNR"
+ibkr = { symbol = "PNR", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.PFE]
+yahoo = "PFE"
+ibkr = { symbol = "PFE", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.PCG]
+yahoo = "PCG"
+ibkr = { symbol = "PCG", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.PM]
+yahoo = "PM"
+ibkr = { symbol = "PM", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.PSX]
+yahoo = "PSX"
+ibkr = { symbol = "PSX", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.PNW]
+yahoo = "PNW"
+ibkr = { symbol = "PNW", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.PNC]
+yahoo = "PNC"
+ibkr = { symbol = "PNC", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.PPG]
+yahoo = "PPG"
+ibkr = { symbol = "PPG", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.PPL]
+yahoo = "PPL"
+ibkr = { symbol = "PPL", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.PFG]
+yahoo = "PFG"
+ibkr = { symbol = "PFG", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.PG]
+yahoo = "PG"
+ibkr = { symbol = "PG", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.PGR]
+yahoo = "PGR"
+ibkr = { symbol = "PGR", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.PLD]
+yahoo = "PLD"
+ibkr = { symbol = "PLD", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.PRU]
+yahoo = "PRU"
+ibkr = { symbol = "PRU", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.PTC]
+yahoo = "PTC"
+ibkr = { symbol = "PTC", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.PEG]
+yahoo = "PEG"
+ibkr = { symbol = "PEG", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.PSA]
+yahoo = "PSA"
+ibkr = { symbol = "PSA", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.PHM]
+yahoo = "PHM"
+ibkr = { symbol = "PHM", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.Q]
+yahoo = "Q"
+ibkr = { symbol = "Q", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.PWR]
+yahoo = "PWR"
+ibkr = { symbol = "PWR", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.DGX]
+yahoo = "DGX"
+ibkr = { symbol = "DGX", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.RL]
+yahoo = "RL"
+ibkr = { symbol = "RL", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.RJF]
+yahoo = "RJF"
+ibkr = { symbol = "RJF", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.RDDT]
+yahoo = "RDDT"
+ibkr = { symbol = "RDDT", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.O]
+yahoo = "O"
+ibkr = { symbol = "O", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.REG]
+yahoo = "REG"
+ibkr = { symbol = "REG", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.RF]
+yahoo = "RF"
+ibkr = { symbol = "RF", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.RSG]
+yahoo = "RSG"
+ibkr = { symbol = "RSG", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.RMD]
+yahoo = "RMD"
+ibkr = { symbol = "RMD", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.RVTY]
+yahoo = "RVTY"
+ibkr = { symbol = "RVTY", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.HOOD]
+yahoo = "HOOD"
+ibkr = { symbol = "HOOD", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.RKT]
+yahoo = "RKT"
+ibkr = { symbol = "RKT", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.ROK]
+yahoo = "ROK"
+ibkr = { symbol = "ROK", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.ROL]
+yahoo = "ROL"
+ibkr = { symbol = "ROL", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.RCL]
+yahoo = "RCL"
+ibkr = { symbol = "RCL", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.RTX]
+yahoo = "RTX"
+ibkr = { symbol = "RTX", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.SPGI]
+yahoo = "SPGI"
+ibkr = { symbol = "SPGI", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.CRM]
+yahoo = "CRM"
+ibkr = { symbol = "CRM", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.SBAC]
+yahoo = "SBAC"
+ibkr = { symbol = "SBAC", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.SLB]
+yahoo = "SLB"
+ibkr = { symbol = "SLB", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.SRE]
+yahoo = "SRE"
+ibkr = { symbol = "SRE", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.NOW]
+yahoo = "NOW"
+ibkr = { symbol = "NOW", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.SN]
+yahoo = "SN"
+ibkr = { symbol = "SN", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.SHW]
+yahoo = "SHW"
+ibkr = { symbol = "SHW", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.SPG]
+yahoo = "SPG"
+ibkr = { symbol = "SPG", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.SKYD]
+yahoo = "SKYD"
+ibkr = { symbol = "SKYD", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.SWKS]
+yahoo = "SWKS"
+ibkr = { symbol = "SWKS", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.SJM]
+yahoo = "SJM"
+ibkr = { symbol = "SJM", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.SW]
+yahoo = "SW"
+ibkr = { symbol = "SW", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.SNA]
+yahoo = "SNA"
+ibkr = { symbol = "SNA", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.SOLV]
+yahoo = "SOLV"
+ibkr = { symbol = "SOLV", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.SO]
+yahoo = "SO"
+ibkr = { symbol = "SO", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.LUV]
+yahoo = "LUV"
+ibkr = { symbol = "LUV", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.SWK]
+yahoo = "SWK"
+ibkr = { symbol = "SWK", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.STT]
+yahoo = "STT"
+ibkr = { symbol = "STT", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.STLD]
+yahoo = "STLD"
+ibkr = { symbol = "STLD", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.STE]
+yahoo = "STE"
+ibkr = { symbol = "STE", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.SYK]
+yahoo = "SYK"
+ibkr = { symbol = "SYK", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.SMCI]
+yahoo = "SMCI"
+ibkr = { symbol = "SMCI", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.SYF]
+yahoo = "SYF"
+ibkr = { symbol = "SYF", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.SYY]
+yahoo = "SYY"
+ibkr = { symbol = "SYY", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.TROW]
+yahoo = "TROW"
+ibkr = { symbol = "TROW", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.TPR]
+yahoo = "TPR"
+ibkr = { symbol = "TPR", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.TRGP]
+yahoo = "TRGP"
+ibkr = { symbol = "TRGP", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.TGT]
+yahoo = "TGT"
+ibkr = { symbol = "TGT", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.TEL]
+yahoo = "TEL"
+ibkr = { symbol = "TEL", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.TDY]
+yahoo = "TDY"
+ibkr = { symbol = "TDY", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.TPL]
+yahoo = "TPL"
+ibkr = { symbol = "TPL", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.TXT]
+yahoo = "TXT"
+ibkr = { symbol = "TXT", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.TMO]
+yahoo = "TMO"
+ibkr = { symbol = "TMO", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.TJX]
+yahoo = "TJX"
+ibkr = { symbol = "TJX", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.TKO]
+yahoo = "TKO"
+ibkr = { symbol = "TKO", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.TSCO]
+yahoo = "TSCO"
+ibkr = { symbol = "TSCO", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.TT]
+yahoo = "TT"
+ibkr = { symbol = "TT", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.TDG]
+yahoo = "TDG"
+ibkr = { symbol = "TDG", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.TRV]
+yahoo = "TRV"
+ibkr = { symbol = "TRV", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.TRMB]
+yahoo = "TRMB"
+ibkr = { symbol = "TRMB", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.TFC]
+yahoo = "TFC"
+ibkr = { symbol = "TFC", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.TWLO]
+yahoo = "TWLO"
+ibkr = { symbol = "TWLO", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.TYL]
+yahoo = "TYL"
+ibkr = { symbol = "TYL", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.TSN]
+yahoo = "TSN"
+ibkr = { symbol = "TSN", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.USB]
+yahoo = "USB"
+ibkr = { symbol = "USB", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.UBER]
+yahoo = "UBER"
+ibkr = { symbol = "UBER", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.UDR]
+yahoo = "UDR"
+ibkr = { symbol = "UDR", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.ULTA]
+yahoo = "ULTA"
+ibkr = { symbol = "ULTA", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.UNP]
+yahoo = "UNP"
+ibkr = { symbol = "UNP", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.UAL]
+yahoo = "UAL"
+ibkr = { symbol = "UAL", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.UPS]
+yahoo = "UPS"
+ibkr = { symbol = "UPS", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.URI]
+yahoo = "URI"
+ibkr = { symbol = "URI", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.UNH]
+yahoo = "UNH"
+ibkr = { symbol = "UNH", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.UHS]
+yahoo = "UHS"
+ibkr = { symbol = "UHS", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.VLO]
+yahoo = "VLO"
+ibkr = { symbol = "VLO", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.VEEV]
+yahoo = "VEEV"
+ibkr = { symbol = "VEEV", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.VTR]
+yahoo = "VTR"
+ibkr = { symbol = "VTR", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.VLTO]
+yahoo = "VLTO"
+ibkr = { symbol = "VLTO", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.VRSN]
+yahoo = "VRSN"
+ibkr = { symbol = "VRSN", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.VRSK]
+yahoo = "VRSK"
+ibkr = { symbol = "VRSK", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.VZ]
+yahoo = "VZ"
+ibkr = { symbol = "VZ", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.VRT]
+yahoo = "VRT"
+ibkr = { symbol = "VRT", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.VTRS]
+yahoo = "VTRS"
+ibkr = { symbol = "VTRS", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.VICI]
+yahoo = "VICI"
+ibkr = { symbol = "VICI", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.V]
+yahoo = "V"
+ibkr = { symbol = "V", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.VST]
+yahoo = "VST"
+ibkr = { symbol = "VST", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.VMRK]
+yahoo = "VMRK"
+ibkr = { symbol = "VMRK", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.VMC]
+yahoo = "VMC"
+ibkr = { symbol = "VMC", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.VYLR]
+yahoo = "VYLR"
+ibkr = { symbol = "VYLR", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.WRB]
+yahoo = "WRB"
+ibkr = { symbol = "WRB", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.GWW]
+yahoo = "GWW"
+ibkr = { symbol = "GWW", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.WAB]
+yahoo = "WAB"
+ibkr = { symbol = "WAB", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.DIS]
+yahoo = "DIS"
+ibkr = { symbol = "DIS", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.WM]
+yahoo = "WM"
+ibkr = { symbol = "WM", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.WAT]
+yahoo = "WAT"
+ibkr = { symbol = "WAT", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.WEC]
+yahoo = "WEC"
+ibkr = { symbol = "WEC", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.WFC]
+yahoo = "WFC"
+ibkr = { symbol = "WFC", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.WELL]
+yahoo = "WELL"
+ibkr = { symbol = "WELL", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.WST]
+yahoo = "WST"
+ibkr = { symbol = "WST", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.WY]
+yahoo = "WY"
+ibkr = { symbol = "WY", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.WSM]
+yahoo = "WSM"
+ibkr = { symbol = "WSM", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.WMB]
+yahoo = "WMB"
+ibkr = { symbol = "WMB", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.WTW]
+yahoo = "WTW"
+ibkr = { symbol = "WTW", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.WYNN]
+yahoo = "WYNN"
+ibkr = { symbol = "WYNN", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.XYL]
+yahoo = "XYL"
+ibkr = { symbol = "XYL", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.YUM]
+yahoo = "YUM"
+ibkr = { symbol = "YUM", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.ZBRA]
+yahoo = "ZBRA"
+ibkr = { symbol = "ZBRA", exchange = "SMART", primaryExchange = "NASDAQ", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.ZBH]
+yahoo = "ZBH"
+ibkr = { symbol = "ZBH", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
+[universe.ZTS]
+yahoo = "ZTS"
+ibkr = { symbol = "ZTS", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
+currency = "USD"
+role = "sp500"
