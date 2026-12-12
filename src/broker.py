@@ -141,13 +141,25 @@ class IBKRBroker(Broker):
         if not (host and port and cid):
             raise RuntimeError(".env is missing IBKR_HOST / IBKR_PORT / IBKR_CLIENT_ID")
         self.s = settings
+        live = settings["broker"]["mode"] == "live"           # only reachable after src.golive.check() passed (bot.connect)
+        want = None
+        if live:
+            port, want = os.getenv("IBKR_LIVE_PORT"), os.getenv("IBKR_LIVE_ACCOUNT")
+            if not (port and want) or want.upper().startswith("DU"):
+                raise RuntimeError("live mode: .env IBKR_LIVE_PORT / IBKR_LIVE_ACCOUNT missing or a paper account")
         self.ib = IB()
         self.ib.connect(host, int(port), clientId=int(cid) + client_offset, readonly=readonly, timeout=20)
         accts = self.ib.managedAccounts()
-        if len(accts) != 1 or not accts[0].startswith("DU"):
-            self.ib.disconnect()
-            raise RuntimeError(f"expected exactly one PAPER account (DU...), got {accts}")
-        self.acct = accts[0]
+        if live:
+            if want not in accts:
+                self.ib.disconnect()
+                raise RuntimeError("live mode: the connected gateway does not manage the live account set in .env")
+            self.acct = want
+        else:
+            if len(accts) != 1 or not accts[0].startswith("DU"):
+                self.ib.disconnect()
+                raise RuntimeError(f"expected exactly one PAPER account (DU...), got {accts}")
+            self.acct = accts[0]
         self.contracts, self.by_conid, self.ticks = {}, {}, {}
         missing = []
         for key in (keys if keys is not None else list(settings["universe"])):

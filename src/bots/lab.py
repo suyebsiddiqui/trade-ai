@@ -35,7 +35,26 @@ from src.baskets import BASKETS as REG
 from src.bots.common import DONE, bots_dir, now_nl, pid_alive, read_json, spawn_detached, summary, write_json
 from src.config import ROOT, add_auto_book, load_settings, path, set_auto_book_watch_only
 
-BASKETS = {k: (REG[k].run, REG[k].label) for k in ("nasdaq100", "eu50", "sp500", "etf")}   # the lab cycles these
+BASKETS = {k: (REG[k].run, REG[k].label) for k, b in REG.items() if b.research}   # where the lab may add rules
+ROTATION = ["nasdaq100", "eu50", "sp500", "etf"]          # normal turn order; the research queue goes first
+QUEUE = lambda: bots_dir() / "research_queue.json"         # noqa: E731  (written by src/bots/retire.py)
+
+
+def next_basket(n_tried: int) -> tuple[str, str | None]:
+    """(basket, why): an open research-queue item first (a retired strategy needs a replacement), else the rotation."""
+    open_q = [x for x in read_json(QUEUE(), []) if not x.get("done") and x["basket"] in BASKETS]
+    if open_q:
+        x = open_q[n_tried % len(open_q)]
+        return x["basket"], f"replacing retired '{x['book']}'"
+    return ROTATION[n_tried % len(ROTATION)], None
+
+
+def close_queue(basket: str, rule: str) -> None:
+    q = read_json(QUEUE(), [])
+    for x in q:
+        if x["basket"] == basket and not x.get("done"):
+            x["done"], x["filled_by"] = True, rule
+    write_json(QUEUE(), q)
 STATE = lambda: bots_dir() / "lab.json"         # noqa: E731
 JOB = lambda: bots_dir() / "lab_job.json"       # noqa: E731
 IDEAS_FILE = ROOT / "config" / "lab_ideas.json"
@@ -155,6 +174,10 @@ def retire(s: dict, st: dict, log) -> None:
         pnl = [float(t["pnl_usd"]) for t in trades if t.get("book") == k and t.get("pnl_usd")]
         if len(pnl) >= lim and _pf(pnl) < 1.0:
             set_auto_book_watch_only(k, f"retired by the algo lab: profit factor {_pf(pnl):.2f} after {len(pnl)} paper sales")
+            q = read_json(QUEUE(), [])                       # and search a replacement for its basket
+            if e.get("basket") and not any(x["basket"] == e["basket"] and not x.get("done") for x in q):
+                q.append({"basket": e["basket"], "book": k, "why": "lost money on paper", "at": datetime.now().isoformat(timespec="seconds"), "done": False})
+                write_json(QUEUE(), q)
             st.setdefault("retired", []).append({"book": k, "at": datetime.now().isoformat(timespec="seconds"),
                                                  "sales": len(pnl), "pf": round(_pf(pnl), 2)})
             log(f"retired {k}: profit factor {_pf(pnl):.2f} after {len(pnl)} paper sales")
@@ -173,7 +196,7 @@ def run_once(s: dict, log) -> dict:
     live = [k for k, e in s.get("equity", {}).items() if k.startswith("lab_") and e.get("trade", True)]
     tried_ids = {t["id"] for t in st["tried"]}
     rng = random.Random()
-    basket = list(BASKETS)[len(st["tried"]) % len(BASKETS)]
+    basket, reason = next_basket(len(st["tried"]))
     for _ in range(200):
         spec = random_spec(rng)
         sid = spec_id(spec, basket)
@@ -185,7 +208,7 @@ def run_once(s: dict, log) -> dict:
     n_tried = len(st["tried"]) + 1
     name = f"lab_{sid}"
     rec = {"id": sid, "basket": basket, "spec": spec, "describe": describe(spec), "at": now_nl(s).isoformat(timespec="seconds"),
-           "n": n_tried, "verdict": "failed training"}
+           "n": n_tried, "verdict": "failed training", "why_basket": reason}
     tks = basket_tickers(s, basket)
     panel = load_panel(tks, how="outer", folder=SB[basket][2])
     nb = neighbors(spec["params"])
@@ -236,6 +259,7 @@ def run_once(s: dict, log) -> dict:
                 write_atomic(IDEAS_FILE, json.dumps(ideas, indent=1))
                 add_auto_book(name, book_block(name, basket, name, spec, tks, rec["at"][:10], lab))
                 rec["verdict"] = "added to the bot"
+                close_queue(basket, name)
                 notify.send(f"🧪 New rule added by the algo lab ({BASKETS[basket][1]}): {describe(spec)}.\n"
                             f"Training PF {rec['train']['pf']} (luck check t={ts:.1f} > {bar:.1f}), locked test PF "
                             f"{rec['lock']['pf']} over {rec['lock']['trades']} trades. Trades on paper as book '{name}' "

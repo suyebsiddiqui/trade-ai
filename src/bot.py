@@ -313,6 +313,7 @@ def run_evening(s: dict, broker: Broker, panel: dict, state: dict, day: pd.Times
                                  **({"stop_ref": stop_ref} if bracket else {})})
     if run == "evening":
         state["last_equity"], state["last_run"] = equity, today
+        state["peak_equity"] = max(state.get("peak_equity") or equity, equity)     # for the drawdown brake
     else:
         state[f"last_{run}"] = today
     return rep
@@ -500,8 +501,13 @@ def connect(s: dict, offline: bool, state: dict, fx: dict | None = None, keys: l
         for t in state["sleeves"]:
             b.orders[t["stop_ref"]] = OpenOrder(t["stop_ref"], t["ticker"], "SELL", t["shares"], "STP", t["stop_px"])
         return b
-    if s["broker"]["mode"] != "paper":
-        raise SystemExit("broker.mode is not 'paper': refusing to run")
+    if s["broker"]["mode"] == "live":                      # real money: every lock must be open (src/golive.py)
+        from src.golive import check
+        closed = check(s)
+        if closed:
+            raise SystemExit("LIVE BLOCKED, nothing traded. Closed locks: " + " | ".join(closed))
+    elif s["broker"]["mode"] != "paper":
+        raise SystemExit("broker.mode must be 'paper' or 'live': refusing to run")
     from src.broker import IBKRBroker
     return IBKRBroker(s, readonly=readonly, keys=keys, client_offset=client_offset)
 

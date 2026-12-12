@@ -42,7 +42,8 @@ its own time limit, so one crash or hang never stops the others.
 | watchdog | every tick | read-only, own client id | health.json, alerts.log |
 | review | 23:30 | no | reports/review/<day>.md |
 | scout | every tick + nightly research | no | proposals.json, auto_books.toml (after your Approve) |
-| algo lab | every 30 min | no | lab.json, lab_ideas.json, auto_books.toml |
+| algo lab | every 30 min | no | lab.json, lab_ideas.json, auto_books.toml; works the research queue first |
+| retire | 23:30 | no | `[[retired]]` in auto_books.toml, research_queue.json |
 
 Long jobs (scout research, the lab) run **detached** and break away from the scheduler's job object
 (`common.spawn_detached`). Otherwise Windows would kill them when the ~20-second tick ends.
@@ -83,7 +84,10 @@ The stock baskets are today's index members, so these results lean optimistic (s
 
 ## 5. Safety layers (outer to inner)
 
-1. Paper only: `IBKRBroker` refuses anything but exactly one `DU...` account, and `broker.mode = "paper"`.
+1. Paper by default: in `paper` mode `IBKRBroker` refuses anything but exactly one `DU...` account. Live (real money)
+   needs all five locks in `src/golive.py`, checked in `bot.connect` before every connection: `mode = "live"`, the live
+   port + account in `.env`, a `LIVE_ARMED` file with that account id, a passed readiness scorecard, and sizing capped at
+   `[live] max_capital_usd`. `python -m src.golive status` lists the closed locks; `start` swaps to fresh live books.
 2. Contracts: every ticker a run needs must map to exactly one IBKR instrument, or the run stops before trading.
 3. Books = IBKR: any position difference stops the trader.
 4. `decide.py` sizing + `risk_check`: per-buy backstop, never more than 100% invested, daily-loss stop, PAUSE.

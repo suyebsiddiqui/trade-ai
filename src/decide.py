@@ -87,6 +87,27 @@ def bars_held(panel: dict, ticker: str, entry_date: str, day: pd.Timestamp) -> i
     return int(((c.index >= pd.Timestamp(entry_date)) & (c.index <= day)).sum())
 
 
+def bad_bars(panel: dict, day: pd.Timestamp, max_move: float) -> dict[str, str]:
+    """Tickers whose bar on `day` looks broken (free data sometimes has them): no decision on them tonight.
+    Broken = no positive close, high below low, or a one-day move bigger than max_move (a late split, a bad tick)."""
+    close, out = panel["close"], {}
+    hi, lo = panel.get("high"), panel.get("low")
+    for tk in close.columns:
+        c = close[tk].dropna()
+        if day not in c.index:
+            continue
+        now = c.loc[day]
+        prev = c.loc[:day].iloc[-2] if len(c.loc[:day]) >= 2 else None
+        if not now > 0:
+            out[tk] = "no positive close"
+        elif hi is not None and lo is not None and tk in hi and pd.notna(hi[tk].get(day)) and pd.notna(lo[tk].get(day)) \
+                and hi[tk][day] < lo[tk][day]:
+            out[tk] = "high below low"
+        elif prev and abs(now / prev - 1) > max_move:
+            out[tk] = f"one-day move {now / prev - 1:+.0%}"
+    return out
+
+
 def decide(panel: dict, s: dict, state: dict, equity: float, prev_equity: float | None,
            paused: bool, day: pd.Timestamp | None = None, run: str = "evening",
            fx: dict[str, float] | None = None) -> Plan:
@@ -96,7 +117,10 @@ def decide(panel: dict, s: dict, state: dict, equity: float, prev_equity: float 
     fx = {"USD": 1.0, **(fx or {})}
     rate = lambda tk: fx[currency(s, tk)]          # noqa: E731
     bk = books(s)
-    tonight = [b for b, c in bk.items() if c["run"] == run and c["trade"]]
+    holds = {t.get("book", "sleeve") for t in state.get("sleeves", [])}
+    # books decided tonight: the traded ones, plus any watch-only / retired book that still holds positions (its exits
+    # keep running by its own rule; it just opens nothing new)
+    tonight = [b for b, c in bk.items() if c["run"] == run and (c["trade"] or b in holds)]
     do_core = run == "evening"
     plan = Plan(date=day, core_target=core_target(panel, s, day) if do_core else state["core"]["ticker"])
     core = state.get("core", {"ticker": "", "shares": 0})
@@ -124,7 +148,21 @@ def decide(panel: dict, s: dict, state: dict, equity: float, prev_equity: float 
             plan.entries_blocked = f"account fell {change:.1%} today: no new sleeve trades tonight"
     if paused and not plan.entries_blocked:
         plan.entries_blocked = "PAUSE file present: no new sleeve trades"
+    peak = max(state.get("peak_equity") or equity, equity)          # drawdown brake: a long slide, not one bad day
+    dd_lim = s["risk"].get("max_drawdown_no_new_sleeves")
+    if dd_lim and equity / peak - 1 <= -dd_lim and not plan.entries_blocked:
+        plan.entries_blocked = (f"account is {equity / peak - 1:.1%} below its peak of {peak:,.0f} USD: no new sleeve trades "
+                                f"until it is back within {dd_lim:.0%} (exits and stops keep running)")
 
+    # ---- broken bars: never decide on a ticker whose latest bar looks wrong
+    bad = bad_bars(panel, day, s["data"].get("max_daily_move", 0.5))
+    for tk, why in bad.items():
+        plan.notes.append(f"data check: {tk} skipped tonight ({why}); no buy or sell on it until the bar looks normal")
+    if do_core and ({s["core"]["risk_asset"], s["core"]["safe_asset"]} & set(bad)):
+        do_core, plan.core_target = False, core["ticker"]           # keep the core as it is tonight
+
+    from src.golive import sizing_equity
+    equity = sizing_equity(s, equity)                               # live: never size off more than [live] max_capital_usd
     max_order = s["risk"].get("max_order_weight", 1.0) * equity      # USD cap for any single buy
 
     def capped(qty: int, one_usd: float, tk: str, tag: str = "") -> int:
@@ -171,6 +209,9 @@ def decide(panel: dict, s: dict, state: dict, equity: float, prev_equity: float 
         exiting = set()
         for t in mine:
             held = bars_held(panel, t["ticker"], t["entry_date"], day)
+            if t["ticker"] in bad:                                   # broken bar: hold, decide tomorrow (its stop still guards it)
+                held_value[f"{b}:{t['ticker']}"] = t["shares"] * px[t["ticker"]] * rate(t["ticker"])
+                continue
             if sig[t["ticker"]]["exit"] > 0 or held >= max_days:
                 why = "exit rule" if sig[t["ticker"]]["exit"] > 0 else f"held {held} days"
                 plan.orders.append(Order(t["ticker"], "SELL", int(t["shares"]), b, float(px[t["ticker"]]),
@@ -179,11 +220,13 @@ def decide(panel: dict, s: dict, state: dict, equity: float, prev_equity: float 
             else:
                 held_value[f"{b}:{t['ticker']}"] = t["shares"] * px[t["ticker"]] * rate(t["ticker"])
 
+        if not cfg["trade"]:                         # watch-only / retired: exits above, no new entries
+            continue
         free = cfg["slots"] - (len(mine) - len(exiting))
         held_tk = {t["ticker"] for t in trades}      # never hold one ticker in two sleeves ...
         held_tk |= {o.ticker for o in plan.orders if o.action == "BUY"}            # ... nor buy it twice tonight
         held_tk |= {p["ticker"] for p in state.get("pending", []) if p["action"] == "BUY"}
-        cands = [tk for tk, v in sig.items() if v["entry"] > 0 and tk not in held_tk]
+        cands = [tk for tk, v in sig.items() if v["entry"] > 0 and tk not in held_tk and tk not in bad]
         cands.sort(key=lambda tk: -np.nan_to_num(mom[tk], nan=-9))
         tag = f"[{b}] " if b != "sleeve" else ""
         if cands and plan.entries_blocked:

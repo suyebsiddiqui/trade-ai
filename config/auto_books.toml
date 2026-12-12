@@ -1,2 +1,22 @@
 # Books added automatically by the scout (after your Approve + a passed locked test) and the algo lab.
 # Written only through src/config.py (locked, atomic). Same format as [equity.*] in settings.toml.
+
+[[retired]]
+book = "eu"
+at = "2026-12-12"
+why = "locked test PF 1.06 < 1.2"
+
+[[retired]]
+book = "sp500"
+at = "2026-12-12"
+why = "training PF 1.26 < 1.3 (never reached a locked test)"
+
+[[retired]]
+book = "crypto"
+at = "2026-12-12"
+why = "history 2015-21 failed (only 3 trades; profit factor 1.03 < 1.1; good years 0% < 60%); locked test PF 0.65 < 1.2"
+
+[[retired]]
+book = "us"
+at = "2026-12-12"
+why = "adds nothing in the whole-account backtest (src/portfolio.py): profit factor 1.03 inside the account; 2015-2024 return per drawdown 1.13 without it vs 1.04 with it"

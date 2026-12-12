@@ -11,6 +11,7 @@ paper_start = "2026-12-11"       # the paper-vs-backtest scorecard counts from h
 source = "yahoo"                # free daily bars via yfinance, adjusted for splits/dividends
 bar_size = "1d"
 download_start = "2020-01-01"   # extra year before training so 200-day averages are warm
+max_daily_move = 0.5            # data check: a bar moving more than 50% in a day is treated as broken (no decision on it)
 
 [windows]
 train_start = "2022-01-01"      # every choice (assets, rules, settings) is made inside the training window
@@ -63,6 +64,7 @@ topup_below = 0.5               # core worth less than half its target (e.g. aft
 [risk]
 max_daily_loss_no_new_sleeves = 0.03
 max_daily_loss_pause = 0.05
+max_drawdown_no_new_sleeves = 0.15   # account 15%+ below its peak: no new sleeve buys until back within 15% (exits run)
 whole_shares_only = true
 max_order_weight = 0.75         # backstop: no single BUY above 75% of the account (blocks a runaway order, not normal ones).
                                 # User decision 2026-12-11: back to the tested sizing (core 70%, sleeve slots 10%/5%).
@@ -70,7 +72,14 @@ max_order_weight = 0.75         # backstop: no single BUY above 75% of the accou
 
 [broker]
 name = "ibkr"
-mode = "paper"                  # the bot refuses to place orders unless this is "paper" AND the account id starts with "DU"
+mode = "paper"                  # "paper": only a DU... paper account. "live": real money, only with all five [live] locks open
+
+[live]
+# Real money. OFF while [broker] mode = "paper". Switching on needs all five locks (python -m src.golive status):
+# mode = "live", .env IBKR_LIVE_PORT + IBKR_LIVE_ACCOUNT, a LIVE_ARMED file with that account id, a passed readiness
+# scorecard, and this cap. User decisions 2026-12-12: cap 1,000 USD, readiness required.
+max_capital_usd = 1000          # the bot sizes everything off min(its book, this), whatever the account holds
+require_readiness = true        # live refuses to start until the paper "Ready for real money?" scorecard passes
 
 [bot]
 timezone = "Europe/Amsterdam"   # every time below is Netherlands time (CET/CEST)
@@ -117,6 +126,8 @@ research_after = "00:00"        # scout research (rule ideas x baskets, training
 research_until = "06:00"
 lab_after = "00:00"             # algo lab: every tick, all day on weekdays (it paces itself to one run per 30 min)
 lab_until = "23:59"
+retire_after = "23:30"          # retire bot: every book re-judged nightly; failures stop and a replacement is searched
+retire_until = "23:59"
 
 
 # --- EQUITY SLEEVES: single stocks, traded on the paper account next to the core + ETF sleeve ---
@@ -230,3 +241,12 @@ download_start = "2013-01-01"   # two years of warm-up for the 200-day averages
 min_trades = 30                 # enough trades in 2015-2021 to judge
 min_profit_factor = 1.1         # gross wins / gross losses, 2015-2021
 min_good_years = 0.6            # share of years (with 5+ trades) whose average trade is positive, 2015-2021
+
+[retire]
+# A strategy (book) keeps trading only while it passes all three tests (user, 2026-12-12: "remove strategies that
+# don't show good results historically"). Fixed before being applied. src/bots/retire.py checks every book daily;
+# a failing book is marked retired in config/auto_books.toml (no new trades; held positions still exit by their
+# rules and stops) and its basket goes into the research queue, which the algo lab works on first.
+train_min_profit_factor = 1.3   # training 2022-2024 (the existing training gate)
+history_min_profit_factor = 1.1 # history 2015-2021 ([history] gate: also >= 60% good years and enough trades)
+lock_min_profit_factor = 1.2    # locked test 2025+: stricter than the old 1.0 pass bar - break-even isn't worth slots

@@ -7,7 +7,7 @@ Structure follows the "Alpha" framework: Architecture → Logic → Proof → Ha
 All tunable values live in `config/settings.toml`; tickers (Yahoo + IBKR contract) and research lists in `config/universe.toml`; books the scout/lab add in `config/auto_books.toml` (written only via `src/config.py`). `load_settings()` merges the three (a key in two files is an error). Code reads them from there; never hard-code a ticker, date or cost. See `docs/ARCHITECTURE.md` for processes, writers and safety layers.
 All bot times are **Netherlands time** (`bot.timezone = "Europe/Amsterdam"`): market 09:00–17:30, morning check 09:15, evening run 18:15.
 US stocks trade 15:30–22:00 NL: afternoon fill/stop check 15:45, US evening run 22:15.
-Books in `logs/state.json`: `core` (40%), `sleeve` (ETF breakout, 2 x 10%), `us_rs` (Nasdaq-100 relative strength, 5 x 6%), `us` (Nasdaq-100 breakout, 4 x 6%), `eu` (EU dip-buy, watch only since 2026-12-11), `eu_rs` (71 EU large caps relative strength, 3 x 5%, basket `eu50`).
+Books in `logs/state.json`: `core` (40%), `sleeve` (ETF breakout, 2 x 10%), `us_rs` (Nasdaq-100 relative strength, 5 x 6%), `eu_rs` (EU large caps relative strength, 3 x 5%), `sp_rs` (S&P 500 relative strength, 4 x 5%). Retired 2026-12-12 (`[[retired]]` in auto_books.toml, exits still run): `us` breakout (adds nothing in the whole-account test), `eu` dip-buy, `sp500` breakout, `crypto`. `src/bots/retire.py` re-judges every book nightly ([retire]); a failure retires it and queues research for its basket. `src/portfolio.py` = whole-account backtest of the live mix (realistic fills); allocations are chosen on 2015-2024 only.
 **Focus is the US market (user, 2026-12-11).** Rules tried for it: `rs_leader` passed training + lock (traded); `rsi2` failed training (dropped).
 **Sizing (user decision 2026-12-11): the tested sizing** (core 70%, ETF slots 10%, stock slots 5%). The 1% per-buy rule of 2026-12-09 was dropped: it kept ~95% in cash (0.4%/yr vs 13.9%/yr, 2022-24 training). `risk.max_order_weight` (75%) stays as a backstop against a runaway order, enforced in decide.py and as a hard gate in risk_check.
 **Evening review** (`src/bots/review.py`, 23:30 weekdays): read-only daily digest to the phone + `reports/review/<day>.md`.
@@ -16,7 +16,10 @@ Stock sleeves (`[equity.*]`) only use idle cash: `bot.max_gross` caps the whole 
 
 ## Rules for every change
 1. **Never open, print, log or edit `.env`.** It holds IBKR connection details and Telegram tokens. Use `.env.example` for the shape.
-2. **Paper only.** No code path may place an order unless `broker.mode = "paper"` and the connected account id starts with `DU`.
+2. **Paper by default; live only when the user opens all five locks** (user decision 2026-12-12, `src/golive.py`):
+   `[broker] mode = "live"`, `.env` IBKR_LIVE_PORT + IBKR_LIVE_ACCOUNT (never DU...), a `LIVE_ARMED` file with that account id,
+   the paper readiness scorecard passed, and sizing capped at `[live] max_capital_usd` (1,000 USD). In paper mode no order
+   may go anywhere but a `DU...` account. Claude never opens these locks, never switches to live and never runs live trades.
 3. **One source of signals.** Strategy rules live in `src/signals.py` only. The backtest and the live bot both import from it.
 4. **Signal at close, trade at next open.** A signal computed from day *t* data fills at day *t+1* open. No exceptions.
 5. **Costs always on.** Use `costs.cost_per_side` from settings in every backtest.

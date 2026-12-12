@@ -60,6 +60,9 @@ BOTS = [
             "settings, a luck check that gets stricter with every idea tried, one locked test) and adds it at full size "
             "if it passes. Retires lab rules that lose on paper. Runs detached.", ("src.bots.lab", "tick"),
             ("bots", "lab"), repeat=True, timeout=60),
+    BotSpec("retire", "Retire bot", "Nightly: every strategy must still pass training, the 2015-2021 history test and its "
+            "locked test ([retire] thresholds). A failure stops opening trades and its basket goes to the research queue, "
+            "which the algo lab works on first.", ("src.bots.retire",), ("bots", "retire"), timeout=120),
 ]
 BY_NAME = {b.name: b for b in BOTS}
 

@@ -50,6 +50,10 @@ def load_settings(path: Path | None = None) -> dict:
     for e in s.get("equity", {}).values():
         if "candidates_from" in e and "candidates" not in e:
             e["candidates"] = _resolve(s, e["candidates_from"])
+    for r in s.get("retired", []):                       # retired by src/bots/retire.py: watch only from now on
+        e = s.get("equity", {}).get(r.get("book"))
+        if e is not None:
+            e["trade"], e["retired"] = False, r.get("why", "retired")
     return s
 
 
@@ -97,6 +101,18 @@ def add_auto_book(book: str, block: str) -> bool:
         text = AUTO_BOOKS_PATH.read_text(encoding="utf-8") if AUTO_BOOKS_PATH.exists() else ""
         _write_auto(text.rstrip("\n") + "\n" + block.strip("\n") + "\n")
         load_settings()                                     # the merged config must still load (no clashes)
+        return True
+
+
+def retire_book(book: str, why: str, at: str) -> bool:
+    """Mark a book retired (any book, yours or auto): it stops opening trades. False if it was retired already.
+    Written as a [[retired]] entry in auto_books.toml, so your settings.toml is never edited."""
+    with _auto_lock():
+        if any(r.get("book") == book for r in load_settings().get("retired", [])):
+            return False
+        text = AUTO_BOOKS_PATH.read_text(encoding="utf-8") if AUTO_BOOKS_PATH.exists() else ""
+        why = why.replace('"', "'")
+        _write_auto(text.rstrip("\n") + f'\n\n[[retired]]\nbook = "{book}"\nat = "{at}"\nwhy = "{why}"\n')
         return True
 
 
