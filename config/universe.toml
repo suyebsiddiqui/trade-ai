@@ -3067,3 +3067,16 @@ yahoo = "ZTS"
 ibkr = { symbol = "ZTS", exchange = "SMART", primaryExchange = "NYSE", currency = "USD", secType = "STK" }
 currency = "USD"
 role = "sp500"
+
+# --- Precious metals (added 2026-12-12): iShares physical ETCs in USD on the LSE, same family as IGLN / ISLN ---
+[universe.IPLT]
+yahoo = "IPLT.L"
+ibkr = { symbol = "IPLT", exchange = "LSEETF", currency = "USD", secType = "STK" }   # checked with IBKR 2026-12-12
+role = "metals"                 # physical platinum
+[universe.IPDM]
+yahoo = "IPDM.L"
+ibkr = { symbol = "IPDM", exchange = "LSEETF", currency = "USD", secType = "STK" }   # checked with IBKR 2026-12-12
+role = "metals"                 # physical palladium
+
+[research.metals]
+candidates = ["IGLN", "ISLN", "IPLT", "IPDM"]   # gold, silver, platinum, palladium

@@ -26,6 +26,7 @@ BASKETS: dict[str, Basket] = {
     "sp500": Basket(("research", "sp500"), "_sp500", "sp500", "us_evening", "S&P 500"),
     "eu50": Basket(("research", "eu50"), "_eu50", "eu50", "evening", "EU large caps"),
     "crypto": Basket(("research", "crypto"), "_crypto", "crypto", "evening", "Crypto ETNs", research=False),  # failed lock
+    "metals": Basket(("research", "metals"), "_metals", "long", "evening", "Precious metals"),   # gold, silver, platinum, palladium
 }
 
 # books made before books carried a `basket` key

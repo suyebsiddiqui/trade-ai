@@ -112,6 +112,17 @@ def rs_leader(panel: dict[str, pd.DataFrame], ticker: str, mom_days: int = 126, 
     return _on(idx, entry, exit_)
 
 
+def trend_hold(panel: dict[str, pd.DataFrame], ticker: str, slow: int = 200, fast: int = 50) -> pd.DataFrame:
+    """Slow trend-following (fixed 2026-12-12, before any test; meant for metals): hold while the close is above its
+    `slow`-day average and the `fast`-day average is above the `slow`-day one. Sell when the close drops below the
+    `slow`-day average. Typical hold: months."""
+    idx = panel["close"].index
+    c = _own(panel["close"][ticker])
+    s_ma = c.rolling(slow, min_periods=slow).mean()
+    f_ma = c.rolling(fast, min_periods=fast).mean()
+    return _on(idx, (c > s_ma) & (f_ma > s_ma), c < s_ma)
+
+
 def _on(idx, entry: pd.Series, exit_: pd.Series) -> pd.DataFrame:
     """Put a ticker's signals back on the shared calendar; no bar that day = no signal."""
     return pd.DataFrame({"entry": entry.astype(float).reindex(idx).fillna(0.0),
@@ -129,6 +140,9 @@ SLEEVE_IDEAS = {
              [{"buy_below": 5}, {"buy_below": 15}, {"exit_ma": 3}, {"exit_ma": 10}], 0.08, 10),
     "rs_leader": (rs_leader, {"mom_days": 126, "top": 0.10, "keep": 0.30},
                   [{"mom_days": 90}, {"mom_days": 180}, {"top": 0.15}, {"keep": 0.40}], 0.12, 90),
+    # added 2026-12-12 for precious metals, settings fixed before the first test
+    "trend_hold": (trend_hold, {"slow": 200, "fast": 50},
+                   [{"slow": 150}, {"slow": 250}, {"fast": 30}, {"fast": 100}], 0.15, 250),
 }
 
 
