@@ -1,0 +1,14 @@
+[package]
+name = "tradecore"
+edition.workspace = true
+version.workspace = true
+description = "Settings (three-file merge) and daily price panels: the Rust port of src/config.py and src/data.py"
+
+[dependencies]
+toml = "0.8"
+serde_json = { version = "1", features = ["preserve_order"] }
+chrono = { version = "0.4", default-features = false, features = ["std"] }   # dates only: no clock, so no Windows-only linker tools needed
+
+[[bin]]
+name = "tc"
+path = "src/bin/tc.rs"
