@@ -19,7 +19,11 @@ def env():
     exercise fills, stops and sizing); the rule itself is tested separately on the real settings."""
     s = copy.deepcopy(load_settings())
     s["risk"]["max_order_weight"] = 1.0
-    panel = load_panel(list(s["universe"]), how="outer")
+    from src.decide import books
+    keys = [s["core"]["risk_asset"], s["core"]["safe_asset"], "CSPX", *s["sleeves"]["candidates"]]
+    for b in books(s).values():                    # ~25 tickers per book is plenty for mechanics (was: all 600+)
+        keys += [t for t in b["candidates"] if t in s["universe"]][:25]
+    panel = load_panel(list(dict.fromkeys(keys)), how="outer")
     return s, panel
 
 
@@ -152,7 +156,7 @@ def test_equity_signals_match_backtest(env):
     for book in ("us", "eu"):
         cfg = books(s)[book]
         rule, central = __import__("src.signals", fromlist=["x"]).SLEEVE_IDEAS[cfg["idea"]][:2]
-        tks = cfg["candidates"]
+        tks = [t for t in cfg["candidates"] if t in panel["close"].columns]
         full = {tk: rule(panel, tk, **central)["entry"] for tk in tks}
         for day in panel["close"].index[-20:]:
             sig, _, _, _ = sleeve_signals(cut(panel, day), s, day, cfg["idea"], tks)

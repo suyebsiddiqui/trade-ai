@@ -33,13 +33,13 @@ def env_live() -> tuple[str | None, str | None]:
 
 
 def readiness(s: dict) -> tuple[bool, str]:
-    """The dashboard's paper scorecard (dashboard/app.py readiness)."""
+    """The paper scorecard (src/readiness.py, the same one the dashboard shows)."""
     try:
-        sys.path.insert(0, str(ROOT / "dashboard"))
-        import app  # noqa: PLC0415  (the dashboard module; importing it starts no server)
         from zoneinfo import ZoneInfo
-        runs = [json.loads(ln) for ln in app.tail(ROOT / "logs" / "runs.jsonl", 3000)]
-        r = app.readiness(s, runs, datetime.now(ZoneInfo(s["bot"]["timezone"])))
+
+        from src.readiness import LOGS, readiness as score, tail
+        runs = [json.loads(ln) for ln in tail(LOGS / "runs.jsonl", 3000)]
+        r = score(s, runs, datetime.now(ZoneInfo(s["bot"]["timezone"])))
         return r["ready"], f"{r['passed']} of {r['total']} tests passed, day {r['days']} of the paper record"
     except Exception as e:  # noqa: BLE001  (can't tell -> treat as not ready)
         return False, f"scorecard could not be read: {type(e).__name__}"

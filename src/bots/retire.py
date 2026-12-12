@@ -42,7 +42,11 @@ def _lock_pf(sfx: str, idea: str) -> float | None:
     f = RES / "lock" / f"sleeves{sfx}.json"
     if not f.exists():
         return None
-    lines = json.loads(f.read_text(encoding="utf-8")).get("table", "").splitlines()
+    j = json.loads(f.read_text(encoding="utf-8"))
+    for r in j.get("rows", []):                       # structured rows (new); the printed table is the fallback
+        if r.get("idea") == idea and r.get("profit_factor") is not None:
+            return float(r["profit_factor"])
+    lines = j.get("table", "").splitlines()
     head = lines[0].split() if lines else []
     for ln in lines[1:]:
         p = ln.split()

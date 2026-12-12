@@ -8,8 +8,8 @@ order of books() (idle cash only, never borrowing), no ticker in two books, a st
 max days held, costs on both sides, the daily-loss block and the drawdown brake from [risk].
 Realistic fills (default on): a buy opening more than bot.max_chase above its signal close is skipped (the live bot
 would not chase it); one opening more than bot.limit_collar above pays that collar (the live retry price).
-Prices: data/long/ (2013+) for every period, so all periods are judged on the same data. Returns in each ticker's
-own currency (FX ignored). Today's index members only (survivorship bias): results lean optimistic.
+Prices: data/long/ (2013+) for every period, so all periods are judged on the same data. Signals use each ticker's
+own prices; the account is valued in USD (EUR tickers converted with the day's EUR/USD, data/long/EURUSD.csv). Today's index members only (survivorship bias): results lean optimistic.
 Choosing between allocations uses 2015-2024 only (history + training); 2025+ is shown, never used to choose (rule 6).
 """
 from __future__ import annotations
@@ -45,6 +45,23 @@ def load(s: dict, books: dict) -> dict:
         keys |= set(b["candidates"])
     have = [k for k in sorted(keys) if path("data", "long", f"{k}.csv").exists()]
     return load_panel(have, how="outer", folder="long")
+
+
+def to_usd(panel: dict, s: dict) -> dict:
+    """The same prices in USD (EUR tickers x the day's EUR/USD), for valuing the account. Signals keep local prices."""
+    from src.data import download, load_panel
+    f = path("data", "long", "EURUSD.csv")
+    if not f.exists():
+        download("EURUSD", "EURUSD=X", s["history"]["download_start"], folder="long")
+    fx = load_panel(["EURUSD"], folder="long")["close"]["EURUSD"].reindex(panel["close"].index).ffill().bfill()
+    eur = [t for t in panel["close"].columns if s["universe"].get(t, {}).get("currency", "USD") == "EUR"]
+    out = {}
+    for k, v in panel.items():
+        v = v.copy()
+        if k in ("open", "high", "low", "close") and eur:
+            v[eur] = v[eur].mul(fx, axis=0)
+        out[k] = v
+    return out
 
 
 def precompute(panel: dict, s: dict, books: dict) -> dict:
@@ -193,9 +210,10 @@ def periods(s: dict) -> dict:
 
 def run(s: dict, books: dict, core_weight=None, realistic=True, panel=None):
     panel = panel if panel is not None else load(s, books)
-    pre = precompute(panel, s, books)
-    return {name: metrics(simulate(panel, s, pre, a, b, core_weight, realistic)) for name, (a, b) in periods(s).items()}, \
-        by_book(simulate(panel, s, pre, s["windows"]["history_start"], None, core_weight, realistic)), panel
+    pre = precompute(panel, s, books)                      # signals: local prices
+    usd = to_usd(panel, s)                                 # account value: USD
+    return {name: metrics(simulate(usd, s, pre, a, b, core_weight, realistic)) for name, (a, b) in periods(s).items()}, \
+        by_book(simulate(usd, s, pre, s["windows"]["history_start"], None, core_weight, realistic)), panel
 
 
 def live_books(s: dict) -> dict:
@@ -223,11 +241,14 @@ def main() -> int:
     print("\nBy book, 2015 -> today (contribution = sum of trade returns x slot size):")
     for k, v in bb.items():
         print(f"  {k:10s} {v['trades']:5d} trades  PF {v['pf']}  avg {v['avg_trade']:+.2%}  contribution {v['contribution']:+.2f}")
+    pre = precompute(panel, s, live)                           # the expected path the dashboard compares paper with
+    curve = simulate(to_usd(panel, s), s, pre, s["windows"]["lock_start"], None)["equity"]
     naive, _, _ = run(s, live, realistic=False, panel=panel)
     print(f"\nFill realism costs: CAGR {naive['full 2015+']['cagr']:+.1%} with every open filled vs "
           f"{res['full 2015+']['cagr']:+.1%} realistic (2015 -> today).")
     out = {"run_at": datetime.now().isoformat(timespec="seconds"), "live": res, "by_book": bb,
-           "every_open_filled": naive}
+           "every_open_filled": naive, "books": sorted(live),
+           "curve": [[d.strftime("%Y-%m-%d"), round(float(v), 4)] for d, v in curve.items()]}
     if a.compare:
         variants = {
             "live mix": (live, None),

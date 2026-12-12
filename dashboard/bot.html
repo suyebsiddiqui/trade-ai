@@ -1543,7 +1543,8 @@ function lockView(lock) {
   const out = [h("p", {class: "sub"}, `Locked test run ${when(lock.run_at)} · ` + (lock.passed ? "PASSED" : lock.passed === false ? "FAILED" : ""))];
   if (lock.row && head.length === row.length) {
     const obj = Object.fromEntries(head.map((x, i) => [x, row[i]]));
-    out.push(h("div", {class: "stats"}, head.filter(x => x !== "idea").map(x => h("div", {}, h("b", {}, obj[x]), x.replace(/_/g, " ")))));
+    // "total" / "max_dd" compound overlapping basket trades as if each used the whole account: meaningless, hidden
+    out.push(h("div", {class: "stats"}, head.filter(x => !["idea", "total", "max_dd"].includes(x)).map(x => h("div", {}, h("b", {}, obj[x]), x.replace(/_/g, " ")))));
   } else out.push(h("pre", {class: "tbl"}, lock.table || [lock.header, lock.row].join("\n")));
   return out;
 }

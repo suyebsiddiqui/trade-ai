@@ -74,6 +74,7 @@ def core_target(panel: dict, s: dict, day: pd.Timestamp) -> str:
 def sleeve_signals(panel: dict, s: dict, day: pd.Timestamp, idea: str = "breakout", tks: list[str] | None = None):
     rule, central, _, stop, max_days = signals.IDEAS[idea]
     tks = s["sleeves"]["candidates"] if tks is None else tks
+    tks = [t for t in tks if t in panel["close"].columns]      # a ticker with no prices (failed download) is skipped, not fatal
     # each rule only sees its own basket: rs_leader ranks a stock against the basket, exactly as in the funnel
     sub = {k: v[[t for t in tks if t in v.columns]] for k, v in panel.items()}
     sig = {t: rule(sub, t, **central).loc[day] for t in tks}

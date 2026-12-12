@@ -142,8 +142,11 @@ def funnel(s: dict, tks: list[str], folder: str = "raw") -> tuple[pd.DataFrame, 
 BRIEF_COLS = ["idea", "trades", "avg_trade", "profit_factor", "worst_neighbor_pf", "pass", "failed_on"]
 
 
+NOT_ACCOUNT = ("total", "max_dd")   # compounding OVERLAPPING basket trades one after another: not an account result
+
+
 def show(df: pd.DataFrame) -> str:
-    d = df.copy()
+    d = df.drop(columns=[c for c in NOT_ACCOUNT if c in df.columns])   # misleading for a basket (see NOT_ACCOUNT)
     for k in ("win_rate", "avg_trade", "total", "max_dd"):
         if k in d:
             d[k] = d[k].map(lambda v: f"{v:.1%}" if pd.notna(v) else "-")
@@ -221,8 +224,11 @@ def main():
         table = old["table"] + "\n" + "\n".join(table.splitlines()[1:])
         passed = old.get("passed", []) + passed
     runs = {**(old or {}).get("runs", {}), **{i: now for i in df["idea"]}}
+    rows = [r for r in (old or {}).get("rows", []) if r["idea"] not in set(df["idea"])] + [
+        {k: (v.item() if hasattr(v, "item") else v) for k, v in r.items() if k not in NOT_ACCOUNT}
+        for r in df.to_dict("records")]                  # structured: readers never parse the printed table
     lock_file.write_text(json.dumps({"run_at": (old or {}).get("run_at", now), "table": table, "passed": passed,
-                                     "runs": runs}, indent=2))
+                                     "runs": runs, "rows": rows}, indent=2, default=str))
     print(f"\nPassed: {df['pass'].sum()} of {len(df)}. Saved results/lock/sleeves{sfx}.json")
 
 
