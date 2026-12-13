@@ -5,7 +5,7 @@ the next unchecked step, and appends what it did + what is next before it ends. 
 
 ## Where things stand
 - Phase 1 done (50007dc). Phase 2 done. Phase 3 sleeve part done (simulate/stats/funnel/history gate/locked test).
-  Both committed 2026-12-14 (see Log).
+  Both committed 2026-12-14 in 25b450a.
 - Next: rest of phase 3 = `src/backtest.py run()` (core engine: weights -> equity, `_trades`, `metrics`) and
   `src/run_core.py` core locked test (results/lock/core_trend_MA200.json format; refuses repeats; temp folder only).
   Then phase 4 (`src/portfolio.py`, and `src/account.py` which the history core test uses).
@@ -47,4 +47,4 @@ the next unchecked step, and appends what it did + what is next before it ends. 
 - 2026-12-12: phase 2 started (num.rs). Scheduled task created to keep the port going across usage-limit resets.
 - 2026-12-14: phase 2 finished (lib.rs, tc moved to crates/parity, `tc signals|core|guard`, 13 parity tests).
   Phase 3 sleeve part: crates/backtest + `tc trades|funnel|lock|history-gate`, 11 parity tests. All 28 parity tests
-  and the full Python suite pass. Committed. Next step: `src/backtest.py run()` + run_core locked test in Rust.
+  and the full Python suite pass. Committed 25b450a. Next step: `src/backtest.py run()` + run_core locked test in Rust.
