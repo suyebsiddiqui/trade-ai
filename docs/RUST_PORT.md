@@ -56,4 +56,18 @@ crate, unofficial: to be evaluated against the paper account before it can place
   Windows import libraries (`dlltool`), e.g. chrono's `clock`: use `default-features = false`.
 - **Phase 1 done:** `rust/crates/tradecore` (config merge + CSV panels) and the `tc` tool. Parity:
   `tests/test_rust_parity.py` (merged settings identical; panels identical value by value, inner/outer, raw/long).
-- Build: `cd rust; cargo build --release` (PATH needs `%USERPROFILE%\.cargo\bin`). Next: phase 2 (signals).
+- Build: `cd rust; cargo build --release` (PATH needs `%USERPROFILE%\.cargo\bin`).
+- **Phase 2 done (2026-12-14):** `rust/crates/signals` (every rule in src/signals.py incl. `combo` with all triggers
+  and exits, `trend_switch`, the look-ahead guard; pandas numerics reproduced in `num.rs`). The `tc` tool moved to
+  `rust/crates/parity` (`tc signals | core | guard`). Parity: entry/exit identical for every ticker x day on every
+  basket (etf, stocks, nasdaq100, sp500, eu50, crypto, metals), every idea x central + neighbors, combos on 3
+  baskets; core target identical for every MA neighbor; guard gives the same verdict on numpy's picks.
+- **Phase 3, sleeve part done (2026-12-14):** `rust/crates/backtest` (simulate, stats, window, basket trades, funnel,
+  history gate for sleeve rules, run-once locked test that refuses repeats and never writes into results/).
+  `tc trades | funnel | lock | history-gate`. Parity: trade lists identical on etf, nasdaq100, metals, eu50 (every
+  idea, central + a neighbor); funnel verdicts identical (etf, metals); stats bit-identical on the same tie order;
+  history gate identical; locked test into a temp folder runs once, refuses the repeat, `--force` re-runs, real
+  results/lock untouched. Pandas details reproduced: object-dtype pools sum left to right, mean stays pairwise, CSV
+  dates of object pools carry " 00:00:00". Python's same-day tie order is SIMD-sort noise (see HANDOVER, For the user).
+  Still in phase 3: `src/backtest.py run` (core engine) + the core locked test of `src/run_core.py`. The history
+  core test needs `src/account.py`, so it comes with phase 4.

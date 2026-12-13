@@ -1,0 +1,11 @@
+[package]
+name = "backtest"
+edition.workspace = true
+version.workspace = true
+description = "Sleeve simulator, stats, funnel, history gate and the run-once locked test: the Rust port of src/sleeves.py and src/history.py"
+
+[dependencies]
+tradecore = { path = "../tradecore" }
+signals = { path = "../signals" }
+serde_json = { version = "1", features = ["preserve_order"] }
+chrono = { version = "0.4", default-features = false, features = ["std"] }

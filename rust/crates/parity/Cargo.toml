@@ -1,0 +1,15 @@
+[package]
+name = "parity"
+edition.workspace = true
+version.workspace = true
+description = "tc: the inspection tool the Python parity tests (tests/test_rust_parity.py) call"
+
+[dependencies]
+tradecore = { path = "../tradecore" }
+signals = { path = "../signals" }
+backtest = { path = "../backtest" }
+serde_json = { version = "1", features = ["preserve_order"] }
+
+[[bin]]
+name = "tc"
+path = "src/bin/tc.rs"
