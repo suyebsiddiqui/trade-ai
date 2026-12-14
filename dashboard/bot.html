@@ -432,6 +432,83 @@
     .lv-panel { inset: 8px; width: auto; top: 8px; }
   }
 
+  /* ---- connection: header pill, banner, stale look */
+  .conn { display: inline-flex; align-items: center; gap: 7px; min-height: 28px; padding: 0 10px; border-radius: var(--r-pill); border: 1px solid var(--ring);
+          background: var(--surface); color: var(--ink-2); font-size: var(--fs-s); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .conn:hover { color: var(--ink); background: var(--surface-2); }
+  .conn .cdot { width: 8px; height: 8px; border-radius: 50%; background: var(--axis); flex: none; }
+  .conn[data-state="live"] .cdot { background: var(--good); }
+  .conn[data-state="loading"] .cdot, .conn[data-state="updating"] .cdot { background: var(--accent); animation: pulse 1s infinite; }
+  .conn[data-state="slow"], .conn[data-state="stale"] { color: var(--warn-ink); border-color: color-mix(in srgb, var(--warn) 60%, transparent); }
+  .conn[data-state="slow"] .cdot, .conn[data-state="stale"] .cdot { background: var(--warn); }
+  .conn[data-state="offline"] { color: var(--bad-ink); border-color: color-mix(in srgb, var(--bad) 60%, transparent); }
+  .conn[data-state="offline"] .cdot { background: var(--bad); }
+  .conn[data-state="paused"] .cdot { background: var(--axis); box-shadow: inset 0 0 0 2px var(--surface); }
+  .auto-sel { min-height: var(--tap); }
+  .netbar { display: flex; align-items: center; gap: var(--sp-2) var(--sp-3); flex-wrap: wrap; margin: 0 0 var(--sp-3); padding: 8px 12px;
+            border-radius: var(--r-m); border: 1px solid; font-size: var(--fs-s); color: var(--ink); animation: fadeIn var(--dur-2) var(--ease); }
+  .netbar.warn { background: color-mix(in srgb, var(--warn) 13%, var(--surface)); border-color: color-mix(in srgb, var(--warn) 55%, transparent); }
+  .netbar.bad { background: color-mix(in srgb, var(--bad) 10%, var(--surface)); border-color: color-mix(in srgb, var(--bad) 55%, transparent); }
+  .netbar.info { background: var(--surface); border-color: var(--ring); }
+  .netbar .grow { flex: 1 1 260px; min-width: 0; }
+  .netbar details { flex-basis: 100%; font-size: var(--fs-xs); }
+  main.is-stale { filter: saturate(.55); transition: filter var(--dur-2); }
+  .sec-err { color: var(--bad-ink); font-size: var(--fs-s); padding: 6px 0; display: flex; gap: var(--sp-2); align-items: center; flex-wrap: wrap; }
+  .load-box { display: flex; gap: var(--sp-2); align-items: center; flex-wrap: wrap; padding: var(--sp-2) 0; }
+  .spinner { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--accent); animation: spin .8s linear infinite; flex: none; }
+
+  /* ---- values that changed on the last refresh flash once (green up, red down) */
+  .flash-up { animation: flashUp 1.8s ease-out; } .flash-dn { animation: flashDn 1.8s ease-out; } .flash { animation: flashN 1.8s ease-out; }
+  @keyframes flashUp { from { background-color: color-mix(in srgb, var(--good) 32%, transparent); } }
+  @keyframes flashDn { from { background-color: color-mix(in srgb, var(--bad) 28%, transparent); } }
+  @keyframes flashN  { from { background-color: color-mix(in srgb, var(--accent) 22%, transparent); } }
+
+  /* ---- table filter bar */
+  .tbl-tools { display: flex; gap: var(--sp-2) var(--sp-3); align-items: center; flex-wrap: wrap; margin: 0 0 var(--sp-2); }
+
+  /* ---- drill-down drawer (a position or a book) */
+  dialog.drawer { margin: 0 0 0 auto; padding: 0; height: 100dvh; max-height: 100dvh; width: min(580px, 100vw); max-width: 100vw;
+                  border-radius: var(--r-l) 0 0 var(--r-l); border-right: 0; overflow: auto; overscroll-behavior: contain; }
+  dialog.drawer[open] { animation: drawerIn var(--dur-2) var(--ease); }
+  @keyframes drawerIn { from { transform: translateX(48px); opacity: 0; } }
+  .dr-head { position: sticky; top: 0; z-index: 3; background: var(--surface); display: flex; align-items: center; gap: var(--sp-2);
+             padding: var(--sp-3) var(--sp-4); border-bottom: 1px solid var(--line); }
+  .dr-head h2 { flex: 1; margin: 0; font-size: var(--fs-l); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dr-body { padding: var(--sp-4); }
+  .dr-body > * + * { margin-top: var(--sp-4); }
+  .dr-body h3 { font-size: var(--fs-s); text-transform: uppercase; letter-spacing: .04em; color: var(--ink-2); margin-bottom: 6px; }
+  .dr-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: var(--sp-2); }
+  .kpi { background: var(--surface-2); border-radius: var(--r-s); padding: 8px 10px; min-width: 0; }
+  .kpi span { display: block; font-size: var(--fs-xs); color: var(--muted); }
+  .kpi b { display: block; font-size: var(--fs-l); font-weight: 650; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .mini { display: block; width: 100%; height: 170px; touch-action: pan-y; }
+  .mini text.mk { font-weight: 650; }
+  .bk-link { all: unset; cursor: pointer; border-radius: 3px; text-decoration: underline dotted var(--axis); text-underline-offset: 3px; }
+  .bk-link:hover { color: var(--ink); text-decoration-color: currentColor; }
+  .bk-link:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+  /* ---- command palette */
+  dialog.palette { margin: 10vh auto auto; padding: 0; width: min(580px, calc(100vw - 24px)); max-width: none; overflow: hidden; }
+  .pal-in { display: block; width: 100%; border: 0; border-bottom: 1px solid var(--line); padding: 14px 16px; font-size: var(--fs-l);
+            background: transparent; color: var(--ink); outline: none; }
+  .pal-list { list-style: none; margin: 0; padding: 6px; max-height: min(52vh, 440px); overflow: auto; }
+  .pal-list li { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: var(--r-s); cursor: pointer; min-height: var(--tap); }
+  .pal-list li[aria-selected="true"] { background: var(--wash); box-shadow: inset 3px 0 0 var(--accent); }
+  .pal-list .pk { width: 20px; text-align: center; color: var(--muted); flex: none; }
+  .pal-list .k { margin-left: auto; color: var(--muted); font-size: var(--fs-xs); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .pal-list .pl { flex: none; font-weight: 600; }
+  .pal-foot { padding: 6px 12px; border-top: 1px solid var(--line); font-size: var(--fs-xs); color: var(--muted); }
+
+  @media (max-width: 600px) {
+    .toasts { left: max(var(--sp-3), env(safe-area-inset-left)); right: max(var(--sp-3), env(safe-area-inset-right)); width: auto; }
+    dialog.drawer { width: 100vw; height: 92dvh; max-height: 92dvh; margin: auto 0 0; border-radius: var(--r-l) var(--r-l) 0 0; border-right: 1px solid var(--ring); border-bottom: 0; }
+    dialog.drawer[open] { animation-name: drawerUp; }
+    @keyframes drawerUp { from { transform: translateY(48px); opacity: 0; } }
+    .conn { font-size: var(--fs-xs); padding: 0 8px; }
+    #go .wide, .auto-lbl { display: none; }
+  }
+
   @media (max-width: 600px) {
     .top { padding-top: var(--sp-4); }
     .top-actions { margin-left: 0; }
@@ -455,8 +532,15 @@
     <p class="clock" title="Netherlands time. Green and pulsing while a market is open.">
       <span class="dot" id="live-dot" aria-hidden="true"></span><span class="sr-only">Netherlands time</span><time id="clock">--:--:--</time></p>
     <p class="next" id="next-event">Next: …</p>
-    <p class="updated" id="updated">Loading…</p>
+    <button type="button" class="conn" id="conn" data-state="loading" title="Connection to the dashboard server · select to refresh now">
+      <span class="cdot" aria-hidden="true"></span><span id="conn-txt">Loading…</span></button>
     <div class="top-actions">
+      <button type="button" class="btn" id="go" aria-keyshortcuts="/ Control+K" title="Go to a tab, book, position or ticker (/ or Ctrl+K)">
+        <span aria-hidden="true">⌕</span><span class="wide">Go to…</span><kbd class="wide" aria-hidden="true">/</kbd></button>
+      <label class="sub auto-lbl" for="auto">Auto</label>
+      <select id="auto" class="auto-sel" aria-label="Auto-refresh interval" title="Auto-refresh (A switches it off and on)">
+        <option value="10000">every 10 s</option><option value="30000">every 30 s</option><option value="60000">every 1 min</option>
+        <option value="300000">every 5 min</option><option value="0">off</option></select>
       <button type="button" class="btn btn-pill refresh" id="refresh" aria-keyshortcuts="R" title="Refresh now (R)">
         <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7" fill="none" stroke="var(--line)" stroke-width="2"/>
           <circle id="ring" cx="9" cy="9" r="7" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"
@@ -469,6 +553,7 @@
   <ul class="health" id="health" aria-label="System health">
     <li class="pill skel"></li><li class="pill skel"></li><li class="pill skel"></li><li class="pill skel"></li>
   </ul>
+  <div id="netbar-live" role="status" aria-live="polite"><div id="netbar" class="netbar" hidden></div></div>
 </header>
 
 <nav class="tabbar wrap" aria-label="Dashboard">
@@ -510,7 +595,10 @@
       </div>
       <section class="card" data-fold="positions-ov"><h2>Current positions</h2><div id="positions-ov"></div></section>
       <section class="card" data-fold="bookchart"><h2><span id="chart-title">Book value</span></h2>
-        <div class="legend" id="legend"></div>
+        <div class="tools" style="margin-top:0">
+          <div class="seg" role="group" aria-label="Time range" id="bc-ranges">
+            <button type="button" data-act="bcrange" data-d="31">1M</button><button type="button" data-act="bcrange" data-d="92">3M</button><button type="button" data-act="bcrange" data-d="183">6M</button><button type="button" data-act="bcrange" data-d="ytd">YTD</button><button type="button" data-act="bcrange" data-d="all">All</button></div>
+          <span class="legend" id="legend" style="margin:0"></span></div>
         <div class="chart-wrap" id="chart-wrap">
           <svg id="chart" class="chart" role="img" tabindex="0" aria-label="Book value over time. Use the left and right arrow keys to read values."></svg>
           <div class="tip" id="tip" role="tooltip" hidden></div>
@@ -575,11 +663,11 @@
           <button type="button" data-act="range" data-n="21">1M</button><button type="button" data-act="range" data-n="63">3M</button><button type="button" data-act="range" data-n="126">6M</button><button type="button" data-act="range" data-n="252">1Y</button><button type="button" data-act="range" data-n="9999">2Y</button>
         </div>
         <div class="seg" role="group" aria-label="Zoom">
-          <button type="button" id="pc-zin" aria-label="Zoom in" title="Zoom in (+)">+</button><button type="button" id="pc-zout" aria-label="Zoom out" title="Zoom out (−)">−</button>
+          <button type="button" id="pc-zin" aria-label="Zoom in" title="Zoom in (+)">+</button><button type="button" id="pc-zout" aria-label="Zoom out" title="Zoom out (−)">−</button><button type="button" id="pc-reset" title="Back to the chosen range (0, or double-click the chart)">Reset</button>
         </div>
       </div>
       <div class="ind-pick" id="pc-ind" role="group" aria-label="Indicators"><span class="sub">Indicators:</span></div>
-      <p class="pc-help">Overlays sit on the price; RSI, MACD and ATR open as panels under the volume. Display only: the bot never uses them. Scroll or +/− to zoom, drag to move through time, <kbd>←</kbd> <kbd>→</kbd> for the next ticker. With the chart focused: <kbd>←</kbd> <kbd>→</kbd> step a day, <kbd>Shift</kbd>+arrows pan, <kbd>Home</kbd>/<kbd>End</kbd>. Any row elsewhere opens here.</p>
+      <p class="pc-help">Overlays sit on the price; RSI, MACD and ATR open as panels under the volume. Display only: the bot never uses them. Scroll, pinch or +/− to zoom, drag to move through time, double-click (or <kbd>0</kbd>) to reset, <kbd>←</kbd> <kbd>→</kbd> for the next ticker. With the chart focused: <kbd>←</kbd> <kbd>→</kbd> step a day, <kbd>Shift</kbd>+arrows pan, <kbd>Home</kbd>/<kbd>End</kbd>. Any row elsewhere opens here.</p>
       <div class="pc-head" id="pc-head" aria-live="polite"></div>
       <div class="chart-wrap" id="pc-wrap">
         <svg id="pc" class="chart" role="img" tabindex="0" aria-label="Daily price chart"></svg>
@@ -684,8 +772,8 @@
   </section>
 </main>
 
-<footer class="wrap">Read-only view of this PC's bot files. Refreshes every 30 s while this page is visible (<kbd>R</kbd> refreshes now,
-  <kbd>1</kbd>–<kbd>8</kbd> switch tabs, <kbd>?</kbd> lists every shortcut). Real positions and fills: IBKR Client Portal / app (paper login).</footer>
+<footer class="wrap">Read-only view of this PC's bot files. <span id="foot-auto">Refreshes every 30 s while this page is visible</span> (<kbd>R</kbd> refreshes now,
+  <kbd>/</kbd> goes anywhere, <kbd>1</kbd>–<kbd>8</kbd> switch tabs, <kbd>?</kbd> lists every shortcut). If the server can't be reached the last data stays on screen, marked as old. Real positions and fills: IBKR Client Portal / app (paper login).</footer>
 
 <div class="toasts" id="toasts" aria-live="polite" aria-label="Notifications"></div>
 
@@ -702,16 +790,34 @@
     <h2 id="keys-title">Keyboard shortcuts</h2>
     <dl class="keys-list">
       <dt><kbd>R</kbd></dt><dd>Refresh now</dd>
+      <dt><kbd>A</kbd></dt><dd>Auto-refresh off / back on</dd>
+      <dt><kbd>/</kbd> or <kbd>Ctrl</kbd>+<kbd>K</kbd></dt><dd>Go to a tab, book, position or ticker</dd>
       <dt><kbd>1</kbd> – <kbd>8</kbd></dt><dd>Switch tab (Overview … Guide)</dd>
       <dt><kbd>←</kbd> <kbd>→</kbd> <kbd>Home</kbd> <kbd>End</kbd></dt><dd>Move between tabs when a tab has focus</dd>
       <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Charts tab: previous / next ticker</dd>
-      <dt><kbd>+</kbd> <kbd>−</kbd></dt><dd>Charts tab: zoom in / out</dd>
+      <dt><kbd>+</kbd> <kbd>−</kbd> <kbd>0</kbd></dt><dd>Charts tab: zoom in / out / reset</dd>
       <dt><kbd>Tab</kbd> then arrows</dt><dd>On a focused chart: step through days and read the values</dd>
-      <dt><kbd>Esc</kbd></dt><dd>Close a panel or this dialog</dd>
+      <dt><kbd>Esc</kbd></dt><dd>Close a panel, the details drawer or this dialog</dd>
       <dt><kbd>?</kbd></dt><dd>This list</dd>
     </dl>
     <div class="dlg-actions"><button class="btn" value="close">Close</button></div>
   </form>
+</dialog>
+
+<dialog id="drawer" class="drawer" aria-labelledby="dr-title">
+  <div class="dr-head">
+    <button type="button" class="btn btn-icon" id="dr-back" aria-label="Back" title="Back" hidden>←</button>
+    <h2 id="dr-title">Details</h2>
+    <button type="button" class="btn btn-icon" id="dr-x" aria-label="Close details (Esc)" title="Close (Esc)">×</button>
+  </div>
+  <div class="dr-body" id="dr-body"></div>
+</dialog>
+
+<dialog id="palette" class="palette" aria-label="Go to">
+  <input class="pal-in" id="pal-in" type="text" role="combobox" aria-expanded="true" aria-controls="pal-list" aria-autocomplete="list"
+         placeholder="Go to a tab, book, position or ticker…" autocomplete="off" spellcheck="false">
+  <ul class="pal-list" id="pal-list" role="listbox" aria-label="Matches"></ul>
+  <p class="pal-foot"><kbd>↑</kbd> <kbd>↓</kbd> pick · <kbd>Enter</kbd> open · <kbd>Esc</kbd> close</p>
 </dialog>
 
 <script>
@@ -733,7 +839,7 @@ const s = (tag, a, ...kids) => { const e = document.createElementNS(NS, tag); se
 const keyOf = n => n.nodeType === 1 ? n.getAttribute("data-key") : null;
 function morphNode(a, b) {
   if (a.nodeType !== b.nodeType || a.nodeName !== b.nodeName || keyOf(a) !== keyOf(b)) return b;
-  if (a.nodeType !== 1) { if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; return a; }
+  if (a.nodeType !== 1) { if (a.nodeValue !== b.nodeValue) { flashText(a, a.nodeValue, b.nodeValue); a.nodeValue = b.nodeValue; } return a; }
   const keepOpen = a.nodeName === "DETAILS";
   for (const at of [...a.attributes]) if (!b.hasAttribute(at.name) && !(keepOpen && at.name === "open")) a.removeAttribute(at.name);
   for (const at of b.attributes) if (!(keepOpen && at.name === "open") && a.getAttribute(at.name) !== at.value) a.setAttribute(at.name, at.value);
@@ -756,15 +862,38 @@ function morphKids(a, b) {
 }
 function morphInto(box, kids) { const tmp = document.createElement("div"); addKids(tmp, [kids]); morphKids(box, tmp); }
 
+// a number in a table cell that changed on a data refresh flashes once: green when it went up, red when down
+let FLASH = false;                              // true only while a fresh /api/status is being drawn (not on sort / filter clicks)
+const numOf = t => { const m = String(t).replace(/,/g, "").replace("–", "-").match(/[+\-]?\d+(?:\.\d+)?/); return m ? +m[0] : NaN; };
+function flashText(node, was, now) {
+  if (!FLASH || RM.matches) return;
+  const el = node.parentElement && node.parentElement.closest("td, [data-flash]");
+  if (!el || !el.isConnected) return;
+  const a = numOf(was), b = numOf(now), cls = isNaN(a) || isNaN(b) || a === b ? "flash" : b > a ? "flash-up" : "flash-dn";
+  el.classList.remove("flash", "flash-up", "flash-dn"); void el.offsetWidth; el.classList.add(cls);
+  el.addEventListener("animationend", () => el.classList.remove(cls), {once: true});
+}
+
 // paint: rebuild a section only when what it shows has changed (deps), then morph it in
 const painted = new Map();
 function paint(id, deps, build, {replace = false} = {}) {
   const box = $(id), key = JSON.stringify(deps);
   if (!box || painted.get(id) === key) return false;
   painted.set(id, key);
-  const kids = [build()].flat(Infinity).filter(k => k != null && k !== false);
+  let kids;
+  try { kids = [build()].flat(Infinity).filter(k => k != null && k !== false); drawErrors.delete(id); }
+  catch (err) {                                 // never leave a half-drawn section: say so in place, retry on the next refresh
+    painted.delete(id); drawErrors.set(id, err.message || String(err)); console.error("dashboard: section " + id + " failed", err);
+    kids = box instanceof SVGElement ? [] : [secErr(err, /^(UL|OL)$/.test(box.nodeName))]; replace = true;
+  }
   if (replace) box.replaceChildren(...kids); else morphInto(box, kids);
   return true;
+}
+const drawErrors = new Map();                   // section -> message, shown in the banner under the header
+function secErr(err, li = false) {
+  const p = h(li ? "li" : "p", {class: "sec-err", role: "alert"}, h("span", {"aria-hidden": "true"}, "⚠"),
+    "This part couldn't be drawn: " + (err && err.message || err) + ".", h("button", {type: "button", class: "link", "data-act": "reload"}, "Try again"));
+  return p;
 }
 
 const usd = v => v == null || v === "" || isNaN(v) ? "–" : Number(v).toLocaleString("en-US", {maximumFractionDigits: 0});
@@ -776,12 +905,18 @@ const empty = text => h("p", {class: "empty"}, text);
 const setText = (el, t) => { if (el.textContent !== t) el.textContent = t; };          // write only on change: no needless DOM mutations
 const setAttr = (el, k, v) => { if (el.getAttribute(k) !== v) el.setAttribute(k, v); };
 const okCode = c => [0, 2, 3].includes(c);
-const BOOK_NAMES = {core: "Core", sleeve: "ETF sleeve", us: "US breakout", us_rs: "US rel. strength", eu: "EU stocks", eu_rs: "EU rel. strength"};
+const BOOK_NAMES = {core: "Core", sleeve: "ETF sleeve", us: "US breakout", us_rs: "US rel. strength", eu: "EU stocks", eu_rs: "EU rel. strength",
+                    sp_rs: "S&P 500 rel. strength", sp500: "S&P 500 breakout", crypto: "Crypto ETNs"};
+const bookName = k => BOOK_NAMES[k] || ((lastData || {}).watchlist || {})[k]?.name || k || "ETF sleeve";
+const bookLink = (k, label) => h("button", {type: "button", class: "bk-link", "data-act": "drill", "data-kind": "book", "data-id": k || "sleeve",
+                                            title: "Details of this book"}, label || bookName(k));
 const tickerIn = text => ((text || "").match(/(?:BUY|SELL) \d+ ([A-Za-z0-9\-.]+)/) || [])[1];
 const chartAct = (tk, f = {}) => tk ? {"data-act": "chart", "data-tk": tk, "data-entry": f.entry_date || null, "data-exit": f.exit_date || null, "data-open": f.open ? "1" : null} : {};
 
 // ================================================================ sortable tables
 const sorts = {};                               // table id -> {col, dir}
+const filters = {};                             // table id -> filter text
+const cellText = (c, r) => { const v = c.f(r); return v instanceof Node ? v.textContent : Array.isArray(v) ? v.map(x => x instanceof Node ? x.textContent : x).join(" ") : String(v ?? ""); };
 function sortKey(c, r) {                        // c.s if given, else its shown text (numbers as numbers)
   if (c.s) return c.s(r);
   const v = c.f(r), t = (v instanceof Node ? v.textContent : String(v ?? "")).trim();
@@ -790,8 +925,20 @@ function sortKey(c, r) {                        // c.s if given, else its shown 
   return !isNaN(n) && /^[+\-–]?[\d,.]+/.test(t) ? n : t.toLowerCase();
 }
 // cols: {h, f(row) -> text|Node, n: numeric, s(row) -> sort key, cls(row), link: the cell that holds the row's button}
-function table(id, cols, rows, {act, rowCls, caption, tall, emptyText} = {}) {
-  if (!rows || !rows.length) return emptyText != null ? empty(emptyText) : null;
+function table(id, cols, rows, {act, rowCls, caption, tall, emptyText, key, filter} = {}) {
+  const all = rows || [], q = filter ? (filters[id] || "").trim().toLowerCase() : "";
+  let tools = null;
+  if (filter && (all.length > 5 || q)) {        // a filter box over longer tables: matches any cell's text
+    rows = q ? all.filter(r => cols.some(c => cellText(c, r).toLowerCase().includes(q))) : all;
+    tools = h("div", {class: "tbl-tools", "data-key": "tools-" + id},
+      h("input", {type: "search", class: "search", "data-filter": id, "data-key": "f-" + id, value: filters[id] || "", placeholder: "Filter…",
+                  "aria-label": "Filter " + (caption || "rows").toLowerCase(), autocomplete: "off", spellcheck: "false"}),
+      h("span", {class: "sub"}, q ? `${rows.length} of ${all.length} match` : `${all.length} rows`));
+  }
+  if (!rows || !rows.length) {
+    const e = q ? empty(`Nothing matches “${filters[id].trim()}”.`) : emptyText != null ? empty(emptyText) : null;
+    return tools ? [tools, e] : e;
+  }
   const st = sorts[id], c0 = st && cols[st.col];
   const list = c0 ? [...rows].sort((a, b) => { const x = sortKey(c0, a), y = sortKey(c0, b); return (x > y ? 1 : x < y ? -1 : 0) * (st.dir === "asc" ? 1 : -1); }) : rows;
   const linkCol = Math.max(0, cols.findIndex(c => c.link));
@@ -804,21 +951,121 @@ function table(id, cols, rows, {act, rowCls, caption, tall, emptyText} = {}) {
   }));
   const body = list.map(r => {
     const a = act ? act(r) : null, has = a && a["data-act"];
-    return h("tr", {class: [rowCls ? rowCls(r) : "", has ? "click" : ""].join(" ").trim() || null, ...(a || {})},
+    return h("tr", {class: [rowCls ? rowCls(r) : "", has ? "click" : ""].join(" ").trim() || null, "data-key": key ? "r:" + key(r) : null, ...(a || {})},
       cols.map((c, i) => {
         let v = c.f(r);
         if (has && i === linkCol) v = h("button", {type: "button", class: "link", title: a.title || (a["data-tk"] ? "Show " + a["data-tk"] + " on the price chart" : null)}, v);
         return h("td", {class: [c.n ? "n" : "", c.cls ? c.cls(r) : ""].join(" ").trim() || null}, v);
       }));
   });
-  return h("div", {class: "tbl-wrap" + (tall ? " tall" : "")},
+  const tbl = h("div", {class: "tbl-wrap" + (tall ? " tall" : ""), "data-key": "tbl-" + id},
     h("table", {"data-table": id}, caption ? h("caption", {class: "sr-only"}, caption) : null, h("thead", {}, head), h("tbody", {}, body)));
+  return tools ? [tools, tbl] : tbl;
 }
 
 // ================================================================ state
-const REFRESH_MS = 30000;
-let lastData = null, lastLoadAt = 0, loadTimer = null, loadCtl = null, curTab = "overview";
-const ui = {pfBook: "all", wlBook: null, feedFilter: "all", stratSel: null};
+const store = {                                 // localStorage that never throws (private mode, quota, disabled storage)
+  get(k, dflt) { try { const v = localStorage.getItem(k); return v == null ? dflt : JSON.parse(v); } catch (e) { return dflt; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} },
+};
+const AUTO_KEY = "bot-dash-auto", AUTO_STEPS = [10000, 30000, 60000, 300000, 0];
+let refreshMs = AUTO_STEPS.includes(store.get(AUTO_KEY, 30000)) ? store.get(AUTO_KEY, 30000) : 30000;
+let lastData = null, loadTimer = null, loadCtl = null, curTab = "overview";
+const ui = {pfBook: "all", wlBook: null, feedFilter: "all", stratSel: null, bcRange: store.get("bot-dash-bcr", "all")};
+
+// ================================================================ data layer: every request has a timeout, a clear error and never hangs the page
+class ApiError extends Error { constructor(kind, msg, status) { super(msg); this.kind = kind; this.status = status; } }
+async function api(url, {timeout = 20000, signal, ...opt} = {}) {
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort("timeout"), timeout);
+  const outer = () => ctl.abort("cancel");
+  if (signal) { if (signal.aborted) outer(); else signal.addEventListener("abort", outer, {once: true}); }
+  let r, text;
+  try {
+    r = await fetch(url, {cache: "no-store", ...opt, signal: ctl.signal});
+    text = await r.text();
+  } catch (e) {
+    if (ctl.signal.aborted) throw ctl.signal.reason === "timeout" ? new ApiError("timeout", `no answer within ${Math.round(timeout / 1000)} s`) : new ApiError("cancel", "cancelled");
+    throw new ApiError(navigator.onLine === false ? "offline" : "network", navigator.onLine === false ? "this device is offline" : "the dashboard server can't be reached");
+  } finally { clearTimeout(timer); if (signal) signal.removeEventListener("abort", outer); }
+  let j;
+  try { j = JSON.parse(text); } catch (e) { throw new ApiError("parse", `HTTP ${r.status}, not a JSON answer` + (text ? `: “${text.slice(0, 60)}”` : ""), r.status); }
+  if (!r.ok || (j && typeof j === "object" && !Array.isArray(j) && j.error)) throw new ApiError(r.ok ? "app" : "http", (j && j.error) || `HTTP ${r.status}`, r.status);
+  return j;
+}
+function normalise(d) {                         // a missing part shows as "empty", never as a crash
+  if (!d || typeof d !== "object" || !d.market || !d.now) throw new ApiError("parse", "the answer is missing its core parts (now, market)");
+  for (const k of ["positions", "pending", "order_log", "bots", "alerts", "equity", "runs", "trades", "rules", "chart_groups", "bot_history", "proposals"])
+    if (!Array.isArray(d[k])) d[k] = [];
+  for (const k of ["watchlist", "plans", "health", "settings", "radar", "data_status", "health_checks", "scout"])
+    if (!d[k] || typeof d[k] !== "object") d[k] = {};
+  if (!d.backtest || !Array.isArray(d.backtest.points)) d.backtest = {points: [], metrics: null};
+  return d;
+}
+
+// connection state: what the header pill and the banner say
+const conn = {okAt: 0, fails: 0, err: null, busy: false, startedAt: 0, nextAt: 0, schedAt: 0, cached: false, cachedAt: 0};
+function connState(now = Date.now()) {
+  if (conn.busy && now - conn.startedAt > 8000) return "slow";
+  if (conn.fails && !conn.busy) return ["timeout", "network", "offline"].includes(conn.err && conn.err.kind) ? "offline" : "error";
+  if (conn.busy) return lastData && !conn.cached ? (conn.fails ? "retrying" : "updating") : "loading";
+  if (conn.cached) return "loading";
+  if (!lastData) return "loading";
+  const age = now - conn.okAt;
+  if (!refreshMs) return age > 15 * 60000 ? "stale" : "paused";
+  return age > Math.max(2.5 * refreshMs, 90000) ? "stale" : "live";
+}
+const ageTxt = ms => { const s = Math.max(0, Math.round(ms / 1000)); return s < 60 ? s + " s" : s < 3600 ? Math.floor(s / 60) + " min" : s < 86400 ? (s / 3600).toFixed(s < 36000 ? 1 : 0) + " h" : Math.floor(s / 86400) + " d"; };
+const clockOf = ms => new Date(ms).toLocaleTimeString("en-GB", {hour: "2-digit", minute: "2-digit", second: "2-digit"});
+let netKey = "";
+function connPaint() {
+  const now = Date.now(), st = connState(now), age = conn.okAt ? now - conn.okAt : 0;
+  const retryIn = conn.nextAt ? Math.max(0, Math.ceil((conn.nextAt - now) / 1000)) + " s" : "";
+  const txt = {loading: conn.cached ? `Saved copy · ${ageTxt(age)} old · updating…` : "Loading…",
+               updating: "Updating…", retrying: "Retrying…", slow: `Server slow · waiting ${ageTxt(now - conn.startedAt)}`,
+               offline: lastData ? `Offline · data ${ageTxt(age)} old` + (retryIn ? ` · retry in ${retryIn}` : "") : `Can't reach server` + (retryIn ? ` · retry in ${retryIn}` : ""),
+               error: `Server error` + (retryIn ? ` · retry in ${retryIn}` : ""),
+               paused: `Auto-refresh off · ${ageTxt(age)} old`, stale: `Data ${ageTxt(age)} old`,
+               live: `Live · ${ageTxt(age)} ago`}[st];
+  const pillState = st === "retrying" ? "updating" : st === "error" ? "offline" : st;
+  setAttr($("conn"), "data-state", pillState);
+  setText($("conn-txt"), txt);
+  setAttr($("conn"), "aria-label", "Connection: " + txt + ". Select to refresh now.");
+  $("main").classList.toggle("is-stale", ["offline", "error", "stale"].includes(st) || (st === "loading" && conn.cached));
+  // the banner: stable sentence for screen readers (polite), the ticking part aria-hidden
+  let kind = "", cls = "", msg = "", tickPart = "", btn = null;
+  const e = conn.err;
+  if (["offline", "error"].includes(st) || (st === "retrying" && conn.fails)) {
+    kind = "down"; cls = "bad";
+    msg = lastData ? `Can't refresh: ${e ? e.message : "no answer"}. Showing the data from ${clockOf(conn.okAt)}.`
+                   : `The dashboard can't load: ${e ? e.message : "no answer"}. Is the “Trading-new dashboard” task running on this PC?`;
+    tickPart = conn.busy ? " Trying again now…" : retryIn ? ` (${ageTxt(age)} old) · next try in ${retryIn}` : "";
+    btn = "Retry now";
+  } else if (st === "loading" && conn.cached) {
+    kind = "cached"; cls = "info"; msg = `Showing a saved copy from ${new Date(conn.cachedAt).toLocaleString("en-GB", {weekday: "short", hour: "2-digit", minute: "2-digit"})} while the server answers.`;
+  } else if (st === "slow" && now - conn.startedAt > 12000) {
+    kind = "slow"; cls = "warn"; msg = "The server is taking long to answer."; tickPart = ` Waiting ${ageTxt(now - conn.startedAt)}…`;
+  } else if (st === "stale") {
+    kind = "stale"; cls = "warn"; msg = refreshMs ? "This data is older than it should be." : "Auto-refresh is off and this data is getting old.";
+    tickPart = ` Last update ${clockOf(conn.okAt)} (${ageTxt(age)} ago).`; btn = "Refresh";
+  } else if (drawErrors.size) {
+    kind = "draw"; cls = "warn"; msg = `${drawErrors.size} part${drawErrors.size > 1 ? "s" : ""} of the page couldn't be drawn; the rest is up to date.`;
+    btn = "Try again";
+  }
+  const key = [kind, cls, msg, btn, drawErrors.size].join("|"), bar = $("netbar");
+  if (key !== netKey) {
+    netKey = key;
+    bar.hidden = !kind; bar.className = "netbar " + cls;
+    bar.replaceChildren(...(kind ? [h("span", {"aria-hidden": "true"}, cls === "bad" ? "⚠" : cls === "info" ? "◷" : "!"),
+      h("span", {class: "grow"}, msg, h("span", {"aria-hidden": "true", id: "netbar-tick"}, tickPart)),
+      btn ? h("button", {type: "button", class: "btn", "data-act": "reload"}, btn) : null,
+      kind === "draw" ? h("details", {}, h("summary", {}, "Which parts"), h("ul", {}, [...drawErrors].map(([k, m]) => h("li", {class: "mono"}, `${k}: ${m}`)))) : null].filter(Boolean) : []));
+  } else if (kind && $("netbar-tick")) setText($("netbar-tick"), tickPart);
+  // the tab title tells you from another tab that something needs a look
+  const probs = lastData ? (((lastData.health_checks || {}).checks || []).filter(c => c.level === "bad").length + lastData.bots.filter(b => !b.ok).length) : 0;
+  const title = (["offline", "error"].includes(st) ? "⚠ offline · " : st === "stale" ? "◷ old data · " : probs ? `(${probs}) ` : "") + "Trading bot · IBKR paper";
+  if (document.title !== title) document.title = title;
+}
 
 // ================================================================ header: clock, next event, health pills, badges
 const hm2m = s => { const [h, m] = String(s).split(":").map(Number); return h * 60 + m; };
@@ -872,8 +1119,9 @@ function tick() {                               // every second: clock, countdow
     moveNow(n);
     if (n.s === 0 || n.s === 30) for (const a of document.querySelectorAll("[data-ago]")) a.textContent = ago(a.dataset.ago);
   }
-  const f = Math.min(1, (Date.now() - lastLoadAt) / REFRESH_MS);
-  $("ring").setAttribute("stroke-dashoffset", String(44 * (1 - f)));
+  const f = conn.busy ? 1 : conn.nextAt > conn.schedAt ? Math.min(1, (Date.now() - conn.schedAt) / (conn.nextAt - conn.schedAt)) : 0;
+  setAttr($("ring"), "stroke-dashoffset", String(Math.round(44 * (1 - f))));
+  connPaint();
 }
 
 function pill(kind, label, value, title) {
@@ -1089,13 +1337,14 @@ function drawTimeline(d) {
 }
 
 // ================================================================ overview: where the money is (donut)
-const BOOKS = [["core", "Core", "var(--c1)"], ["sleeve", "ETF sleeve", "var(--c2)"], ["us_rs", "US rel. strength", "var(--c3)"], ["us", "US breakout", "var(--c4)"],
-               ["eu_rs", "EU rel. strength", "var(--c5)"], ["eu", "EU stocks", "var(--c6)"]];
+const BOOKS = [["core", "Core", "var(--c1)"], ["sleeve", "ETF sleeve", "var(--c2)"], ["us_rs", "US rel. strength", "var(--c3)"], ["sp_rs", "S&P 500 rel. strength", "var(--c4)"],
+               ["eu_rs", "EU rel. strength", "var(--c5)"], ["us", "US breakout", "var(--c6)"], ["eu", "EU stocks", "var(--ink-2)"]];
 function drawAlloc(d) {
   paint("alloc", [d.positions.map(p => [p.book, p.value]), d.state && d.state.cash, d.value, d.settings], () => {
     if (!d.state || !d.value) return empty("No book yet.");
     const by = {}; for (const p of d.positions) by[p.book] = (by[p.book] || 0) + p.value;
-    const segs = [...BOOKS.filter(([k]) => by[k] > 0).map(([k, name, col]) => ({name, col, v: by[k]})), {name: "Cash", col: "var(--cash)", v: Math.max(0, d.state.cash)}];
+    const known = new Set(BOOKS.map(b => b[0])), extra = Object.keys(by).filter(k => !known.has(k)).map(k => [k, bookName(k), "var(--muted)"]);
+    const segs = [...[...BOOKS, ...extra].filter(([k]) => by[k] > 0).map(([k, name, col]) => ({k, name, col, v: by[k]})), {name: "Cash", col: "var(--cash)", v: Math.max(0, d.state.cash)}];
     const tot = segs.reduce((a, x) => a + x.v, 0) || 1, R = 70, r = 46, C = 80;
     const arc = (a0, a1) => {
       if (a1 - a0 >= 2 * Math.PI - 1e-6) a1 = a0 + 2 * Math.PI - 1e-4;
@@ -1105,7 +1354,8 @@ function drawAlloc(d) {
     };
     const share = v => (v / tot * 100).toFixed(1) + "%";
     let a = 0;
-    const paths = segs.map((x, i) => { const a1 = a + x.v / tot * 2 * Math.PI, p = s("path", {d: arc(a, a1), fill: x.col, stroke: "var(--surface)", "stroke-width": 2, "data-i": i, "data-act": "tab", "data-tab": "portfolio"},
+    const paths = segs.map((x, i) => { const a1 = a + x.v / tot * 2 * Math.PI, p = s("path", {d: arc(a, a1), fill: x.col, stroke: "var(--surface)", "stroke-width": 2, "data-i": i,
+                                                                                    ...(x.k ? {"data-act": "drill", "data-kind": "book", "data-id": x.k} : {"data-act": "tab", "data-tab": "portfolio"})},
                                          s("title", {}, `${x.name}: ${usd(x.v)} USD (${share(x.v)})`)); a = a1; return p; });
     const big = s("text", {x: C, y: C + 2, "text-anchor": "middle", class: "big"}, Math.round((1 - d.state.cash / tot) * 100) + "%");
     const small = s("text", {x: C, y: C + 18, "text-anchor": "middle"}, "invested");
@@ -1118,7 +1368,7 @@ function drawAlloc(d) {
     };
     paths.forEach((p, i) => { p.addEventListener("pointerenter", () => hl(i)); p.addEventListener("pointerleave", () => hl(null)); });
     const legend = h("ul", {class: "alloc-legend"}, segs.map((x, i) => {
-      const b = h("button", {type: "button", "data-act": "tab", "data-tab": "portfolio", title: "Open Portfolio"},
+      const b = h("button", {type: "button", ...(x.k ? {"data-act": "drill", "data-kind": "book", "data-id": x.k, title: "Details of this book"} : {"data-act": "tab", "data-tab": "portfolio", title: "Open Portfolio"})},
         h("span", {class: "sw", style: "background:" + x.col, "aria-hidden": "true"}), x.name, h("span", {class: "v"}, usd(x.v) + " · " + share(x.v)));
       for (const [ev, v] of [["pointerenter", i], ["focus", i], ["pointerleave", null], ["blur", null]]) b.addEventListener(ev, () => hl(v));
       items.push(b); return h("li", {}, b);
@@ -1144,10 +1394,10 @@ function feedItems(d) {
   return out.filter(x => x.at).sort((a, b) => new Date(b.at) - new Date(a.at))
             .filter(x => { x.key = x.kind + x.at + x.text; if (seen.has(x.key)) return false; seen.add(x.key); return true; });
 }
-function feedNews(d) {                          // on each load only: which items are new -> highlight + toast
+function feedNews(d, toasts = true) {           // on each load only: which items are new -> highlight + toast
   const items = feedItems(d), fresh = feedKeys ? items.filter(x => !feedKeys.has(x.key)) : [];
   feedKeys = new Set(items.map(x => x.key)); freshKeys = new Set(fresh.map(x => x.key));
-  for (const x of fresh.slice(0, 3).reverse())
+  if (toasts) for (const x of fresh.slice(0, 3).reverse())
     toast(x.text, x.cls === "bad" || x.cls === "warn" ? "bad" : x.kind === "trade" ? "good" : "", x.kind === "trade" ? "portfolio" : "bots");
 }
 function drawFeed(d) {
@@ -1194,6 +1444,13 @@ function drawBookChart(d) {
     setText($("chart-title"), "Backtest: what " + usd(d.start_cash) + " USD would have done since Jan 2025");
     setText($("chart-note"), "Paper results appear here after the bot's first evening runs; the backtest then becomes the dashed reference line.");
   }
+  const lastT = Math.max(...series.flatMap(x => x.pts.map(p => +p[0])));     // range presets: 1M / 3M / 6M / YTD / All
+  if (isFinite(lastT) && ui.bcRange !== "all") {
+    const cut = ui.bcRange === "ytd" ? +new Date(new Date(lastT).getFullYear(), 0, 1) : lastT - (+ui.bcRange || 0) * 86400000;
+    const view = series.map(x => ({...x, pts: x.pts.filter(p => +p[0] >= cut)}));
+    if (view[0].pts.length >= 2) series = view;
+  }
+  for (const b of $("bc-ranges").children) setAttr(b, "aria-pressed", String(b.dataset.d === String(ui.bcRange)));
   paint("legend", [series.map(x => x.name)], () => series.length > 1 ? series.map(x =>
     h("span", {}, h("span", {class: "key", style: `border-color:${x.color};${x.dash ? "border-top-style:dashed" : ""}`}), x.name)) : []);
   const all = series.flatMap(x => x.pts);
@@ -1206,7 +1463,7 @@ function drawBookChart(d) {
   setAttr(svg, "aria-label", `${$("chart-title").textContent}. Latest ${usd(lastPt && lastPt[1])} USD. Use the left and right arrow keys to read values.`);
   const cross = s("line", {y1: P.t, y2: H - P.b, stroke: "var(--axis)", "stroke-width": 1, visibility: "hidden"});
   const dots = series.map(x => s("circle", {r: 4, fill: x.color, stroke: "var(--surface)", "stroke-width": 2, visibility: "hidden"}));
-  paint("chart", [W, H, d.equity, d.backtest.points.length, d.start_cash], () => {
+  paint("chart", [W, H, d.equity, d.backtest.points.length, d.start_cash, ui.bcRange], () => {
     const out = [];
     for (let i = 0; i <= 4; i++) { const v = y0 + (y1 - y0) * i / 4, y = Y(v).toFixed(1);
       out.push(s("line", {x1: P.l, x2: W - P.r, y1: y, y2: y, stroke: "var(--line)", "stroke-width": 1}), s("text", {x: P.l - 8, y: +y + 4, "text-anchor": "end"}, usd(v))); }
@@ -1269,7 +1526,7 @@ const daysSince = iso => iso ? Math.max(0, Math.round((Date.now() - new Date(iso
 const pfRows = rows => ui.pfBook === "all" ? rows : rows.filter(r => (r.book || "sleeve") === ui.pfBook);
 function positionsView(id, d, rows) {
   const tbl = table(id, [
-    {h: "Book", f: r => r.book_name || r.book}, {h: "Ticker", link: 1, f: r => h("b", {}, r.ticker + (r.currency && r.currency !== "USD" ? " (" + r.currency + ")" : ""))},
+    {h: "Book", f: r => r.book_name || r.book, s: r => r.book_name || r.book}, {h: "Ticker", link: 1, f: r => h("b", {}, r.ticker + (r.currency && r.currency !== "USD" ? " (" + r.currency + ")" : ""))},
     {h: "Held", n: 1, f: r => daysSince(r.since) == null ? "–" : daysSince(r.since) + " d", s: r => daysSince(r.since) ?? -1},
     {h: "Shares", n: 1, f: r => r.shares},
     {h: "Avg cost", n: 1, f: r => px(r.entry)}, {h: "Last close", n: 1, f: r => px(r.price) + (r.price_date ? " (" + r.price_date.slice(5) + ")" : ""), s: r => r.price},
@@ -1284,7 +1541,8 @@ function positionsView(id, d, rows) {
        return h("div", {class: "meter"}, h("div", {class: "bar", "aria-hidden": "true"},
          h("span", {style: `width:${(w * 100).toFixed(1)}%;background:${room < 0.03 ? "var(--bad)" : room < 0.06 ? "var(--warn)" : "var(--good)"}`})),
          h("span", {class: "sub"}, (room * 100).toFixed(1) + "%")); }},
-  ], rows, {act: r => chartAct(r.ticker, {entry_date: r.since, open: true}), caption: "Open positions",
+  ], rows, {act: r => ({"data-act": "drill", "data-kind": "pos", "data-id": r.ticker, title: "Details of " + r.ticker}), caption: "Open positions",
+            key: r => r.book + ":" + r.ticker, filter: id === "positions",
             emptyText: "No positions" + (ui.pfBook !== "all" && id === "positions" ? " in this book." : " yet.")});
   const open = rows.filter(r => r.pnl_usd != null);
   if (!open.length) return tbl;
@@ -1294,15 +1552,15 @@ function positionsView(id, d, rows) {
 function drawPositions(d) {
   paint("positions-ov", [d.positions, d.value, sorts["positions-ov"]], () => positionsView("positions-ov", d, d.positions));
   const rows = ui.pfBook !== "all" ? d.positions.filter(r => r.book === ui.pfBook) : d.positions;
-  paint("positions", [rows, d.value, ui.pfBook, sorts.positions], () => positionsView("positions", d, rows));
+  paint("positions", [rows, d.value, ui.pfBook, sorts.positions, filters.positions], () => positionsView("positions", d, rows));
 }
 function drawPortfolio(d) {
   const st = d.state;
   const books = ["all", ...new Set([...d.positions.map(r => r.book), ...d.trades.map(r => r.book || "sleeve")])];
-  paint("pf-books", [books, d.positions.map(r => r.book), ui.pfBook], () => books.map(b => {
+  paint("pf-books", [books, d.positions.map(r => r.book), ui.pfBook], () => [...books.map(b => {
     const n = b === "all" ? d.positions.length : d.positions.filter(r => r.book === b).length;
-    return h("button", {type: "button", "data-act": "pfbook", "data-book": b, "aria-pressed": String(b === ui.pfBook)}, (b === "all" ? "All books" : BOOK_NAMES[b] || b) + (n ? ` · ${n}` : ""));
-  }));
+    return h("button", {type: "button", "data-act": "pfbook", "data-book": b, "aria-pressed": String(b === ui.pfBook)}, (b === "all" ? "All books" : bookName(b)) + (n ? ` · ${n}` : ""));
+  }), ui.pfBook !== "all" ? h("button", {type: "button", "data-act": "drill", "data-kind": "book", "data-id": ui.pfBook, title: "Everything about this book"}, "Book details →") : null]);
   if (!st) return;
   const pos = pfRows(d.positions), tr = pfRows(d.trades).filter(r => r.pnl_usd !== "" && r.pnl_usd != null);
   const openPnl = pos.reduce((a, r) => a + (r.pnl_usd || 0), 0), inv = pos.reduce((a, r) => a + r.value, 0);
@@ -1331,25 +1589,26 @@ function drawOrders(d) {
       table("planned", [{h: "Sent at", f: r => r.at}, {h: "Order", link: 1, f: r => r.text, cls: () => "mono"}], pl, {act: r => chartAct(tickerIn(r.text)), caption: "Orders planned for tonight"}));
     return out;
   });
-  paint("order-log", [d.order_log, sorts["order-log"]], () => table("order-log", [
+  paint("order-log", [d.order_log, sorts["order-log"], filters["order-log"]], () => table("order-log", [
     {h: "When", f: r => when(r.at), s: r => r.at},
     {h: "", sr: "Kind", f: r => r.kind === "sent" ? "Sent" : r.kind === "fill" ? "Filled" : "Alert", cls: r => r.kind === "alert" ? "down" : r.kind === "fill" ? "up" : ""},
     {h: "Order / fill", link: 1, f: r => r.text, cls: () => "mono"},
-  ], d.order_log, {act: r => chartAct(tickerIn(r.text)), caption: "Recent orders and fills", emptyText: "No orders yet."}));
+  ], d.order_log, {act: r => chartAct(tickerIn(r.text)), caption: "Recent orders and fills", emptyText: "No orders yet.", key: r => r.kind + r.at + r.text, filter: true}));
 }
 function drawTrades(d) {
   const rows = pfRows(d.trades);
-  paint("trades", [rows, sorts.trades], () => {
+  paint("trades", [rows, sorts.trades, filters.trades], () => {
     const tbl = table("trades", [
       {h: "Ticker", link: 1, f: r => r.ticker + (r.currency && r.currency !== "USD" ? " (" + r.currency + ")" : "")},
-      {h: "Book", f: r => BOOK_NAMES[r.book] || r.book || "ETF sleeve"},
+      {h: "Book", f: r => bookName(r.book)},
       {h: "Shares", n: 1, f: r => r.shares || "–"},
       {h: "Bought", f: r => r.entry_date}, {h: "Avg cost", n: 1, f: r => px(r.entry_px)},
       {h: "Sold", f: r => r.exit_date}, {h: "Sale price", n: 1, f: r => px(r.exit_px)},
       {h: "Return", n: 1, f: r => pct(+r.ret), cls: r => +r.ret >= 0 ? "up" : "down"},
       {h: "P&L USD", n: 1, f: r => r.pnl_usd == null || r.pnl_usd === "" ? "–" : signed(+r.pnl_usd), cls: r => +r.pnl_usd >= 0 ? "up" : "down"},
       {h: "Why", f: r => r.why},
-    ], rows, {act: r => chartAct(r.ticker, {entry_date: r.entry_date, exit_date: r.exit_date}), caption: "Closed trades",
+    ], rows, {act: r => chartAct(r.ticker, {entry_date: r.entry_date, exit_date: r.exit_date}), caption: "Closed trades", filter: true,
+              key: r => [r.ticker, r.book, r.entry_date, r.exit_date, r.shares].join("|"),
               emptyText: "No sales yet. Every sale (core switch or trim, sleeve exit, stop) appears here with its realised P&L."});
     const real = rows.filter(r => r.pnl_usd !== undefined && r.pnl_usd !== "");
     if (!real.length) return tbl;
@@ -1365,14 +1624,15 @@ function drawRadar(d) {
   const age = (new Date(d.now) - new Date(r.at)) / 60000;
   const note = `Checked ${when(r.at)}${age > 30 ? " (not updated since: US market closed?)" : ""} · ${r.checked} US stocks · the tested breakout rule (new 50-day high above the 200-day average) on the live price, as if the market closed now. ${r.breakouts} breaking out, ${r.near} within ${(r.near_pct * 100).toFixed(0)}% of a breakout. Nothing is bought here: only the close decides, at the 22:15 US run (Nasdaq-100 sleeve only; S&P 500 is watch only).`;
   if ($("radar-note").textContent !== note) $("radar-note").textContent = note;
-  paint("radar", [r.rows, sorts.radar], () => table("radar", [
+  paint("radar", [r.rows, sorts.radar, filters.radar], () => table("radar", [
     {h: "Ticker", link: 1, f: x => x.ticker},
     {h: "Now", f: x => x.breakout ? h("span", {class: "sig buy"}, "BREAKOUT") : h("span", {class: "sub"}, "close")},
     {h: "Traded?", f: x => x.held ? h("span", {class: "sig held"}, "HELD") : !x.trades ? h("span", {class: "sub"}, "watch only")
                          : x.too_big ? h("span", {class: "sub"}, "no: 1 share > the order limit") : "yes, if the close confirms"},
     {h: "Price", n: 1, f: x => px(x.price)}, {h: "Today", n: 1, f: x => pct(x.chg_today), cls: x => x.chg_today >= 0 ? "up" : "down"},
     {h: "50-day high", n: 1, f: x => px(x.high_50d)}, {h: "From high", n: 1, f: x => pct(x.from_high)},
-  ], r.rows || [], {act: x => chartAct(x.ticker), tall: true, caption: "US stocks breaking out or close to it", emptyText: "No US stock is breaking out or within reach right now."}));
+  ], r.rows || [], {act: x => chartAct(x.ticker), tall: true, caption: "US stocks breaking out or close to it", emptyText: "No US stock is breaking out or within reach right now.",
+                    key: x => x.ticker, filter: true}));
 }
 const ORDER_RE = /^(BUY|SELL) (\d+) (\S+) LMT ([\d.]+)(?: ([A-Z]{3}))?(?: \+ STOP ([\d.]+))? \((\w+): (.*)\)$/;
 function orderCards(lines, d) {                 // tonight's orders as cards: what, how much, at what price, what it costs
@@ -1440,19 +1700,19 @@ function drawWatchlist(d) {
     {h: "50d momentum", n: 1, f: r => pct(r.mom_50d), cls: r => cc(r.mom_50d)},
     {h: "From 50d high", n: 1, f: r => pct(r.from_50d_high)},
     {h: "Trend", f: r => r.above_200d ? "above 200d" : "below 200d", cls: r => r.above_200d ? "" : "down"},
-  ], rows, {act: r => chartAct(r.ticker), tall: true, caption: w.name + " watchlist", emptyText: q || only ? "Nothing matches." : "No stocks."}));
+  ], rows, {act: r => chartAct(r.ticker), tall: true, caption: w.name + " watchlist", emptyText: q || only ? "Nothing matches." : "No stocks.", key: r => r.ticker}));
 }
 
 // ================================================================ bots & health, guide
 function drawBots(d) {
-  paint("bots", [d.bots, sorts.bots], () => table("bots", [
+  paint("bots", [d.bots, sorts.bots, filters.bots], () => table("bots", [
     {h: "Bot", f: r => h("div", {}, h("b", {}, r.title), h("div", {class: "bot-what"}, r.what))},
     {h: "When (NL)", f: r => (r.name === "live" ? "always on while a market is open, " : r.repeat ? "every tick (15 min in market hours) " : "once, ") + r.when + (r.needs.length ? " · after " + r.needs.join(", ") : "")},
     {h: "Last run", f: r => r.last ? when(r.last) + (r.secs != null ? ` · ${r.secs}s` : "") : "–", s: r => r.last || ""},
     {h: "Result", f: r => h("span", {class: "res " + (!r.ok ? "bad" : r.result === "done" ? "ok" : r.result.startsWith("waiting") ? "wait" : "idle")},
                            (r.ok ? (r.result === "done" ? "✓ " : "") : "✕ ") + r.result)},
     {h: "What it reported", f: r => h("span", {class: "sub"}, r.summary || "")},
-  ], d.bots, {caption: "Scheduled bots", emptyText: "No bots configured."}));
+  ], d.bots, {caption: "Scheduled bots", emptyText: "No bots configured.", key: r => r.name, filter: true}));
   const hc = d.health_checks || {};
   const at = hc.at ? "Last check " + when(hc.at) + " · read-only, every 15 min in market hours, 30 otherwise" : "The watchdog hasn't run yet.";
   if ($("checks-at").textContent !== at) $("checks-at").textContent = at;
@@ -1507,10 +1767,9 @@ async function proposalAct(id, action, btn) {
   if (action === "approve" && !(await confirmDlg(`Approve “${p.idea}” on ${p.label}?`, "Its locked test runs once; if it passes it trades on paper (3 × 5%, idle cash only). This can't be undone.", "Approve"))) return;
   btn.disabled = true;
   try {
-    const r = await fetch("/api/proposal", {method: "POST", headers: {"Content-Type": "application/json", "X-Bot-Dashboard": "1"}, body: JSON.stringify({id: p.id, action})});
-    const j = await r.json();
-    toast(j.error ? "Couldn't save: " + j.error : (action === "approve" ? "Approved: its locked test starts on the next tick." : "Rejected."), j.error ? "bad" : "good");
-  } catch (e) { toast("Couldn't save: " + e.message, "bad"); }
+    await api("/api/proposal", {method: "POST", timeout: 15000, headers: {"Content-Type": "application/json", "X-Bot-Dashboard": "1"}, body: JSON.stringify({id: p.id, action})});
+    toast(action === "approve" ? "Approved: its locked test starts on the next tick." : "Rejected.", "good");
+  } catch (e) { toast("Couldn't save: " + e.message + (e.kind === "timeout" ? " (it may still have been saved: check after the refresh)" : ""), "bad"); }
   btn.disabled = false;
   load();
 }
@@ -1519,14 +1778,22 @@ async function proposalAct(id, action, btn) {
 let strats = null, stratsAt = 0;
 async function loadStrategies() {
   if (strats && Date.now() - stratsAt < 60000) return drawStrategies();
-  if (!strats) $("strat").replaceChildren(h("div", {class: "card empty", role: "status"}, "Loading strategies…"));
+  if (loadStrategies.busy) return;
+  if (!strats) { painted.delete("strat"); painted.delete("strat-pick"); $("strat-pick").replaceChildren();
+    $("strat").replaceChildren(h("div", {class: "card load-box", role: "status"}, h("span", {class: "spinner", "aria-hidden": "true"}), "Loading strategies…")); }
+  loadStrategies.busy = true;
   try {
-    const r = await fetch("/api/strategies"), d = await r.json();
-    if (d.error) throw new Error(d.error);
+    const d = await api("/api/strategies", {timeout: 30000});
+    if (!Array.isArray(d) || !d.length) throw new ApiError("parse", "no strategies in the answer");
     strats = d; stratsAt = Date.now();
-    if (!strats.some(x => x.id === ui.stratSel)) ui.stratSel = strats[0].id;
+    if (!strats.some(x => String(x.id) === String(ui.stratSel))) ui.stratSel = strats[0].id;
+    else ui.stratSel = strats.find(x => String(x.id) === String(ui.stratSel)).id;
     drawStrategies();
-  } catch (e) { $("strat").replaceChildren(h("div", {class: "card err", role: "alert"}, "Couldn't load strategies: " + e.message)); painted.delete("strat"); }
+  } catch (e) {
+    if (strats) toast("Couldn't refresh strategies: " + e.message, "bad");
+    else { painted.delete("strat"); $("strat").replaceChildren(h("div", {class: "card sec-err", role: "alert"}, h("span", {"aria-hidden": "true"}, "⚠"),
+      "Couldn't load strategies: " + e.message + ".", h("button", {type: "button", class: "btn", "data-act": "stratload"}, "Try again"))); }
+  } finally { loadStrategies.busy = false; }
 }
 const numKey = rows => rows.length ? Object.keys(rows[0]).find(k => /^(ret|return|pnl_pct|r)$/i.test(k)) : null;
 function genericTable(id, rows, act, opts = {}) {      // any CSV: every column, numbers right-aligned
@@ -1635,12 +1902,13 @@ function curveOf(rows) {                        // cumulative compounded return 
 }
 function drawStrategies() {
   if (!strats) return;
+  if (!strats.some(z => z.id === ui.stratSel)) ui.stratSel = strats[0].id;     // e.g. a book whose rule has no card
   paint("strat-pick", [strats.map(x => [x.id, x.name, x.status, x.live.length + x.open.length]), ui.stratSel], () => strats.map(x =>
     h("button", {type: "button", "data-act": "strat", "data-id": x.id, "aria-pressed": String(x.id === ui.stratSel)}, h("b", {}, x.name),
       h("small", {}, statusChip(x.status), " ", h("span", {class: "sub"}, (x.live.length + x.open.length) + " real trade(s)")))));
   const x = strats.find(z => z.id === ui.stratSel);
   const bk = "bt-" + x.id, lk = "live-" + x.id, ok = "open-" + x.id;
-  paint("strat", [x.id, stratsAt, sorts[bk], sorts[lk], sorts[ok]], () => {
+  paint("strat", [x.id, stratsAt, sorts[bk], sorts[lk], sorts[ok], filters[bk]], () => {
     const card = h("section", {class: "card", "data-key": "rule-" + x.id, "aria-label": x.name},
       h("div", {class: "pc-head"}, h("h3", {class: "tk"}, x.name), statusChip(x.status), h("span", {class: "sub"}, "book: " + x.book + (x.idea ? " · rule: " + x.idea : ""))),
       h("p", {}, x.rule),
@@ -1662,7 +1930,7 @@ function drawStrategies() {
         h("div", {}, h("b", {}, pct(Math.max(...rets))), "best"), h("div", {}, h("b", {}, pct(Math.min(...rets))), "worst")));
       const keys = Object.keys(x.bt_trades[0]), tk = keys.find(c => /^ticker$/i.test(c)), en = keys.find(c => /entry_date/i.test(c)), ex = keys.find(c => /exit_date/i.test(c));
       bt.append(h("details", {"data-key": "btd-" + x.id}, h("summary", {class: "sub"}, `All ${x.bt_trades.length} backtest trades (pick one to see it on the chart)`),
-        genericTable(bk, [...x.bt_trades].reverse(), tk ? r => chartAct(r[tk], en ? {entry_date: r[en], exit_date: ex ? r[ex] : undefined} : {}) : null, {tall: true, caption: "Backtest trades"})));
+        genericTable(bk, [...x.bt_trades].reverse(), tk ? r => chartAct(r[tk], en ? {entry_date: r[en], exit_date: ex ? r[ex] : undefined} : {}) : null, {tall: true, caption: "Backtest trades", filter: true})));
     }
     const lv = h("section", {class: "card", "data-key": "live-" + x.id, "aria-labelledby": "lv-h"}, h("h3", {class: "sub-h", id: "lv-h"}, "Trades the bot really took (IBKR paper)"),
       h("p", {class: "sub"}, "Open now:"),
@@ -1682,7 +1950,7 @@ function drawStrategies() {
 }
 
 // ================================================================ charts tab: candles, volume, averages, your buys / sells, planned orders
-const pc = {data: null, ticker: null, want: null, n: 126, i0: 0, i1: 0, focusId: null, cur: null, seq: 0};
+const pc = {data: null, ticker: null, want: null, n: 126, range: 126, i0: 0, i1: 0, focusId: null, cur: null, seq: 0};
 const SMA_COL = {20: "var(--c1)", 50: "var(--c2)", 200: "var(--c5)"};
 // chart indicators (computed in dashboard/charts.py, display only); on/off remembered in this browser
 const IND = [{k: "sma", label: "SMA 20/50/200", col: "var(--c1)"}, {k: "ema", label: "EMA 9/21", col: "var(--c3)"},
@@ -1726,13 +1994,24 @@ async function openChart(ticker, focus = null) {
   sel.value = ticker;
   if (pc.ticker !== ticker || !pc.data) {
     const seq = ++pc.seq;
-    $("pc-head").replaceChildren(h("span", {class: "sub"}, "Loading " + ticker + "…"));
+    painted.delete("pc-head");
+    if (!chartCache.has(ticker)) $("pc-head").replaceChildren(h("span", {class: "load-box"}, h("span", {class: "spinner", "aria-hidden": "true"}), "Loading " + ticker + "…"));
+    $("pc-wrap").setAttribute("aria-busy", "true");
     try {
-      const r = await fetch("/api/chart?t=" + encodeURIComponent(ticker)), d = await r.json();
+      const d = await getChart(ticker);
       if (seq !== pc.seq) return;
-      if (d.error) { $("pc-head").replaceChildren(h("span", {class: "err"}, d.error)); return; }
       pc.data = d; pc.ticker = ticker;
-    } catch (e) { if (seq === pc.seq) $("pc-head").replaceChildren(h("span", {class: "err"}, "Couldn't load " + ticker + ": " + e.message)); return; }
+    } catch (e) {
+      if (seq === pc.seq) {
+        $("pc-head").replaceChildren(h("span", {class: "sec-err", role: "alert"}, h("span", {"aria-hidden": "true"}, "⚠"),
+          (e.status === 404 ? "" : "Couldn't load " + ticker + ": ") + e.message + ".",
+          e.status === 404 ? null : h("button", {type: "button", class: "btn", "data-act": "pcretry", "data-tk": ticker}, "Try again")));
+        $("pc-wrap").removeAttribute("aria-busy");
+      }
+      return;
+    }
+    $("pc-wrap").removeAttribute("aria-busy");
+    prefetchNeighbours();
   }
   const bars = pc.data.bars, last = bars.length - 1;
   const hd = focus && pc.data.holds.find(x => x.entry_date === focus.entry_date && (focus.exit_date ? x.exit_date === focus.exit_date : x.open));
@@ -1744,6 +2023,22 @@ async function openChart(ticker, focus = null) {
   } else { pc.focusId = null; pc.i1 = last; pc.i0 = Math.max(0, last - pc.n + 1); }
   pc.cur = null;
   drawPrice();
+}
+// price data per ticker, kept 5 minutes so flipping between tickers is instant; the next ticker is fetched ahead when the browser is idle
+const chartCache = new Map();
+async function getChart(tk) {
+  const hit = chartCache.get(tk);
+  if (hit && Date.now() - hit.at < 300000) return hit.p;
+  const p = api("/api/chart?t=" + encodeURIComponent(tk), {timeout: 20000});
+  chartCache.set(tk, {at: Date.now(), p});
+  try { const d = await p; chartCache.set(tk, {at: Date.now(), p: Promise.resolve(d), d}); if (chartCache.size > 40) chartCache.delete(chartCache.keys().next().value); return d; }
+  catch (e) { chartCache.delete(tk); throw e; }
+}
+function prefetchNeighbours() {
+  const opts = [...new Set([...$("pc-ticker").options].map(o => o.value))], i = opts.indexOf(pc.ticker);
+  if (i < 0 || opts.length < 2) return;
+  const idle = window.requestIdleCallback || (f => setTimeout(f, 400));
+  idle(() => { for (const k of [1, -1]) { const tk = opts[(i + k + opts.length) % opts.length]; if (!chartCache.has(tk)) getChart(tk).catch(() => {}); } });
 }
 function stepTicker(k) {
   const opts = [...new Set([...$("pc-ticker").options].map(o => o.value))], i = opts.indexOf(pc.ticker);
@@ -1783,7 +2078,7 @@ function drawPrice() {
   const Y = v => P.t + (1 - (v - lo) / (hi - lo)) * (priceB - P.t);
   let vmax = 1; for (let i = i0; i <= i1; i++) vmax = Math.max(vmax, bars[i][5]);
   const VY = v => volB - v / vmax * volH;
-  Object.assign(pc, {W, P, bw, X, Y});
+  Object.assign(pc, {W, P, bw, X, Y, lo, hi, priceB});
   const f = v => v.toFixed(1), out = [], sma = on("sma");
   const pathOf = (arr, Yf) => { let p = "", pen = false;     // a line through the non-null values in view
     for (let i = i0; i <= i1; i++) { const v = arr?.[i]; if (v == null) { pen = false; continue; } p += (pen ? "L" : "M") + f(X(i)) + " " + f(Yf(v)); pen = true; }
@@ -1887,7 +2182,10 @@ function drawPrice() {
              s("text", {x: f(X(i1) - bw * 6), y: f(Y(p.limit) - 4), "text-anchor": "end", class: "mk plan"}, `planned ${p.side} ${p.qty} LMT ${p.limit}`));
   }
   pc.cross = s("line", {y1: P.t, y2: H - P.b, stroke: "var(--axis)", visibility: "hidden"});
-  out.push(pc.cross);
+  pc.hcross = s("line", {x1: P.l, x2: W - P.r, stroke: "var(--axis)", "stroke-dasharray": "3 3", visibility: "hidden"});   // price under the pointer
+  pc.hlabel = s("g", {visibility: "hidden"}, s("rect", {x: W - P.r + 1, y: -9, width: P.r - 2, height: 18, rx: 3, fill: "var(--ink)"}),
+                s("text", {x: W - P.r + 5, y: 4, style: "fill:var(--surface);font-weight:600"}, ""));
+  out.push(pc.cross, pc.hcross, pc.hlabel);
   svg.replaceChildren(...out.filter(Boolean));
 
   const lb = bars.at(-1), pb = bars.at(-2) || lb, chg = lb[4] / pb[4] - 1, rv = bars[i1][4] / bars[i0][4] - 1;
@@ -1946,7 +2244,18 @@ function pcTip(i) {                             // crosshair + readout for bar i
   const tw = tip.offsetWidth, tx = x + 14;
   tip.style.left = Math.max(0, tx + tw > pc.W ? x - tw - 14 : tx) + "px"; tip.style.top = "10px";
 }
-function pcHide() { $("pc-tip").hidden = true; if (pc.cross) pc.cross.setAttribute("visibility", "hidden"); }
+function pcHide() { $("pc-tip").hidden = true; for (const el of [pc.cross, pc.hcross, pc.hlabel]) if (el) el.setAttribute("visibility", "hidden"); }
+function pcHLine(y) {                           // horizontal crosshair + the price at the pointer, on the price axis
+  if (!pc.hcross) return;
+  const on = y >= pc.P.t && y <= pc.priceB, vis = on ? "visible" : "hidden";
+  pc.hcross.setAttribute("visibility", vis); pc.hlabel.setAttribute("visibility", vis);
+  if (!on) return;
+  const v = pc.lo + (1 - (y - pc.P.t) / (pc.priceB - pc.P.t)) * (pc.hi - pc.lo);
+  pc.hcross.setAttribute("y1", y.toFixed(1)); pc.hcross.setAttribute("y2", y.toFixed(1));
+  pc.hlabel.setAttribute("transform", `translate(0 ${y.toFixed(1)})`); pc.hlabel.lastChild.textContent = v.toFixed(v < 20 ? 3 : 2);
+}
+function pcReset() { if (!pc.ticker) return; pc.n = pc.range; pc.focusId = null; openChart(pc.ticker); }
+$("pc-reset").addEventListener("click", pcReset);
 function pcSetView(i0, nn) {
   const last = pc.data.bars.length - 1; nn = Math.max(15, Math.min(last + 1, nn));
   i0 = Math.max(0, Math.min(last - nn + 1, Math.round(i0)));
@@ -1959,15 +2268,37 @@ function pcZoom(factor, at) {
   pcSetView(at - (at - pc.i0) / n * nn, nn);
 }
 { // wheel = zoom around the pointer, drag = move through time (mouse, pen and touch), keyboard when focused
-  const svg = $("pc"); let drag = null;
+  const svg = $("pc"); let drag = null, pinch = null;
+  const touches = new Map();                    // two fingers = pinch to zoom around their midpoint
   const barAt = e => { const r = svg.getBoundingClientRect(); return pc.i0 + (e.clientX - r.left - pc.P.l) / pc.bw; };
+  svg.addEventListener("pointerdown", e => {
+    if (!pc.data || e.pointerType !== "touch") return;
+    touches.set(e.pointerId, e.clientX);
+    if (touches.size === 2) {
+      const [a, b] = [...touches.values()];
+      pinch = {dist: Math.max(10, Math.abs(a - b)), n: pc.i1 - pc.i0 + 1, i0: pc.i0, at: barAt({clientX: (a + b) / 2})};
+      drag = null; svg.classList.remove("drag"); pcHide();
+    }
+  });
+  svg.addEventListener("pointermove", e => {
+    if (!touches.has(e.pointerId)) return;
+    touches.set(e.pointerId, e.clientX);
+    if (pinch && touches.size === 2) {
+      const [a, b] = [...touches.values()], nn = Math.round(pinch.n * pinch.dist / Math.max(10, Math.abs(a - b)));
+      if (nn !== pc.i1 - pc.i0 + 1) pcSetView(pinch.at - (pinch.at - pinch.i0) / pinch.n * nn, nn);
+      e.stopImmediatePropagation();
+    }
+  });
+  const lift = e => { touches.delete(e.pointerId); if (touches.size < 2) pinch = null; };
+  svg.addEventListener("pointerup", lift); svg.addEventListener("pointercancel", lift);
+  svg.addEventListener("dblclick", e => { e.preventDefault(); pcReset(); });
   svg.addEventListener("wheel", e => {
     if (!pc.data) return;
     e.preventDefault();
     pcZoom(e.deltaY > 0 ? 1.2 : 0.83, Math.max(pc.i0, Math.min(pc.i1, barAt(e))));
   }, {passive: false});
   svg.addEventListener("pointerdown", e => {
-    if (!pc.data || e.button !== 0) return;
+    if (!pc.data || e.button !== 0 || pinch) return;
     drag = {x: e.clientX, i0: pc.i0, i1: pc.i1, id: e.pointerId, moved: false};
   });
   svg.addEventListener("pointermove", e => {
@@ -1981,7 +2312,9 @@ function pcZoom(factor, at) {
         return;
       }
     }
+    if (pinch) return;
     pc.cur = Math.floor(barAt(e)); pcTip(pc.cur);
+    pcHLine(e.clientY - svg.getBoundingClientRect().top);
   });
   const end = () => { drag = null; svg.classList.remove("drag"); };
   svg.addEventListener("pointerup", end); svg.addEventListener("pointercancel", end);
@@ -2079,6 +2412,7 @@ document.addEventListener("click", e => {
   const t = e.target.closest("[data-act]");
   if (!t || t.disabled) return;
   const ds = t.dataset;
+  if (t.closest("#drawer") && !["drill", "sort", "reload"].includes(ds.act)) $("drawer").close();   // leaving the drawer for a tab or chart
   switch (ds.act) {
     case "chart": e.preventDefault(); openChart(ds.tk, ds.entry || ds.exit || ds.open ? {entry_date: ds.entry, exit_date: ds.exit, open: ds.open === "1"} : null); break;
     case "tab": e.preventDefault(); showTab(ds.tab); break;
@@ -2089,9 +2423,21 @@ document.addEventListener("click", e => {
     case "feedf": ui.feedFilter = ds.f; rerender(); break;
     case "strat": { const x = (strats || []).find(z => String(z.id) === ds.id); if (x) { ui.stratSel = x.id; drawStrategies(); } break; }
     case "proposal": proposalAct(ds.id, ds.action, t); break;
-    case "range": pc.n = +ds.n; if (pc.ticker) openChart(pc.ticker); break;
+    case "range": pc.n = pc.range = +ds.n; if (pc.ticker) openChart(pc.ticker); break;
     case "lvsel": lvSelect(LV.sel === ds.id ? null : ds.id, t); break;
+    case "reload": painted.clear(); drawErrors.clear(); netKey = ""; if (lastData) render(lastData); load(); break;
+    case "drill": e.preventDefault(); drill(ds.kind, ds.id, !!t.closest("#drawer")); break;
+    case "bcrange": ui.bcRange = ds.d; store.set("bot-dash-bcr", ds.d); if (lastData) drawBookChart(lastData); break;
+    case "pfshow": ui.pfBook = ds.book; if ($("drawer").open) $("drawer").close(); showTab("portfolio"); break;
+    case "wlshow": ui.wlBook = ds.book; if ($("drawer").open) $("drawer").close(); showTab("signals"); break;
+    case "stratshow": ui.stratSel = ds.id; if ($("drawer").open) $("drawer").close(); showTab("strategies"); break;
+    case "stratload": strats = null; loadStrategies(); break;
+    case "pcretry": { const tk = ds.tk; pc.data = null; pc.ticker = null; chartCache.delete(tk); openChart(tk); break; }
   }
+});
+document.addEventListener("input", e => {      // the filter box of any table
+  const id = e.target.dataset && e.target.dataset.filter;
+  if (id) { filters[id] = e.target.value; rerender(); }
 });
 document.addEventListener("keydown", e => {     // SVG / non-button controls with role="button": Enter and Space act like a click
   const t = e.target;
@@ -2100,7 +2446,7 @@ document.addEventListener("keydown", e => {     // SVG / non-button controls wit
   }
 });
 let rr = 0;
-const rerender = () => { if (!rr) rr = setTimeout(() => { rr = 0; if (lastData) render(lastData); if (curTab === "strategies") drawStrategies(); }); };   // batched, also runs in a background tab
+const rerender = () => { if (!rr) rr = setTimeout(() => { rr = 0; if (lastData) render(lastData); if (curTab === "strategies") drawStrategies(); }); };   // (render also redraws an open drawer)   // batched, also runs in a background tab
 $("wl-search").addEventListener("input", rerender);
 $("wl-only").addEventListener("change", rerender);
 
@@ -2137,9 +2483,13 @@ function lvStopPoll() { clearInterval(LV.poll); LV.poll = 0; }
 const lvXY = id => [LV_NODES[id][0] * LV.W, LV_NODES[id][1] * LV.H];
 
 async function lvPoll() {
-  if (document.hidden) return;
+  if (document.hidden || lvPoll.busy) return;
+  if (lvPoll.fails && Date.now() < lvPoll.next) return;           // backing off after failures
+  lvPoll.busy = true;
   try {
-    const d = await (await fetch("/api/live")).json();
+    const d = await api("/api/live", {timeout: 8000});
+    if (!d || !Array.isArray(d.history) || !Array.isArray(d.bots)) throw new ApiError("parse", "the live answer is missing parts");
+    if (lvPoll.fails) { lvPoll.fails = 0; if (!LV.replay) $("lv-mode").textContent = "LIVE"; }
     const fresh = d.history.filter(x => !LV.seen.has(x.bot + x.at));
     if (LV.live) for (const x of fresh.slice(0, 4)) { const n = BOT2NODE(x.bot); if (n) lvBurst(n, okCode(x.code) ? NEON.ok : NEON.bad, 26); }   // a bot just finished
     for (const x of d.history) LV.seen.add(x.bot + x.at);
@@ -2154,7 +2504,15 @@ async function lvPoll() {
       if ($("lv-title").textContent !== title) $("lv-title").textContent = title;
       lvSay(r ? `Started ${r.since.slice(11, 19)} NL. Watch the particles flow into it.` : lvNextText());
     }
-  } catch (e) { /* the page keeps animating; the next poll retries */ }
+  } catch (e) {                                 // the stage keeps animating; say it lost contact and back off (5 s, 10 s, … 60 s)
+    lvPoll.fails = (lvPoll.fails || 0) + 1; lvPoll.next = Date.now() + Math.min(60000, 5000 * 2 ** (lvPoll.fails - 1));
+    if (!LV.replay) {
+      $("lv-mode").textContent = "NO SIGNAL"; $("lv-mode").className = "lv-mode replay";
+      const title = "Lost contact with the dashboard server";
+      if ($("lv-title").textContent !== title) $("lv-title").textContent = title;
+      lvSay(`${e.message}. Showing the last known state; trying again in ${Math.round(Math.min(60000, 5000 * 2 ** (lvPoll.fails - 1)) / 1000)} s.`);
+    }
+  } finally { lvPoll.busy = false; }
 }
 function lvNextText() {
   if (!lastData) return "";
@@ -2460,46 +2818,341 @@ function lvPanel() {
   morphInto($("lv-panel-body"), out);
 }
 
+// ================================================================ drill-down drawer: one ticker (held or not) or one book; redrawn live while open
+const DR = {cur: null, stack: [], opener: null, err: {}};
+function drill(kind, id, push = false) {
+  if (!id) return;
+  const dl = $("drawer");
+  if (!dl.open) { DR.stack = []; DR.err = {}; DR.opener = document.activeElement; }
+  else if (push && DR.cur && !(DR.cur.kind === kind && DR.cur.id === id)) DR.stack.push(DR.cur);
+  DR.cur = {kind, id};
+  if (!dl.open) dl.showModal();                 // open first: the mini chart needs the drawer's width
+  painted.delete("dr-body");
+  drawDrawer();
+  dl.scrollTop = 0;
+}
+$("dr-x").addEventListener("click", () => $("drawer").close());
+$("dr-back").addEventListener("click", () => {
+  if (!DR.stack.length) return;
+  DR.cur = DR.stack.pop(); painted.delete("dr-body"); drawDrawer(); $("drawer").scrollTop = 0;
+  ($("dr-back").hidden ? $("dr-x") : $("dr-back")).focus();
+});
+for (const id of ["drawer", "palette"]) $(id).addEventListener("click", e => {   // a click on the dimmed backdrop closes it
+  const dl = $(id), r = dl.getBoundingClientRect();
+  if (e.target === dl && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) dl.close();
+});
+$("drawer").addEventListener("close", () => {
+  DR.cur = null; DR.stack = [];
+  if (DR.opener && DR.opener.isConnected && DR.opener !== document.body) DR.opener.focus({preventScroll: true});
+  DR.opener = null;
+});
+function drawDrawer() {
+  if (!DR.cur) return;
+  const d = lastData, {kind, id} = DR.cur;
+  $("dr-back").hidden = !DR.stack.length;
+  if (!d) { setText($("dr-title"), id); morphInto($("dr-body"), empty("No data yet: waiting for the server.")); return; }
+  const v = kind === "book" ? bookDrawer(d, id) : posDrawer(d, id);
+  setText($("dr-title"), v.title);
+  const own = k => Object.fromEntries(Object.entries(k).filter(([x]) => x.startsWith("dr-")));
+  paint("dr-body", [DR.cur, d.now, conn.okAt, v.deps, own(sorts), own(filters)], v.build);
+}
+const kpi = (label, val, cls = "", title = null) => h("div", {class: "kpi", title}, h("span", {}, label), h("b", {class: cls || null}, val));
+const upDown = v => v == null || isNaN(v) ? "" : v >= 0 ? "up" : "down";
+function roomMeter(r) {                         // how far the price is above its stop: the bar empties as it nears
+  if (!r.stop || !r.price) return h("span", {class: "sub"}, r.book === "core" ? "no stop: the trend switch is its exit" : "–");
+  const room = r.price / r.stop - 1, w = Math.max(0, Math.min(1, room / 0.15));
+  return h("div", {class: "meter"}, h("div", {class: "bar", style: "flex:1", "aria-hidden": "true"},
+    h("span", {style: `width:${(w * 100).toFixed(1)}%;background:${room < 0.03 ? "var(--bad)" : room < 0.06 ? "var(--warn)" : "var(--good)"}`})),
+    h("span", {class: "sub"}, (room * 100).toFixed(1) + "% above the stop"));
+}
+function miniChart(cd, tk) {                    // last ~6 months of closes, your entry / stop / planned limit, buys and sells; hover to read
+  const W = Math.max(260, ($("dr-body").clientWidth || 520) - 32), H = 170, P = {l: 4, r: 58, t: 10, b: 20};
+  const bars = cd.bars.slice(-126), off = cd.bars.length - bars.length;
+  if (bars.length < 2) return empty("Not enough price history.");
+  const marks = [];
+  for (const hd of cd.holds || []) {
+    if (hd.open && hd.entry_px) marks.push({v: hd.entry_px, col: "var(--good)", label: "entry " + hd.entry_px.toFixed(2), dash: "4 3"});
+    if (hd.open && hd.stop) marks.push({v: hd.stop, col: "var(--bad)", label: "stop " + hd.stop.toFixed(2), dash: "2 3"});
+  }
+  for (const p of cd.planned || []) marks.push({v: p.limit, col: "var(--accent)", label: `${p.side} LMT ${p.limit}`, dash: "6 3"});
+  let lo = Math.min(...bars.map(b => b[4]), ...marks.map(m => m.v)), hi = Math.max(...bars.map(b => b[4]), ...marks.map(m => m.v));
+  const pad = (hi - lo) * 0.08 || hi * 0.02; lo -= pad; hi += pad;
+  const X = i => P.l + i / (bars.length - 1) * (W - P.l - P.r), Y = v => P.t + (1 - (v - lo) / (hi - lo)) * (H - P.t - P.b), f = v => v.toFixed(1);
+  const line = bars.map((b, i) => (i ? "L" : "M") + f(X(i)) + " " + f(Y(b[4]))).join("");
+  const up = bars.at(-1)[4] >= bars[0][4], col = up ? "var(--good)" : "var(--bad)";
+  const out = [s("path", {d: line + `L${f(X(bars.length - 1))} ${H - P.b}L${f(X(0))} ${H - P.b}Z`, fill: col, "fill-opacity": 0.08}),
+               s("path", {d: line, fill: "none", stroke: col, "stroke-width": 1.6, "stroke-linejoin": "round"})];
+  for (const m of marks) out.push(s("line", {x1: P.l, x2: W - P.r, y1: f(Y(m.v)), y2: f(Y(m.v)), stroke: m.col, "stroke-dasharray": m.dash}),
+                                  s("text", {x: W - P.r + 4, y: f(Y(m.v) + 4), style: `fill:${m.col}`, class: "mk"}, m.label.split(" ").at(-1)));
+  const idx = dt => { const i = cd.bars.findIndex(b => b[0] >= dt); return i < 0 ? -1 : i - off; };
+  for (const hd of cd.holds || []) for (const [dt, v, kind] of [[hd.entry_date, hd.entry_px, "buy"], [hd.open ? null : hd.exit_date, hd.exit_px, "sell"]]) {
+    const i = dt ? idx(dt) : -1; if (i < 0 || !v) continue;
+    const x = X(i), y = Y(v), z = 5;
+    out.push(s("polygon", {points: kind === "buy" ? `${f(x)},${f(y + 3)} ${f(x - z)},${f(y + 3 + z * 1.4)} ${f(x + z)},${f(y + 3 + z * 1.4)}`
+                                                   : `${f(x)},${f(y - 3)} ${f(x - z)},${f(y - 3 - z * 1.4)} ${f(x + z)},${f(y - 3 - z * 1.4)}`,
+                           fill: kind === "buy" ? "var(--good)" : "var(--bad)", stroke: "var(--surface)"}, s("title", {}, `${kind === "buy" ? "Bought" : "Sold"} ${dt} @ ${v.toFixed(2)}`)));
+  }
+  for (const i of [0, Math.floor((bars.length - 1) / 2), bars.length - 1])
+    out.push(s("text", {x: f(X(i)), y: H - 4, "text-anchor": i === 0 ? "start" : i === bars.length - 1 ? "end" : "middle"},
+               new Date(bars[i][0]).toLocaleDateString("en-GB", {day: "numeric", month: "short"})));
+  for (const v of [lo + pad, hi - pad]) out.push(s("text", {x: W - P.r + 4, y: f(Y(v) + 4)}, v.toFixed(v < 20 ? 3 : 2)));
+  const cross = s("line", {y1: P.t, y2: H - P.b, stroke: "var(--axis)", visibility: "hidden"}), dot = s("circle", {r: 3.5, fill: col, stroke: "var(--surface)", "stroke-width": 1.5, visibility: "hidden"});
+  const read = s("text", {x: P.l + 4, y: P.t + 10, style: "fill:var(--ink);font-weight:600"}, "");
+  out.push(cross, dot, read);
+  const first = bars[0][4], last = bars.at(-1)[4];
+  const svg = s("svg", {class: "mini", viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", tabindex: 0,
+                        "aria-label": `${tk}, last ${bars.length} daily closes: ${first.toFixed(2)} to ${last.toFixed(2)} (${pct(last / first - 1)}). Arrow keys read each day.`}, out);
+  let k = bars.length - 1;
+  const show = i => { k = Math.max(0, Math.min(bars.length - 1, i)); const b = bars[k], x = f(X(k));
+    for (const [a, v] of [["x1", x], ["x2", x]]) cross.setAttribute(a, v); dot.setAttribute("cx", x); dot.setAttribute("cy", f(Y(b[4])));
+    cross.setAttribute("visibility", "visible"); dot.setAttribute("visibility", "visible");
+    read.textContent = `${new Date(b[0]).toLocaleDateString("en-GB", {day: "numeric", month: "short", year: "2-digit"})} · ${b[4].toFixed(2)} · ${pct(b[4] / first - 1)} since ${new Date(bars[0][0]).toLocaleDateString("en-GB", {month: "short"})}`; };
+  const hide = () => { cross.setAttribute("visibility", "hidden"); dot.setAttribute("visibility", "hidden"); read.textContent = ""; };
+  svg.addEventListener("pointermove", e => { const r = svg.getBoundingClientRect(); show(Math.round((e.clientX - r.left - P.l) / (W - P.l - P.r) * (bars.length - 1))); });
+  svg.addEventListener("pointerleave", hide); svg.addEventListener("blur", hide);
+  svg.addEventListener("keydown", e => { const m = {ArrowLeft: -1, ArrowRight: 1}[e.key]; if (m) { e.preventDefault(); e.stopPropagation(); show(k + m * (e.shiftKey ? 10 : 1)); } });
+  return svg;
+}
+function chartBox(tk) {                         // the mini chart, or its loading / error state
+  const hit = chartCache.get(tk);
+  if (hit && hit.d) return miniChart(hit.d, tk);
+  if (DR.err[tk]) return h("p", {class: "sec-err"}, h("span", {"aria-hidden": "true"}, "⚠"), `No price chart: ${DR.err[tk]}.`);
+  if (!hit) getChart(tk).then(() => {}, e => { DR.err[tk] = e.message; })
+                        .finally(() => { if (DR.cur && DR.cur.id === tk) { painted.delete("dr-body"); drawDrawer(); } });
+  return h("div", {class: "load-box", role: "status"}, h("span", {class: "spinner", "aria-hidden": "true"}), "Loading the price chart…");
+}
+function posDrawer(d, tk) {
+  const pos = d.positions.filter(p => p.ticker === tk);
+  const wl = Object.entries(d.watchlist).map(([k, w]) => ({k, w, r: (w.rows || []).find(r => r.ticker === tk)})).filter(x => x.r);
+  const pend = d.pending.filter(p => p.ticker === tk), plan = pend.length ? [] : planned(d).filter(o => tickerIn(o.text) === tk);   // a sent order isn't "planned" too
+  const closed = d.trades.filter(r => r.ticker === tk), log = d.order_log.filter(o => tickerIn(o.text) === tk);
+  const radar = ((d.radar || {}).rows || []).find(r => r.ticker === tk), hit = chartCache.get(tk);
+  return {title: tk + (pos.length ? " · " + pos.map(p => bookName(p.book)).join(", ") : wl.length ? " · not held" : ""),
+          deps: [hit && hit.d ? 1 : 0, DR.err[tk] || ""], build: () => {
+    const out = [];
+    out.push(h("div", {class: "dr-actions"},
+      h("button", {type: "button", class: "btn btn-primary", ...chartAct(tk, pos[0] ? {entry_date: pos[0].since, open: true} : {})}, "Open full chart →"),
+      ...pos.map(p => h("button", {type: "button", class: "btn", "data-act": "drill", "data-kind": "book", "data-id": p.book}, bookName(p.book) + " book")),
+      pos.length ? h("button", {type: "button", class: "btn", "data-act": "pfshow", "data-book": pos[0].book}, "In Portfolio") : null));
+    const chips = [...signalChips(tk), radar && radar.breakout ? h("span", {class: "chip pass"}, "radar: breaking out right now") : null].filter(Boolean);
+    if (chips.length) out.push(h("div", {class: "dr-actions"}, chips));
+    if (!pos.length) out.push(h("p", {class: "sub"}, "The bot doesn't hold " + tk + " now."));
+    for (const p of pos) out.push(h("section", {"data-key": "pos-" + p.book},
+      h("h3", {}, pos.length > 1 ? "Position · " + bookName(p.book) : "Position"),
+      h("div", {class: "kpis"},
+        kpi("Value", usd(p.value) + " USD", "", d.value ? (p.value / d.value * 100).toFixed(1) + "% of the book" : null),
+        kpi("Open P&L", (p.pnl_usd == null ? "–" : signed(p.pnl_usd)) + " · " + pct(p.pnl), upDown(p.pnl)),
+        kpi("Shares", String(p.shares)), kpi("Avg cost", px(p.entry) + (p.currency !== "USD" ? " " + p.currency : "")),
+        kpi("Last close", px(p.price) + (p.price_date ? " · " + p.price_date.slice(5) : "")),
+        kpi("Weight", d.value ? (p.value / d.value * 100).toFixed(1) + "%" : "–"),
+        kpi("Held", daysSince(p.since) == null ? "–" : daysSince(p.since) + " days", "", p.since ? "since " + p.since : null),
+        kpi("Stop", px(p.stop))),
+      h("div", {class: "mt-s"}, roomMeter(p))));
+    out.push(h("section", {"data-key": "chart"}, h("h3", {}, "Last 6 months"), chartBox(tk)));
+    if (pend.length || plan.length) out.push(h("section", {"data-key": "orders"}, h("h3", {}, "Orders"),
+      pend.length ? h("ul", {class: "chk-list"}, pend.map(p => h("li", {class: "chk"}, h("b", {}, "At IBKR"),
+        `${p.action} ${p.qty - (p.filled || 0)} of ${p.qty} · ${bookName(p.book)} · sent ${p.date} · fills at the next open`))) : null,
+      plan.length ? [h("p", {class: "sub mt-s"}, "Planned for tonight:"), orderCards(plan.map(o => o.text), d)] : null));
+    if (wl.length) out.push(h("section", {"data-key": "wl"}, h("h3", {}, "Signals at the last close"),
+      table("dr-wl", [{h: "List", f: x => x.w.name}, {h: "Signal", f: x => x.r.held ? (x.r.exit ? "HELD · EXIT" : "HELD") : x.r.entry ? (x.w.trade === false ? "signal" : "BUY") : "–"},
+        {h: "1 day", n: 1, f: x => pct(x.r.chg_1d), cls: x => upDown(x.r.chg_1d)}, {h: "50d mom.", n: 1, f: x => pct(x.r.mom_50d), cls: x => upDown(x.r.mom_50d)},
+        {h: "Trend", f: x => x.r.above_200d ? "above 200d" : "below 200d"}], wl, {caption: "Watchlist rows for " + tk, key: x => x.k})));
+    out.push(h("section", {"data-key": "closed"}, h("h3", {}, "Closed trades"),
+      table("dr-closed", [{h: "Book", f: r => bookName(r.book)}, {h: "Bought", f: r => `${r.entry_date} @ ${px(r.entry_px)}`},
+        {h: "Sold", f: r => `${r.exit_date} @ ${px(r.exit_px)}`}, {h: "Return", n: 1, f: r => pct(+r.ret), cls: r => upDown(+r.ret)},
+        {h: "P&L USD", n: 1, f: r => r.pnl_usd === "" || r.pnl_usd == null ? "–" : signed(+r.pnl_usd), cls: r => upDown(+r.pnl_usd)}, {h: "Why", f: r => r.why}],
+        closed, {caption: "Closed trades in " + tk, emptyText: "None yet.", key: r => [r.book, r.entry_date, r.exit_date, r.shares].join("|")})));
+    if (log.length) out.push(h("section", {"data-key": "log"}, h("h3", {}, "Orders and fills"),
+      h("ul", {class: "alerts"}, log.map(o => h("li", {class: "mono"}, h("span", {class: "sub"}, when(o.at) + " · "), (o.kind === "fill" ? "filled: " : o.kind === "sent" ? "sent: " : "") + o.text)))));
+    return out;
+  }};
+}
+function bookDrawer(d, key) {
+  const w = d.watchlist[key] || null, pos = d.positions.filter(p => p.book === key), tr = d.trades.filter(r => (r.book || "sleeve") === key);
+  const pend = d.pending.filter(p => p.book === key), sent = new Set(pend.map(p => p.ticker));
+  const plan = planned(d).filter(o => (o.text.match(/\((\w+):/) || [])[1] === key && !sent.has(tickerIn(o.text)));
+  const value = pos.reduce((a, p) => a + (p.value || 0), 0), openPnl = pos.reduce((a, p) => a + (p.pnl_usd || 0), 0);
+  const sold = tr.filter(r => r.pnl_usd !== "" && r.pnl_usd != null), real = sold.reduce((a, r) => a + +r.pnl_usd, 0);
+  const wins = sold.filter(r => +r.pnl_usd > 0).length, sigs = w ? (w.rows || []).filter(r => r.entry && !r.held) : [];
+  const cs = d.core_signal || {};
+  const rule = key === "core" ? `Holds ${cs.risk || "the risk asset"} while it trends up, otherwise ${cs.safe || "the safe asset"}; target ${Math.round((d.settings.core_weight || 0) * 100)}% of the book. No stop: the trend switch is its exit.`
+             : w ? (RULE_TEXT[w.idea] || w.idea) : "";
+  return {title: bookName(key) + (w && w.trade === false ? " (watch only)" : ""), deps: [], build: () => [
+    h("div", {class: "dr-actions"},
+      h("button", {type: "button", class: "btn btn-primary", "data-act": "pfshow", "data-book": key}, "In Portfolio →"),
+      w ? h("button", {type: "button", class: "btn", "data-act": "wlshow", "data-book": key}, "Watchlist") : null,
+      h("button", {type: "button", class: "btn", "data-act": "stratshow", "data-id": key === "core" ? "core" : `${key}:${w ? w.idea : ""}`}, "Its strategy")),
+    rule ? h("p", {class: "sub"}, rule) : null,
+    h("div", {class: "kpis"},
+      kpi("Value", usd(value) + " USD", "", d.value ? (value / d.value * 100).toFixed(1) + "% of the book" : null),
+      kpi("Open P&L", signed(openPnl), upDown(openPnl)),
+      kpi("Realised P&L", sold.length ? signed(real) : "–", sold.length ? upDown(real) : "", sold.length + " sale(s)"),
+      kpi("Win rate", sold.length ? Math.round(wins / sold.length * 100) + "%" : "–", "", sold.length ? `${wins} of ${sold.length}` : "no sales yet"),
+      w && w.trade !== false && key !== "core" ? kpi("Slots used", `${pos.length} / ${w.slots}`, "", `${Math.round(w.slot_weight * 100)}% each`) : kpi("Positions", String(pos.length)),
+      w ? kpi("Signals now", String(sigs.length), "", "at the close of " + w.day) : null),
+    h("section", {"data-key": "bpos"}, h("h3", {}, "Positions"),
+      table("dr-bpos", [{h: "Ticker", link: 1, f: r => h("b", {}, r.ticker)}, {h: "Value", n: 1, f: r => usd(r.value), s: r => r.value},
+        {h: "P&L", n: 1, f: r => pct(r.pnl), s: r => r.pnl ?? 0, cls: r => upDown(r.pnl)}, {h: "Held", n: 1, f: r => (daysSince(r.since) ?? "–") + " d", s: r => daysSince(r.since) ?? -1},
+        {h: "Stop room", n: 1, f: r => r.stop && r.price ? ((r.price / r.stop - 1) * 100).toFixed(1) + "%" : "–", s: r => r.stop && r.price ? r.price / r.stop : 9}],
+        pos, {act: r => ({"data-act": "drill", "data-kind": "pos", "data-id": r.ticker, title: "Details of " + r.ticker}), caption: "Positions in this book",
+              emptyText: "Nothing held in this book now.", key: r => r.ticker})),
+    pend.length || plan.length ? h("section", {"data-key": "borders"}, h("h3", {}, "Orders"),
+      pend.length ? h("ul", {class: "chk-list"}, pend.map(p => h("li", {class: "chk"}, h("b", {}, "At IBKR"), `${p.action} ${p.qty - (p.filled || 0)} ${p.ticker} · sent ${p.date}`))) : null,
+      plan.length ? [h("p", {class: "sub mt-s"}, "Planned for tonight:"), orderCards(plan.map(o => o.text), d)] : null) : null,
+    sigs.length ? h("section", {"data-key": "bsigs"}, h("h3", {}, `Buy signals at the last close (${sigs.length})`),
+      h("div", {class: "chips"}, [...sigs].sort((a, b) => (b.mom_50d || 0) - (a.mom_50d || 0)).slice(0, 24).map(r =>
+        h("button", {type: "button", "data-act": "drill", "data-kind": "pos", "data-id": r.ticker, title: `${r.ticker}: 50-day momentum ${pct(r.mom_50d)}`}, r.ticker)))) : null,
+    h("section", {"data-key": "btr"}, h("h3", {}, "Closed trades"),
+      table("dr-btr", [{h: "Ticker", link: 1, f: r => r.ticker}, {h: "Sold", f: r => r.exit_date}, {h: "Return", n: 1, f: r => pct(+r.ret), cls: r => upDown(+r.ret)},
+        {h: "P&L USD", n: 1, f: r => r.pnl_usd === "" || r.pnl_usd == null ? "–" : signed(+r.pnl_usd), cls: r => upDown(+r.pnl_usd)}, {h: "Why", f: r => r.why}],
+        tr, {act: r => ({"data-act": "drill", "data-kind": "pos", "data-id": r.ticker}), caption: "Closed trades in this book", emptyText: "No sales yet in this book.",
+             key: r => [r.ticker, r.entry_date, r.exit_date, r.shares].join("|"), filter: true})),
+  ]};
+}
+
+// ================================================================ "Go to…" palette: any tab, book, position, ticker or action from the keyboard
+const TAB_NAMES = {overview: "Overview", live: "Live", portfolio: "Portfolio", charts: "Charts", signals: "Signals & plan", strategies: "Strategies",
+                   bots: "Bots & health", guide: "Guide & rules"};
+const PAL = {items: [], sel: 0, opener: null, ran: false};
+function palAll() {
+  const d = lastData || {}, out = [];
+  TABS.forEach((b, i) => out.push({ic: "▤", label: TAB_NAMES[b.dataset.tab], hint: "tab · " + (i + 1), run: () => showTab(b.dataset.tab, true)}));
+  out.push({ic: "↻", label: "Refresh now", hint: "R", run: load},
+           {ic: "◷", label: refreshMs ? "Switch auto-refresh off" : "Switch auto-refresh on", hint: "A", run: () => setAuto(refreshMs ? 0 : (conn.lastAuto || 30000), true)},
+           {ic: "◐", label: "Change colour theme", hint: "auto / light / dark", run: () => $("theme").click()},
+           {ic: "?", label: "Keyboard shortcuts", hint: "?", run: () => $("keys").showModal()});
+  const books = [...new Set(["core", ...(d.positions || []).map(p => p.book), ...Object.keys(d.watchlist || {})])];
+  for (const k of books) out.push({ic: "▦", label: bookName(k), hint: "book · " + (d.positions || []).filter(p => p.book === k).length + " held", run: () => drill("book", k)});
+  const held = new Set();
+  for (const p of d.positions || []) { held.add(p.ticker); out.push({ic: "●", label: p.ticker, hint: "position · " + bookName(p.book) + " · " + pct(p.pnl), run: () => drill("pos", p.ticker)}); }
+  const seen = new Set();
+  for (const g of d.chart_groups || []) for (const tk of g.tickers) if (!seen.has(tk)) { seen.add(tk); out.push({ic: "⌁", label: tk, hint: "chart · " + g.name, tk, run: () => openChart(tk)}); }
+  for (const w of Object.values(d.watchlist || {})) for (const r of w.rows || []) if (!seen.has(r.ticker)) { seen.add(r.ticker); out.push({ic: "⌁", label: r.ticker, hint: "chart · " + w.name, tk: r.ticker, run: () => openChart(r.ticker)}); }
+  return out;
+}
+function palFilter() {
+  const q = $("pal-in").value.trim().toLowerCase(), all = palAll();
+  let items;
+  if (!q) items = all.filter(x => !x.tk);
+  else {
+    items = all.map(x => { const l = x.label.toLowerCase(), hh = x.hint.toLowerCase();
+                           return {x, sc: l === q ? 0 : l.startsWith(q) ? 1 : l.includes(q) ? 2 : hh.includes(q) ? 3 : 9}; })
+               .filter(z => z.sc < 9).sort((a, b) => a.sc - b.sc).map(z => z.x);
+    const Q = q.toUpperCase();
+    if (/^[A-Z0-9.\-]{1,10}$/.test(Q) && !all.some(x => x.label.toUpperCase() === Q))
+      items.push({ic: "⌁", label: Q, hint: "open a chart for this ticker", run: () => openChart(Q)});
+  }
+  PAL.items = items.slice(0, 40); PAL.sel = 0;
+  palDraw();
+}
+function palDraw() {
+  const list = $("pal-list");
+  list.replaceChildren(...(PAL.items.length ? PAL.items.map((x, i) => h("li", {id: "pal-o-" + i, role: "option", "aria-selected": String(i === PAL.sel), "data-i": i},
+    h("span", {class: "pk", "aria-hidden": "true"}, x.ic), h("span", {class: "pl"}, x.label), h("span", {class: "k"}, x.hint)))
+    : [h("li", {class: "empty", role: "option", "aria-disabled": "true"}, "Nothing matches.")]));
+  if (PAL.items.length) { $("pal-in").setAttribute("aria-activedescendant", "pal-o-" + PAL.sel); $("pal-o-" + PAL.sel).scrollIntoView({block: "nearest"}); }
+  else $("pal-in").removeAttribute("aria-activedescendant");
+}
+function palRun(i) {
+  const x = PAL.items[i]; if (!x) return;
+  PAL.ran = true; $("palette").close();
+  try { x.run(); } catch (e) { toast("Couldn't do that: " + e.message, "bad"); }
+}
+function openPalette() {
+  if (document.querySelector("dialog[open]")) return;
+  PAL.opener = document.activeElement; PAL.ran = false;
+  $("pal-in").value = ""; palFilter();
+  $("palette").showModal(); $("pal-in").focus();
+}
+$("go").addEventListener("click", openPalette);
+$("pal-in").addEventListener("input", palFilter);
+$("pal-in").addEventListener("keydown", e => {
+  const n = PAL.items.length;
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (n) { PAL.sel = (PAL.sel + (e.key === "ArrowDown" ? 1 : -1) + n) % n; palDraw(); } }
+  else if (e.key === "Enter") { e.preventDefault(); palRun(PAL.sel); }
+});
+$("pal-list").addEventListener("click", e => { const li = e.target.closest("li[data-i]"); if (li) palRun(+li.dataset.i); });
+$("pal-list").addEventListener("pointermove", e => { const li = e.target.closest("li[data-i]"); if (li && +li.dataset.i !== PAL.sel) { PAL.sel = +li.dataset.i; palDraw(); } });
+$("palette").addEventListener("close", () => { if (!PAL.ran && PAL.opener && PAL.opener.isConnected) PAL.opener.focus({preventScroll: true}); });
+
 // ================================================================ render, load, refresh, keyboard, theme
 const SECTIONS = [drawHealth, drawBadges, drawTiles, drawReady, drawTimeline, drawAlloc, drawFeed, drawPositions, drawBookChart, drawReview,
                   drawPortfolio, drawOrders, drawTrades, drawRadar, drawPlans, drawWatchlist, drawProposals, drawBots, drawGuide];
 function render(d) {
-  for (const f of SECTIONS) { try { f(d); } catch (err) { console.error("dashboard: " + f.name + " failed", err); } }
-  if (LV.sel) lvPanel();
+  for (const f of SECTIONS) {
+    try { f(d); drawErrors.delete(f.name); }
+    catch (err) { drawErrors.set(f.name, err.message || String(err)); console.error("dashboard: " + f.name + " failed", err); }
+  }
+  if (LV.sel) { try { lvPanel(); } catch (err) { console.error(err); } }
+  if ($("drawer").open) { try { drawDrawer(); } catch (err) { console.error("dashboard: drawer failed", err); } }
 }
+// load: /api/status with a timeout; on failure keep the last data on screen and retry with backoff (4 s, 8 s, … 60 s)
+const SNAP_KEY = "bot-dash-snap";
 async function load() {
-  clearTimeout(loadTimer);
+  clearTimeout(loadTimer); loadTimer = null; conn.nextAt = 0;
   if (loadCtl) loadCtl.abort();
-  const ctl = loadCtl = new AbortController(), killer = setTimeout(() => ctl.abort(), 25000);
+  const ctl = loadCtl = new AbortController();
+  conn.busy = true; conn.startedAt = Date.now();
   $("refresh").classList.add("spin"); $("refresh").setAttribute("aria-busy", "true");
+  connPaint();
+  let ok = false;
   try {
-    const r = await fetch("/api/status", {signal: ctl.signal}), d = await r.json();
-    if (d.error) throw new Error(d.error);
-    lastData = d;
-    feedNews(d);
-    render(d);
+    const d = normalise(await api("/api/status", {signal: ctl.signal, timeout: 30000}));
+    if (ctl !== loadCtl) return;
+    const wasCached = conn.cached;
+    lastData = d; ok = true;
+    Object.assign(conn, {okAt: Date.now(), fails: 0, err: null, cached: false});
+    feedNews(d, !wasCached);
+    FLASH = true;
+    try { render(d); } finally { FLASH = false; }
     fillTickerPicker(d);
     if (curTab === "charts" && !pc.data && !pc.want) openDefaultChart();
-    $("updated").textContent = "Netherlands time " + d.now.slice(11, 16) + " · updated " + new Date().toLocaleTimeString("nl-NL", {hour: "2-digit", minute: "2-digit", second: "2-digit"});
-    $("updated").classList.remove("err");
+    setTimeout(() => store.set(SNAP_KEY, {at: conn.okAt, d}) || store.del(SNAP_KEY), 50);   // saved copy for an instant, offline-proof start
   } catch (e) {
-    if (e.name === "AbortError" && ctl !== loadCtl) return;   // a newer load took over
-    const msg = "Couldn't load status: " + (e.name === "AbortError" ? "timed out" : e.message);
-    if (!$("updated").classList.contains("err")) toast(msg, "bad");
-    $("updated").textContent = msg; $("updated").classList.add("err");
-  } finally { clearTimeout(killer); }
+    if (ctl !== loadCtl || e.kind === "cancel") return;
+    conn.fails++; conn.err = e;
+    console.warn("dashboard: status load failed", e);
+    if (conn.fails === 1) toast((lastData ? "Couldn't refresh: " : "Couldn't load the dashboard: ") + e.message + ". Retrying by itself.", "bad");
+  } finally {
+    if (ctl === loadCtl) { conn.busy = false; $("refresh").classList.remove("spin"); $("refresh").removeAttribute("aria-busy"); }
+  }
   if (ctl !== loadCtl) return;
-  $("refresh").classList.remove("spin"); $("refresh").removeAttribute("aria-busy");
-  lastLoadAt = Date.now();
-  if (!document.hidden) loadTimer = setTimeout(load, REFRESH_MS);
+  if (ok && conn.wasDown) { toast("Back online: the dashboard is up to date again.", "good"); }
+  conn.wasDown = !ok;
+  schedule();
   tick();
 }
+function schedule() {
+  clearTimeout(loadTimer); loadTimer = null; conn.nextAt = 0;
+  if (document.hidden) return;                  // no polling while the page is in the background
+  let wait;
+  if (conn.fails) wait = Math.min(60000, 4000 * 2 ** Math.min(4, conn.fails - 1)) * (0.85 + Math.random() * 0.3);
+  else if (refreshMs) wait = Math.max(500, refreshMs - (Date.now() - conn.okAt));
+  else return;                                  // auto-refresh is off
+  conn.schedAt = Date.now(); conn.nextAt = conn.schedAt + wait;
+  loadTimer = setTimeout(load, wait);
+}
 $("refresh").addEventListener("click", load);
-document.addEventListener("visibilitychange", () => {     // no polling while the page is in the background
-  if (document.hidden) { clearTimeout(loadTimer); return; }
-  if (Date.now() - lastLoadAt > REFRESH_MS) load(); else loadTimer = setTimeout(load, REFRESH_MS - (Date.now() - lastLoadAt));
+$("conn").addEventListener("click", load);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { clearTimeout(loadTimer); loadTimer = null; conn.nextAt = 0; return; }
+  if (!conn.busy) { if (conn.fails || (refreshMs && Date.now() - conn.okAt > refreshMs)) load(); else schedule(); }
   if (LV.active) lvStart();
 });
+addEventListener("online", () => { if (!conn.busy) load(); });
+addEventListener("offline", () => { conn.err = new ApiError("offline", "this device is offline"); conn.fails = Math.max(1, conn.fails); connPaint(); });
+
+// auto-refresh interval (remembered); A switches it off and back on
+function setAuto(ms, say = false) {
+  refreshMs = ms; store.set(AUTO_KEY, ms);
+  if (ms) conn.lastAuto = ms;
+  $("auto").value = String(ms);
+  setText($("foot-auto"), ms ? `Refreshes every ${ms < 60000 ? ms / 1000 + " s" : ms / 60000 + " min"} while this page is visible` : "Auto-refresh is off");
+  if (!conn.busy) schedule();
+  connPaint();
+  if (say) toast(ms ? `Auto-refresh on: every ${ms < 60000 ? ms / 1000 + " s" : ms / 60000 + " min"}.` : "Auto-refresh off. R refreshes by hand.");
+}
+$("auto").addEventListener("change", e => setAuto(+e.target.value));
 
 const THEMES = ["auto", "light", "dark"], THEME_ICO = {auto: "◐", light: "☀", dark: "☾"};
 function applyTheme(t) {
@@ -2513,16 +3166,20 @@ applyTheme(document.documentElement.dataset.theme || "auto");
 $("help").addEventListener("click", () => $("keys").showModal());
 
 addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === "k" || e.key === "K")) { e.preventDefault(); if (!$("palette").open) openPalette(); return; }
   if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
   if (e.key === "Escape" && LV.sel) { lvSelect(null); return; }
   const a = document.activeElement, typing = /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) || a.isContentEditable;
   if (typing || document.querySelector("dialog[open]")) return;
   if (e.key === "r" || e.key === "R") { e.preventDefault(); load(); return; }
+  if (e.key === "a" || e.key === "A") { e.preventDefault(); setAuto(refreshMs ? 0 : (conn.lastAuto || 30000), true); return; }
+  if (e.key === "/") { e.preventDefault(); openPalette(); return; }
   if (e.key === "?") { e.preventDefault(); $("keys").showModal(); return; }
   if (curTab === "charts" && a.getAttribute("role") !== "tab") {
     if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); stepTicker(e.key === "ArrowLeft" ? -1 : 1); return; }
     if (e.key === "+" || e.key === "=") { e.preventDefault(); pcZoom(0.8); return; }
     if (e.key === "-") { e.preventDefault(); pcZoom(1.25); return; }
+    if (e.key === "0") { e.preventDefault(); pcReset(); return; }
   }
   const i = "12345678".indexOf(e.key);
   if (i >= 0 && TABS[i]) showTab(TABS[i].dataset.tab);
@@ -2536,7 +3193,16 @@ new ResizeObserver(() => { clearTimeout(roT); roT = setTimeout(() => {
   if (LV.active) lvSize();
 }, 120); }).observe(document.body);
 
+setAuto(refreshMs);
+{ // start from the saved copy (if any, under 3 days old) so the page is useful at once, even with the server down
+  const snap = store.get(SNAP_KEY, null);
+  if (snap && snap.d && Date.now() - snap.at < 3 * 86400000) {
+    try { lastData = normalise(snap.d); Object.assign(conn, {cached: true, cachedAt: snap.at, okAt: snap.at}); feedNews(lastData, false); }
+    catch (e) { lastData = null; store.del(SNAP_KEY); }
+  }
+}
 showTab(location.hash.slice(1) || "overview");
+if (lastData) fillTickerPicker(lastData);
 load();
 setInterval(tick, 1000);
 </script>
