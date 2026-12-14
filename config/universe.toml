@@ -695,7 +695,7 @@ ibkr = { symbol = "ESOL", exchange = "IBIS", currency = "EUR", secType = "STK" }
 currency = "EUR"
 role = "crypto_watch"           # ETC Group Physical Solana
 # The scheduler (Task Scheduler "Trading-new bot tick", every 15 min; see tick_fast_minutes) starts small bots, each with one job
-# (src/bots/registry.py). The data bot, scanner and trader use the [bot] evening windows above; the guard uses
+# (rust/crates/bots/src/registry.rs). The data bot, scanner and trader use the [bot] evening windows above; the guard uses
 # the morning / afternoon windows. The watchdog runs on every tick inside its own window:
 
 # --- RESEARCH ONLY (never traded by the bot): Nasdaq-100 members, from api.nasdaq.com on 2026-12-08 ---

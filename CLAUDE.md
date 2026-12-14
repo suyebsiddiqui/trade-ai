@@ -10,7 +10,7 @@ US stocks trade 15:30–22:00 NL: afternoon fill/stop check 15:45, US evening ru
 Books in `logs/state.json`: `core` (40%), `sleeve` (ETF breakout, 2 x 10%), `us_rs` (Nasdaq-100 relative strength, 5 x 6%), `eu_rs` (EU large caps relative strength, 3 x 5%), `sp_rs` (S&P 500 relative strength, 4 x 5%). Retired 2026-12-12 (`[[retired]]` in auto_books.toml, exits still run): `us` breakout (adds nothing in the whole-account test), `eu` dip-buy, `sp500` breakout, `crypto`. `src/bots/retire.py` re-judges every book nightly ([retire]); a failure retires it and queues research for its basket. `src/portfolio.py` = whole-account backtest of the live mix (realistic fills); allocations are chosen on 2015-2024 only.
 **Focus is the US market (user, 2026-12-11).** Rules tried for it: `rs_leader` passed training + lock (traded); `rsi2` failed training (dropped).
 **Sizing (user decision 2026-12-11): the tested sizing** (core 70%, ETF slots 10%, stock slots 5%). The 1% per-buy rule of 2026-12-09 was dropped: it kept ~95% in cash (0.4%/yr vs 13.9%/yr, 2022-24 training). `risk.max_order_weight` (75%) stays as a backstop against a runaway order, enforced in decide.py and as a hard gate in risk_check.
-**Evening review** (`src/bots/review.py`, 23:30 weekdays): read-only daily digest to the phone + `reports/review/<day>.md`.
+**Evening review** (`rust/crates/bots/src/review.rs`, 23:30 weekdays): read-only daily digest to the phone + `reports/review/<day>.md`.
 `[equity.sp500]` is watch only (`trade = false`): it failed the training funnel.
 Stock sleeves (`[equity.*]`) only use idle cash: `bot.max_gross` caps the whole account; core and ETF sleeve go first.
 
@@ -42,20 +42,19 @@ src/run_core.py        core strategy study: train, neighbors, locked test
 src/sleeves.py         sleeve funnel (basket per idea) + locked test
 src/history.py         history test: every strategy on 2015-2021 (never used to choose anything), year by year;
                        prices in data/long/ (2013+); also the gate the scout and the algo lab apply before a locked test
-src/intraday.py        intraday study (hourly bars, US stocks): train 2024-25, lock 2026; orb, rsi_dip and gap_reversal all failed training 2026-12-09
-src/ath.py             all-time-high breakout study (user rule: +1% over ATH, +15% target, 5% trailing stop); failed training 2026-12-09
 src/account.py         whole account backtest: core 70% + 3 breakout slots
 src/decide.py          tonight's decisions for the live bot (same rules/order as account.py)
 src/broker.py          IBKRBroker (paper) + FakeBroker (tests, offline dry runs)
-src/bot.py             trader (evening / us-evening) + guard (morning) + pause / status / trim-core
-src/bots/              the scheduled bots: registry.py (who runs when), data_bot.py, scanner.py, watchdog.py,
-                       live.py (always-on executor in market hours: fills, stops, one gap retry; no new decisions)
+src/bot.py             Python trader/guard, kept only because the research code imports it (Rust runs the trader)
+src/bots/              Python research jobs Rust starts: lab.py (algo lab run) + retire.py (its verdicts)
+rust/                  the running app since 2026-12-14: crates/bots (tb.exe: scheduler, data bot, scanner, trader,
+                       guard, live executor, watchdog, review, radar, scout, lab tick, retire), crates/dashboard (tbdash.exe);
+                       Rust ports of signals/backtest/decide must stay identical to the Python ones (tests/test_rust_parity.py)
 docs/HOW_IT_WORKS.md   plain-language overview of the bots, books and safety rules
 docs/ARCHITECTURE.md   layers, processes, who writes which file, safety layers, how to add a rule/basket/bot
-src/bots/review.py     23:30 read-only digest · scout.py safe fixes + rule proposals · lab.py algo lab (auto rules)
 src/notify.py          Telegram phone alerts (token + chat id in .env)
-src/tick.py            scheduler, started every 15 min by Windows Task Scheduler (acts every 15 min in market hours, 30 otherwise) ("Trading-new bot tick"): runs due bots in order
-src/ibkr_check.py      read-only IBKR paper connection check
+rust\cutover.ps1       switched the Windows tasks to Rust ("Trading-new bot tick (Rust)" every 15 min, "Trading-new dashboard (Rust)");
+                       rollback: git checkout a4c3e5d -- src dashboard tests, then rust\cutover.ps1 -Rollback
 tests/                 backtester, sleeve, account and bot checks
 logs/state.json        what the bot thinks it owns (bot book: cash, core, sleeves, pending orders)
 PAUSE                  if this file exists: no new sleeve trades (core + exits still run)

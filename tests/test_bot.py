@@ -270,19 +270,6 @@ def test_every_sale_is_logged_with_realised_pnl(env):
     assert state["core"]["shares"] == 6 and abs(state["core"]["cost"] - 600) < 1e-9
 
 
-def test_scanner_plan_equals_trader_dry_run(env):
-    """Tonight's plan on the dashboard is exactly what the trader decides (same code, simulated broker)."""
-    s, panel = env
-    from src.bots.scanner import plan
-    day, _ = _first_day(panel, s, "us", "us_evening")
-    p = cut(panel, day)
-    state = bot.new_state(s)
-    preview = plan(s, state, p, "us_evening", FX)
-    real = _evening(s, panel, fake(s, cash=state["cash"]), copy.deepcopy(state), day, "us_evening")
-    assert preview["orders"] == real["orders"] and preview["orders"]
-    assert state == bot.new_state(s)                       # the scanner never changes the books
-
-
 def test_offline_broker_keeps_waiting_orders_and_stops(env):
     s, _ = env
     state = bot.new_state(s)
@@ -326,60 +313,6 @@ def test_bracket_stop_waits_for_its_buy_and_dies_with_it(env):
 
 
 # ---------------------------------------------------------------- always-on executor (src/bots/live.py)
-def test_live_retry_price_rules():
-    from src.bots.live import retry_price
-    assert retry_price(100.0, 101.5, 0.005, 0.02) == pytest.approx(101.5 * 1.005)   # opened 1.5% higher: retry
-    assert retry_price(100.0, 102.5, 0.005, 0.02) is None                           # ran 2.5% away: let it go
-    assert retry_price(100.0, None, 0.005, 0.02) is None
-
-
-def test_live_cycle_moves_stop_and_retries_gapped_buy(env, monkeypatch):
-    s, panel = env
-    from datetime import datetime
-    from zoneinfo import ZoneInfo
-    from src.bots import live
-    state = bot.new_state(s)
-    state["last_equity"] = 100_000
-    state["pending"] = [{"ref": "D-us-APP-BUY", "ticker": "APP", "action": "BUY", "qty": 2, "book": "us", "date": "d",
-                         "filled": 0, "ref_px": 435.0, "fx": 1.0, "stop_ref": "STP-APP-D"}]
-    broker = fake(s)
-    broker.place_bracket("APP", 2, 437.0, 391.5, "D-us-APP-BUY", "STP-APP-D")
-    saved = {}
-    monkeypatch.setattr(live, "load_state", lambda s_: copy.deepcopy(saved.get("st", state)))
-    monkeypatch.setattr(live, "save_state", lambda st: saved.__setitem__("st", st))
-    monkeypatch.setattr(live, "RunLock", lambda wait=0: __import__("contextlib").nullcontext())
-    monkeypatch.setattr(live, "todays_open", lambda s_, tk, now: 440.0)
-    monkeypatch.setattr(live, "notify", type("N", (), {"send": staticmethod(lambda *a: None)}))
-    nl = ZoneInfo("Europe/Amsterdam")
-    # 15:40 NL: APP opened at 440 (above the 437 limit, 1.1% over the planned close) -> re-priced once
-    msgs = live.cycle(s, datetime(2026, 12, 10, 15, 40, tzinfo=nl), offline_broker=broker)
-    assert any(m.startswith("retry APP") for m in msgs)
-    assert broker.orders["D-us-APP-BUY"].price == pytest.approx(round(440 * 1.005, 2))        # 442.20
-    # it fills, the next cycle records it and moves the stop under the real fill price
-    broker._fill(broker.orders["D-us-APP-BUY"], 441.0)
-    msgs = live.cycle(s, datetime(2026, 12, 10, 15, 41, tzinfo=nl), offline_broker=broker)
-    t = saved["st"]["sleeves"][0]
-    assert t["ticker"] == "APP" and t["stop_final"]
-    assert broker.orders["STP-APP-D"].price == pytest.approx(round(441.0 * 0.9, 2))
-    assert any("STOP moved" in m for m in msgs)
-    # nothing left to do: the next cycle doesn't even need the broker
-    assert live.cycle(s, datetime(2026, 12, 10, 15, 42, tzinfo=nl), offline_broker=broker) == []
-
-
-def test_radar_uses_the_tested_breakout_rule():
-    """Live check == the daily rule on yesterday's history + today's price as the close."""
-    from src.bots.radar import check
-    from src.signals import SLEEVE_IDEAS, breakout
-    idx = pd.bdate_range("2025-01-01", periods=260)
-    close = pd.Series([100 + i * 0.1 for i in range(259)] + [0.0], index=idx)     # steady uptrend; last day live
-    params = SLEEVE_IDEAS["breakout"][1]
-    r = check(close, 130.0, idx[-1], params)                                      # a new 50-day high
-    assert r["breakout"] and r["above_200d"] and r["from_high"] == 0
-    full = close.copy(); full.iloc[-1] = 130.0
-    assert r["breakout"] == bool(breakout({"close": full.to_frame("X")}, "X", **params).iloc[-1]["entry"] > 0)
-    assert not check(close, 120.0, idx[-1], params)["breakout"]                   # below the recent high
-
-
 def test_core_far_below_target_is_topped_up_once(env):
     """After the 1% trim (9 Dec) the core held ~1%: with the tested sizing it is bought back up to core.weight."""
     _, panel = env

@@ -21,7 +21,7 @@ Every rule was chosen on 2022–2024 data and then checked **once** on 2025+ dat
 
 ## 2. The bots
 
-Each bot is a small program with one job (`src/bots/`). The **scheduler** (`src/tick.py`), started by Windows
+Each bot is a small program with one job (Rust, `rust/crates/bots`, all in `tb.exe`). The **scheduler** (`tb tick`), started by Windows
 Task Scheduler every 15 minutes, runs the ones that are due (every 15 min while EU/UK or US
 is open, 09:00-22:00 NL on weekdays; only on :00 and :30 otherwise), one after another.
 
@@ -35,19 +35,19 @@ is open, 09:00-22:00 NL on weekdays; only on :00 and :30 otherwise), one after a
 
 | Bot | Program | Touches IBKR? |
 |---|---|---|
-| Data bot | `python -m src.bots.data_bot eu\|us`: downloads prices in batches (about 25 s for 550 tickers) | no |
-| Scanner | `python -m src.bots.scanner eu\|us`: watchlist + **tonight's plan** (a dry run of the trader) | no |
-| Trader | `python -m src.bot evening\|us-evening --cached`: checks IBKR matches the books, decides, sends orders | yes |
-| Guard | `python -m src.bot morning`: records fills, places / repairs stop-losses | yes |
-| Live executor | `python -m src.bots.live`: always on 09:00-22:00 NL; every 60 s records fills, sets each new stop under its real fill price, retries a buy that missed the open by a gap (once, max 2% chase, 1% rule) | yes, only when something can happen |
-| Watchdog | `python -m src.bots.watchdog`: positions match, stops in place, data arrived, no bot failed | read-only |
+| Data bot | `tb data_bot eu\|us`: downloads prices in batches (about 25 s for 550 tickers) | no |
+| Scanner | `tb scanner eu\|us`: watchlist + **tonight's plan** (a dry run of the trader) | no |
+| Trader | `tb evening\|us-evening --cached`: checks IBKR matches the books, decides, sends orders | yes |
+| Guard | `tb morning`: records fills, places / repairs stop-losses | yes |
+| Live executor | `tb live`: always on 09:00-22:00 NL; every 60 s records fills, sets each new stop under its real fill price, retries a buy that missed the open by a gap (once, max 2% chase, 1% rule) | yes, only when something can happen |
+| Watchdog | `tb watchdog`: positions match, stops in place, data arrived, no bot failed | read-only |
 
-Useful commands (from the project folder, with the venv's python):
+Useful commands (from the project folder; `tb` = `rust\target\release\tb.exe`):
 
 ```
-python -m src.tick --list            every bot, its window and today's result
-python -m src.tick --run watchdog    run one bot now
-python -m src.bot pause | resume     stop / allow new sleeve buys
+tb tick --list                       every bot, its window and today's result
+tb tick --run watchdog               run one bot now
+tb pause | resume                    stop / allow new sleeve buys
 ```
 
 Bot results: `logs/bots/state.json` (latest) and `logs/bots/history.jsonl` (every run).

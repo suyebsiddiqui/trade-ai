@@ -71,9 +71,9 @@ src/portfolio.py         whole-account backtest of the live mix
 src/decide.py            tonight's orders (same rules and order as the backtests)
 src/bot.py, broker.py    trader / guard, IBKR connection (paper) and a fake broker for tests
 src/golive.py            the five live-trading locks
-src/bots/                scheduled bots: data, scanner, live executor, watchdog, review, scout, algo lab, retire
-src/tick.py              the scheduler (Windows Task Scheduler starts it every 15 minutes)
-dashboard/               local read-only dashboard on http://127.0.0.1:8766
+src/bots/                Python research jobs the Rust bots start (algo lab run, retire verdicts)
+rust/                    the running app: scheduler and every bot (tb.exe), dashboard server (tbdash.exe)
+dashboard/bot.html       the dashboard page, served by tbdash on http://127.0.0.1:8766
 docs/                    HOW_IT_WORKS.md (plain language), ARCHITECTURE.md (processes, writers, safety layers)
 tests/                   backtester, rules, bots, guards, live locks
 ```
@@ -101,8 +101,8 @@ $py = "$env:USERPROFILE\.venvs\trading-new\Scripts\python.exe"
 & $py -m src.history --download                 # long price history for the history test
 & $py -m src.history                            # 2015-2021 history test, every strategy
 & $py -m src.portfolio --compare                # whole-account backtest of the live mix
-& $py -m src.tick --list                        # every scheduled bot, its window and today's result
-& $py dashboard\app.py 8766                     # the dashboard (or run it as a Windows task)
+rust\target\release\tb.exe tick --list          # every scheduled bot, its window and today's result
+rust\target\release\tbdash.exe 8766             # the dashboard (normally its own Windows task)
 & $py -m src.golive status                      # live-trading locks (off by default)
 ```
 

@@ -61,10 +61,10 @@ def breakout(panel: dict[str, pd.DataFrame], ticker: str, high_days: int = 50, t
 
 
 def _rsi(c: pd.Series, n: int) -> pd.Series:
-    """Wilder's RSI on a ticker's own closes."""
+    """Wilder's RSI on a ticker's own closes (no warm-up cut: the definition every backtest and the Rust port use)."""
     d = c.diff()
-    up = d.clip(lower=0).ewm(alpha=1 / n, adjust=False, min_periods=n).mean()
-    dn = (-d.clip(upper=0)).ewm(alpha=1 / n, adjust=False, min_periods=n).mean()
+    up = d.clip(lower=0).ewm(alpha=1 / n, adjust=False).mean()
+    dn = (-d.clip(upper=0)).ewm(alpha=1 / n, adjust=False).mean()
     return 100 - 100 / (1 + up / dn.replace(0, float("nan")))
 
 
@@ -221,111 +221,3 @@ def buy_and_hold(panel: dict[str, pd.DataFrame], asset: str) -> pd.DataFrame:
     w = pd.DataFrame(0.0, index=close.index, columns=close.columns)
     w[asset] = 1.0
     return w
-
-
-# ---------------------------------------------------------------- intraday (hourly bars, one ticker)
-# Rules fixed on 2026-12-09 BEFORE any intraday test was run. Input: one ticker's hourly bars (exchange time,
-# columns Open/High/Low/Close, a bar is labelled by its start: 09:30 ... 15:30 New York). Output per bar,
-# decided at that bar's CLOSE (filled at the next bar's open by src/intraday.py):
-#   entry = 1 buy at the next bar's open      exit = 1 sell at the next bar's open
-#   stop  = stop-loss price for a trade entered on this signal (NaN: use the idea's percentage stop)
-# Every position is closed at the open of the day's last bar (never held overnight).
-
-def _daily_trend(bars: pd.DataFrame, trend_ma: int) -> pd.Series:
-    """Per bar: was YESTERDAY's daily close above its `trend_ma`-day average? (only finished days: no look-ahead)"""
-    day = bars.index.normalize()
-    close_d = bars["Close"].groupby(day).last()
-    ok_d = (close_d > close_d.rolling(trend_ma, min_periods=trend_ma).mean()).shift(1, fill_value=False)
-    return pd.Series(ok_d.reindex(day).to_numpy(), index=bars.index).astype(bool)
-
-
-LAST_SIGNAL_BAR = "13:30"   # latest bar (New York start time) whose close may open a trade: the fill bar is then
-                            # 14:30 and there is time before the forced exit at the 15:30 bar. Uses the clock, not
-                            # "bars left today" (that would peek at bars that haven't happened yet).
-
-
-def _bar_no(bars: pd.DataFrame) -> tuple[pd.Series, pd.Series]:
-    """(number of the bar within its day so far: 0, 1, ...; may this bar's close still open a trade?)."""
-    day = bars.index.normalize()
-    n = pd.Series(1, index=bars.index).groupby(day).cumsum() - 1
-    early = pd.Series(bars.index.strftime("%H:%M") <= LAST_SIGNAL_BAR, index=bars.index)
-    return n, early
-
-
-def orb(bars: pd.DataFrame, or_bars: int = 1, trend_ma: int = 50) -> pd.DataFrame:
-    """Opening-range breakout: in a daily uptrend, buy when an hourly bar closes above the high of the first
-    `or_bars` bars of the day. Stop = low of that opening range. One entry per day; flat before the close."""
-    day = bars.index.normalize()
-    n, early = _bar_no(bars)
-    in_or = n < or_bars
-    or_high = bars["High"].where(in_or).groupby(day).transform("max")
-    or_low = bars["Low"].where(in_or).groupby(day).transform("min")
-    brk = (~in_or) & (bars["Close"] > or_high) & _daily_trend(bars, trend_ma) & early
-    first = brk & (brk.astype(int).groupby(day).cumsum() == 1)          # the day's first breakout only
-    return pd.DataFrame({"entry": first.astype(float), "exit": 0.0,
-                         "stop": or_low.where(first)}, index=bars.index)
-
-
-def _rsi(c: pd.Series, n: int) -> pd.Series:
-    d = c.diff()
-    up = d.clip(lower=0).ewm(alpha=1 / n, adjust=False).mean()
-    dn = (-d.clip(upper=0)).ewm(alpha=1 / n, adjust=False).mean()
-    return 100 - 100 / (1 + up / dn.replace(0, float("nan")))
-
-
-def rsi_dip(bars: pd.DataFrame, rsi_days: int = 2, buy_below: float = 10, sell_above: float = 70,
-            trend_ma: int = 50) -> pd.DataFrame:
-    """Intraday mean reversion: in a daily uptrend, buy when the hourly RSI(`rsi_days`) closes below `buy_below`;
-    sell when it closes above `sell_above`. Percentage stop; flat before the close."""
-    _, early = _bar_no(bars)
-    r = _rsi(bars["Close"], rsi_days)
-    entry = (r < buy_below) & _daily_trend(bars, trend_ma) & early
-    return pd.DataFrame({"entry": entry.astype(float), "exit": (r > sell_above).astype(float),
-                         "stop": float("nan")}, index=bars.index)
-
-
-def gap_reversal(bars: pd.DataFrame, gap: float = 0.015, trend_ma: int = 50) -> pd.DataFrame:
-    """Gap-down reversal (fixed 2026-12-09, before testing; the user's one extra intraday idea).
-    In a daily uptrend, the day opens at least `gap` below yesterday's close and the first hourly bar closes above
-    its own open (buyers stepped in): buy at the second bar's open. Stop = the first bar's low. Sell when a bar
-    closes back at or above yesterday's close (the gap filled); otherwise flat before the close."""
-    day = bars.index.normalize()
-    n, _ = _bar_no(bars)
-    close_d = bars["Close"].groupby(day).last()
-    prev_close = pd.Series(close_d.shift(1).reindex(day).to_numpy(), index=bars.index)   # finished days only
-    day_open = bars["Open"].groupby(day).transform("first")
-    first = n == 0
-    gapped = day_open <= prev_close * (1 - gap)
-    entry = first & gapped & (bars["Close"] > bars["Open"]) & _daily_trend(bars, trend_ma)
-    filled = (~first) & (bars["Close"] >= prev_close)
-    return pd.DataFrame({"entry": entry.astype(float), "exit": filled.astype(float),
-                         "stop": bars["Low"].where(entry)}, index=bars.index)
-
-
-# name -> (rule, central settings, neighbours (one setting moved at a time), % stop (None: rule's own stop))
-INTRADAY_IDEAS = {
-    "orb": (orb, {"or_bars": 1, "trend_ma": 50},
-            [{"or_bars": 2}, {"trend_ma": 20}, {"trend_ma": 100}], None),
-    "rsi_dip": (rsi_dip, {"rsi_days": 2, "buy_below": 10, "sell_above": 70, "trend_ma": 50},
-                [{"buy_below": 5}, {"buy_below": 15}, {"sell_above": 60}, {"sell_above": 80}, {"trend_ma": 100}], 0.02),
-    "gap_reversal": (gap_reversal, {"gap": 0.015, "trend_ma": 50},
-                     [{"gap": 0.01}, {"gap": 0.02}, {"trend_ma": 20}, {"trend_ma": 100}], None),
-}
-
-
-# ---------------------------------------------------------------- all-time-high breakout (the user's rule)
-def ath_breakout(panel: dict[str, pd.DataFrame], ticker: str, margin: float = 0.01) -> pd.DataFrame:
-    """The user's rule, fixed 2026-12-09 before testing: buy when the daily close is at least `margin` above the
-    stock's ALL-TIME high (the highest close before that day, over the full price history), on the day it first
-    gets there. Exits are trade management (src/ath.py): +15% take profit, 5% trailing stop, no time limit."""
-    idx = panel["close"].index
-    c = _own(panel["close"][ticker])
-    ath = c.cummax().shift(1)                                 # highest close BEFORE today
-    above = c >= ath * (1 + margin)
-    entry = above & ~above.shift(1, fill_value=False)        # the crossing day only
-    return _on(idx, entry, pd.Series(False, index=c.index))
-
-
-# central settings and neighbours (one setting moved at a time); target / trail are applied by src/ath.py
-ATH_IDEA = (ath_breakout, {"margin": 0.01, "target": 0.15, "trail": 0.05},
-            [{"margin": 0.005}, {"margin": 0.02}, {"target": 0.10}, {"target": 0.20}, {"trail": 0.04}, {"trail": 0.07}])

@@ -4,6 +4,7 @@
 #                                                                          answers every /api/*, `tb tick --list` runs
 #   powershell -ExecutionPolicy Bypass -File rust\cutover.ps1 -Switch     the checks, then Python tasks off, Rust tasks on
 #   powershell -ExecutionPolicy Bypass -File rust\cutover.ps1 -Rollback   Rust tasks off, Python tasks back on
+#     (the Python bots were removed after the switch: first `git checkout a4c3e5d -- src dashboard tests`)
 #
 # -Switch refuses during market hours (09:00-22:00 NL on a weekday) unless -Force (the user's explicit call). Python code and tasks are kept (disabled), so the
 # rollback is one step. The Rust tasks copy the triggers and settings of the Python ones:
@@ -81,6 +82,10 @@ if ($Switch) {
 }
 
 if ($Rollback) {
+    # The Python bots and dashboard were removed after the cut-over (2026-12-14); a4c3e5d is the last commit that has them.
+    if (-not (Test-Path (Join-Path $root "src\tick.py")) -or -not (Test-Path (Join-Path $root "dashboard\app.py"))) {
+        throw "the Python bots were removed after the cut-over. Restore them first: git checkout a4c3e5d -- src dashboard tests, then run -Rollback again"
+    }
     "Rust tasks off:"
     foreach ($n in $rsTick, $rsDash) {
         if (Get-ScheduledTask -TaskName $n -ErrorAction SilentlyContinue) {

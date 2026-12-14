@@ -27,8 +27,8 @@ Research and live import the same `signals.py`, so a backtest and tonight's deci
 
 ## 2. Processes
 
-Windows Task Scheduler starts `src/tick.py` every 15 minutes. The scheduler acts every 15 min while a market is
-open and every 30 min otherwise. It reads `src/bots/registry.py` and runs each due bot as its **own process** with
+Windows Task Scheduler starts `tbw.exe tick` (Rust, `rust/crates/bots/src/tick.rs`) every 15 minutes. The scheduler acts
+every 15 min while a market is open and every 30 min otherwise. It reads `rust/crates/bots/src/registry.rs` and runs each due bot as its **own process** with
 its own time limit, so one crash or hang never stops the others.
 
 | Bot | When (NL) | Touches IBKR | Writes |
@@ -48,13 +48,13 @@ its own time limit, so one crash or hang never stops the others.
 Long jobs (scout research, the lab) run **detached** and break away from the scheduler's job object
 (`common.spawn_detached`). Otherwise Windows would kill them when the ~20-second tick ends.
 
-The dashboard (`dashboard/app.py`, http://127.0.0.1:8766) is a separate read-only process. Its one write is a
+The dashboard (`tbdashw.exe`, `rust/crates/dashboard`, serving `dashboard/bot.html` on http://127.0.0.1:8766) is a separate read-only process. Its one write is a
 proposal's Approve or Reject, which needs the `X-Bot-Dashboard` header.
-It runs as its own Windows task, **"Trading-new dashboard"**, which works without the Claude app:
+It runs as its own Windows task, **"Trading-new dashboard (Rust)"**, which works without the Claude app:
 - **Start:** at logon.
 - **After a crash or a stop:** the task checks every minute and starts it again; while it runs, the check does nothing.
 - **One copy at a time:** a second start is ignored while it runs.
-- **After changing `dashboard/app.py` or `charts.py`:** end its `pythonw.exe` process, and the task restarts it on the new code.
+- **After changing the dashboard crate:** `cargo build --release` in `rust/`, then end `tbdashw.exe`; the task restarts it on the new build.
 - **Previews:** `.claude/launch.json` attaches the Claude app's preview to this server instead of starting a second one.
 
 ## 3. Who may write what (and how)
@@ -104,5 +104,5 @@ The stock baskets are today's index members, so these results lean optimistic (s
   Or let the scout propose it. The scout and the lab run the same steps.
 - **A basket:** list it in `config/universe.toml`, put its prices in `data/<folder>/`, add one line to
   `src/baskets.py`. Every tradable ticker needs a `[universe.X]` entry with its IBKR contract.
-- **A bot:** one `BotSpec` in `src/bots/registry.py` and a window in `[bots]`. Exit codes: 0 done, 2 stopped
+- **A bot:** one entry in `rust/crates/bots/src/registry.rs` and a window in `[bots]`. Exit codes: 0 done, 2 stopped
   itself, 3 not yet (retry next tick), anything else failed.
