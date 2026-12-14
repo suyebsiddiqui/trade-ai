@@ -3,3 +3,4 @@
 //! - `bars`: daily OHLCV CSVs and panels, the same as src/data.py (load / load_panel)
 pub mod bars;
 pub mod config;
+pub mod pyfmt;

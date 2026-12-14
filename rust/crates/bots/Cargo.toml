@@ -2,9 +2,14 @@
 name = "bots"
 edition.workspace = true
 version.workspace = true
-description = "Bots that never touch the broker (phase 6): registry + scheduler decisions (src/tick.py), retire verdicts"
+description = "Every bot (phase 6 + 8): scheduler, data, scanner, trader/guard, live executor, watchdog, review, radar, scout, lab, retire; the dashboard server; the tb program"
 
 [dependencies]
 tradecore = { path = "../tradecore" }
+signals = { path = "../signals" }
+backtest = { path = "../backtest" }
+decide = { path = "../decide" }
+broker = { path = "../broker" }
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 chrono = { version = "0.4", default-features = false, features = ["std"] }
+

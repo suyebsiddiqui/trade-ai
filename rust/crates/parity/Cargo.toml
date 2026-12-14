@@ -10,6 +10,7 @@ signals = { path = "../signals" }
 backtest = { path = "../backtest" }
 decide = { path = "../decide" }
 bots = { path = "../bots" }
+broker = { path = "../broker" }
 chrono = { version = "0.4", default-features = false, features = ["std"] }
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 

@@ -95,6 +95,18 @@ crate, unofficial: to be evaluated against the paper account before it can place
   due/missed lists every 45 min over a week across the spring DST change with random status files, downtime messages
   (weekends, both DST changes, bad input), retire verdicts on the real results and on every verdict branch.
   Remaining: scheduler runner, scanner, review, scout, lab, watchdog, radar, data bot.
+- **Phase 6, the trader (2026-12-14, scheduled run):** `bots::bot` = src/bot.py `sync_fills`, `run_evening`,
+  `run_morning`, `run_trim`, `write_watchlist`, `needed_keys`, `broker_keys`, `session_day`, `expected_positions`,
+  `book_equity`, logs/trades.csv rows; `rust/crates/broker` FakeBroker (= src/broker.py). `tc bot-sim | bot-call |
+  watchlist`. Parity: 120 sessions of evening + US evening + morning fill check on a FakeBroker (fills, stop fills,
+  stop moves and replacements, dead orders, stale-price stops, core trades): every report, every state.json byte,
+  every resting order and logs/trades.csv identical; hand-made accounts for commissions, partial fills, core trim
+  / switch / top-up, dry runs; watchlist.json identical for both runs (sort order included). Python's float
+  formatting is now reproduced on exact ties too (`tradecore::pyfmt`: `.2f`, round(), repr pick the even digit;
+  Rust's formatter rounded 0.125 -> 0.13 and 131.720001220703125 -> ...313). Rust-only addition for the cut-over:
+  `missed_fills` (orders that filled while no bot ran and that IBKR no longer lists) with an offline test.
+  Still to do in phase 6: the bot program (`tb evening|us-evening|now|morning|trim-core|watch|status|pause|resume`
+  with RunLock, runs.jsonl, phone message), scheduler runner, scanner, review, scout, lab, watchdog, radar, data bot.
 - **Cut-over rules changed (user, 2026-12-14):** the Python bot is stopped ("no need to run the current version. i can
   take that risk now"); the week of shadowing is waived. Switch as soon as phases 1-8 pass parity and the full Python
   suite is green: outside market hours, Rust bot + dashboard started and answering before the Python tasks are

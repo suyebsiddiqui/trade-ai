@@ -434,10 +434,7 @@ pub fn py_repr(x: f64) -> String {
         return if x.is_sign_negative() { "-0.0".into() } else { "0.0".into() };
     }
     // shortest round-trip digits, then CPython's float_repr_style: scientific when exp < -4 or exp >= 16
-    let e = format!("{:e}", x.abs());
-    let (mant, exp) = e.split_once('e').unwrap();
-    let exp: i32 = exp.parse().unwrap();
-    let digits: String = mant.chars().filter(|c| *c != '.').collect();
+    let (digits, exp) = tradecore::pyfmt::repr_digits(x);
     let sign = if x < 0.0 { "-" } else { "" };
     if exp < -4 || exp >= 16 {
         let m = if digits.len() > 1 { format!("{}.{}", &digits[..1], &digits[1..]) } else { digits.clone() };
@@ -479,8 +476,7 @@ pub fn yearly(t: &Pool) -> Vec<Value> {
 /// Python round(x, nd) for floats: correctly rounded via the shortest repr of x * 10^nd is not exact; use the same
 /// algorithm CPython uses (round-half-even on the exact decimal value) through string formatting.
 pub fn round_n(x: f64, nd: usize) -> f64 {
-    // format! with precision rounds the exact binary value half-to-even, as CPython's round() does
-    format!("{:.*}", nd, x).parse().unwrap()
+    tradecore::pyfmt::round(x, nd)
 }
 fn round2(x: f64) -> f64 {
     round_n(x, 2)
@@ -504,7 +500,7 @@ pub fn judge(s: &Value, t: &Pool) -> Result<Value, String> {
         why.push(format!("only {} trades", st.trades));
     }
     if pf < g(hg, "min_profit_factor") {
-        why.push(format!("profit factor {:.2} < {}", pf, py_num(&hg["min_profit_factor"])));
+        why.push(format!("profit factor {} < {}", tradecore::pyfmt::fixed(pf, 2), py_num(&hg["min_profit_factor"])));
     }
     if good < g(hg, "min_good_years") {
         why.push(format!("good years {}% < {}%", pct0(good), pct0(g(hg, "min_good_years"))));
@@ -516,7 +512,7 @@ pub fn judge(s: &Value, t: &Pool) -> Result<Value, String> {
 }
 
 fn pct0(x: f64) -> String {
-    format!("{:.0}", x * 100.0)
+    tradecore::pyfmt::fixed(x * 100.0, 0)
 }
 
 fn py_num(v: &Value) -> String {

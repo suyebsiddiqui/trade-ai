@@ -54,6 +54,9 @@ fn main() {
         Some("signals") => signals_cmd(&args),
         Some("account") => account_cmd(&args),
         Some("decide") => decide_cmd(&args),
+        Some("bot-sim") => bot_sim_cmd(&args),
+        Some("bot-call") => bot_call_cmd(&args),
+        Some("watchlist") => watchlist_cmd(&args),
         Some("tick") => tick_cmd(&args),
         Some("retire") => retire_cmd(&args),
         Some("core-test") => {
@@ -317,6 +320,126 @@ fn decide_cmd(args: &[String]) -> Result<Value, String> {
         });
     }
     Ok(json!(out))
+}
+
+/// tc bot-sim <data root> <in.json> <home>: the trader + fill check on a FakeBroker, day by day:
+/// open (fills) -> morning -> end of day (unfilled DAY limits expire) -> marks at the close -> evening -> us_evening.
+fn bot_sim_cmd(args: &[String]) -> Result<Value, String> {
+    use broker::Broker;
+    let root = PathBuf::from(&args[2]);
+    let inp: Value = serde_json::from_str(&std::fs::read_to_string(&args[3]).map_err(|e| e.to_string())?).map_err(|e| e.to_string())?;
+    let rt = bots::bot::Rt { data: root.clone(), home: PathBuf::from(&args[4]), echo: false };
+    let ks: Vec<String> = inp["keys"].as_array().ok_or("keys")?.iter().filter_map(|x| x.as_str().map(String::from)).collect();
+    let panel = tradecore::bars::load_panel(&root, &ks, true, inp["folder"].as_str().ok_or("folder")?)?;
+    let s = &inp["settings"];
+    let fx: std::collections::HashMap<String, f64> = inp["fx"].as_object().ok_or("fx")?.iter().map(|(k, v)| (k.clone(), v.as_f64().unwrap())).collect();
+    let mut state = bots::bot::new_state(s);
+    let mut b = broker::FakeBroker { cash: state["cash"].as_f64().unwrap(), fx: fx.clone(), ..Default::default() };
+    for (k, u) in s["universe"].as_object().ok_or("universe")? {
+        let c = u["ibkr"]["currency"].as_str().unwrap_or("USD");
+        if c != "USD" {
+            b.ccy.insert(k.clone(), c.to_string());
+        }
+    }
+    let snap = |b: &broker::FakeBroker, state: &Value, step: &str, day: &str, rep: Value| -> Value {
+        json!({"step": step, "day": day, "rep": rep, "state": bots::pyjson::dumps(state, Some(2)),
+               "orders": b.orders.0.iter().map(|(_, o)| json!([o.r#ref, o.ticker, o.action, o.qty, o.kind, bots::pyjson::f(o.price), o.parent])).collect::<Vec<_>>(),
+               "cash": bots::pyjson::f(b.cash), "pos": b.pos.0.iter().map(|(t, q)| json!([t, q])).collect::<Vec<_>>()})
+    };
+    let mut out = vec![];
+    let ji = |d: &str| -> Result<usize, String> { let d = backtest::date(d)?; panel.dates.iter().position(|x| *x == d).ok_or(format!("{d} not in panel")) };
+    for (n, dv) in inp["days"].as_array().ok_or("days")?.iter().enumerate() {
+        let day = dv.as_str().ok_or("day")?;
+        let gi = ji(day)?;
+        if n > 0 {
+            let opens: Vec<(String, f64)> = ks.iter().enumerate().filter(|(j, _)| !panel.fields["open"][*j][gi].is_nan())
+                .map(|(j, k)| (k.clone(), panel.fields["open"][j][gi])).collect();
+            b.market_open(&opens);
+            let rep = bots::bot::run_morning(&rt, s, &mut b, &mut state, day, false)?;
+            out.push(snap(&b, &state, "morning", day, rep));
+            b.end_of_day();
+        }
+        let marks: Vec<(String, f64)> = ks.iter().enumerate().filter_map(|(j, k)| {
+            let c = &panel.fields["close"][j];
+            (0..=gi).rev().map(|i| c[i]).find(|x| !x.is_nan()).map(|x| (k.clone(), x))
+        }).collect();
+        b.set_marks(&marks);
+        let p = bots::bot::upto(&panel, gi);
+        for run in ["evening", "us_evening"] {
+            let rep = match bots::bot::run_evening(&rt, s, &mut b, &p, &mut state, false, run, &fx) {
+                Ok(r) => r,
+                Err(e) => json!({"error": e}),
+            };
+            out.push(snap(&b, &state, run, day, rep));
+        }
+    }
+    let trades = std::fs::read_to_string(rt.logs("trades.csv")).unwrap_or_default();
+    Ok(json!({"steps": out, "trades": trades}))
+}
+
+/// tc bot-call <data root> <in.json> <home>: sync_fills / run_morning / run_trim on hand-made fake accounts.
+fn bot_call_cmd(args: &[String]) -> Result<Value, String> {
+    let root = PathBuf::from(&args[2]);
+    let inp: Value = serde_json::from_str(&std::fs::read_to_string(&args[3]).map_err(|e| e.to_string())?).map_err(|e| e.to_string())?;
+    let s = &inp["settings"];
+    let mut out = vec![];
+    for (i, c) in inp["cases"].as_array().ok_or("cases")?.iter().enumerate() {
+        let rt = bots::bot::Rt { data: root.clone(), home: PathBuf::from(&args[4]).join(i.to_string()), echo: false };
+        let mut b = broker::FakeBroker { cash: c["cash"].as_f64().unwrap_or(0.0), ..Default::default() };
+        for (k, v) in c["fx"].as_object().into_iter().flatten() {
+            b.fx.insert(k.clone(), v.as_f64().unwrap());
+        }
+        for (k, u) in s["universe"].as_object().ok_or("universe")? {
+            let cur = u["ibkr"]["currency"].as_str().unwrap_or("USD");
+            if cur != "USD" {
+                b.ccy.insert(k.clone(), cur.to_string());
+            }
+        }
+        for (k, v) in c["pos"].as_object().into_iter().flatten() {
+            b.pos.set(k, v.as_i64().unwrap());
+        }
+        for (k, v) in c["marks"].as_object().into_iter().flatten() {
+            b.marks.insert(k.clone(), v.as_f64().unwrap());
+        }
+        for o in c["orders"].as_array().into_iter().flatten() {
+            let oo = broker::OpenOrder { r#ref: o[0].as_str().unwrap().into(), ticker: o[1].as_str().unwrap().into(),
+                action: o[2].as_str().unwrap().into(), qty: o[3].as_i64().unwrap(), kind: o[4].as_str().unwrap().into(),
+                price: o[5].as_f64().unwrap(), parent: o[6].as_str().unwrap_or("").into() };
+            b.orders.set(&oo.r#ref.clone(), oo);
+        }
+        for e in c["execs"].as_array().into_iter().flatten() {
+            b.execs.push(broker::Execution { r#ref: e[0].as_str().unwrap().into(), ticker: e[1].as_str().unwrap().into(),
+                action: e[2].as_str().unwrap().into(), qty: e[3].as_i64().unwrap(), price: e[4].as_f64().unwrap(),
+                commission: e[5].as_f64().unwrap() });
+        }
+        let mut state = c["state"].clone();
+        let today = c["today"].as_str().unwrap_or("2026-01-02");
+        let dry = c["dry_run"].as_bool().unwrap_or(false);
+        let r = match c["fn"].as_str().unwrap_or("") {
+            "sync" => bots::bot::sync_fills(&rt, &mut b, &mut state, s, today).map(|m| json!(m)),
+            "morning" => bots::bot::run_morning(&rt, s, &mut b, &mut state, today, dry),
+            "trim" => bots::bot::run_trim(&rt, s, &mut b, &mut state, c["price"].as_f64().unwrap(), today, dry),
+            f => Err(format!("unknown fn {f}")),
+        };
+        let r = r.unwrap_or_else(|e| json!({"error": e}));
+        out.push(json!({"rep": r, "state": bots::pyjson::dumps(&state, Some(2)),
+            "orders": b.orders.0.iter().map(|(_, o)| json!([o.r#ref, o.ticker, o.action, o.qty, o.kind, bots::pyjson::f(o.price), o.parent])).collect::<Vec<_>>(),
+            "trades": std::fs::read_to_string(rt.logs("trades.csv")).unwrap_or_default()}));
+    }
+    Ok(json!(out))
+}
+
+/// tc watchlist <data root> <in.json> <home>: write_watchlist for each run, into <home>/logs/watchlist.json.
+fn watchlist_cmd(args: &[String]) -> Result<Value, String> {
+    let root = PathBuf::from(&args[2]);
+    let inp: Value = serde_json::from_str(&std::fs::read_to_string(&args[3]).map_err(|e| e.to_string())?).map_err(|e| e.to_string())?;
+    let rt = bots::bot::Rt { data: root.clone(), home: PathBuf::from(&args[4]), echo: false };
+    let ks: Vec<String> = inp["keys"].as_array().ok_or("keys")?.iter().filter_map(|x| x.as_str().map(String::from)).collect();
+    let panel = tradecore::bars::load_panel(&root, &ks, true, inp["folder"].as_str().ok_or("folder")?)?;
+    for r in inp["runs"].as_array().ok_or("runs")? {
+        bots::bot::write_watchlist(&rt, &inp["settings"], &panel, &inp["state"], r.as_str().unwrap_or(""))?;
+    }
+    Ok(json!({"text": std::fs::read_to_string(rt.logs("watchlist.json")).map_err(|e| e.to_string())?}))
 }
 
 fn tick_cmd(args: &[String]) -> Result<Value, String> {

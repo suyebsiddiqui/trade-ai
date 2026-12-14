@@ -1,0 +1,9 @@
+[package]
+name = "broker"
+edition.workspace = true
+version.workspace = true
+description = "Broker layer (src/broker.py): FakeBroker + the IBKR paper client (TWS API, protobuf over a socket)"
+
+[dependencies]
+tradecore = { path = "../tradecore" }
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }

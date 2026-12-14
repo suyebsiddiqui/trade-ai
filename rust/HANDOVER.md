@@ -6,12 +6,16 @@ the next unchecked step, and appends what it did + what is next before it ends. 
 ## Where things stand
 - Phases 1-5 done and committed (see Log): tradecore, signals, backtest (sleeves, core engine, run_core lock,
   account, portfolio, history core test), decide.
-- Phase 6 started (committed): `rust/crates/bots` = registry, scheduler decisions (`tick::due`, `market_open`,
-  `acts_now`, `downtime` with Amsterdam DST), retire `results_for` / `verdict` / dry-run lines; `tc tick | retire`;
-  14 parity tests green. Still to do in phase 6: the scheduler's runner loop (status files, timeouts, alerts), the
-  scanner's watchlist,
-  review digest, scout/lab (these write logs/ and config/auto_books.toml: Rust must write to a temp root in tests,
-  never the real logs/ or config/ while the Python bot runs). The data bot downloads from Yahoo: port last in phase 6.
+- Phase 6 in progress: registry, scheduler decisions, retire verdicts (committed d81923a); the trader
+  `bots::bot` (sync_fills, run_evening, run_morning, run_trim, write_watchlist, needed/broker keys, session_day,
+  + Rust-only `missed_fills`) with parity tests `test_phase6_trader_*` and `test_phase6_watchlist_identical`
+  (committed 2026-12-14, scheduled run). `rust/crates/broker` (FakeBroker, protobuf codec, untested IBKR client)
+  is committed too; only FakeBroker is used so far.
+- Next in phase 6: the `tb` program (src/bot.py main(): evening / us-evening / now / morning / trim-core / watch /
+  status / pause / resume, RunLock on logs/bot.lock, runs.jsonl line, phone message, EXIT codes, live_panel /
+  fx_rates from data/live), then the scheduler runner (src/tick.py main loop), scanner, watchdog, review, radar,
+  scout/lab, data bot (Yahoo via curl.exe). Bots write logs/ and config/auto_books.toml: tests use a temp home
+  (`bots::bot::Rt { data, home }`), never the real logs/ or config/.
 
 ## Cut-over (user decisions 2026-12-14, relayed by session local_ba434ad5)
 - First: "when the rust version is ready. shut down this current version and start the new rust version."
@@ -46,7 +50,17 @@ positions check blocks every run. Needs an offline test (FakeBroker) for this ca
   right, and the lock trade CSVs write dates as `2025-01-15 00:00:00` instead of `2025-01-15`. Harmless, but the CSV
   format depends on whether some ticker never traded.
 
+- Two report texts are built from a Python set, so their order changes from run to run (string hashing is
+  randomised): "positions don't match (bot, broker): {...}" and "no fresh price today for held [...]". Rust writes
+  them in a fixed order (bot's tickers first); the parity test compares them as sets.
+- The watchlist sorts with `-(mom or -9)`: a momentum of exactly 0.0 counts as -9 (0.0 is falsy). Rust copies it.
+- A core sale writes its logs/trades.csv row with fx 1.0 in and out (currency "USD", P&L in the ticker's own
+  currency) even if the core asset were not USD. The cash booking itself uses the real rate. Rust copies it.
+
 ## Facts found (don't re-derive)
+- Python float formatting picks the even digit on exact ties (`.2f`, round(), repr): `tradecore::pyfmt` does it;
+  Rust's own `{:.2}` / `{:e}` round ties away from zero (0.125 -> 0.13). Always format through pyfmt / pyjson /
+  backtest::py_repr, never `format!("{:.N}")` directly.
 - numpy here: CPU AVX2 (X86_V3 dispatch). Float64 Series.sum() = pairwise (num::np_sum); object-dtype sum = left to
   right from a[0]; Series.mean() on object converts to float64 first (pairwise).
 - Lock JSON: Python json.dumps writes bare NaN/Infinity; `backtest::py_json` reproduces that. CSV floats = Python
@@ -76,3 +90,22 @@ positions check blocks every run. Needs an offline test (FakeBroker) for this ca
 - 2026-12-14 (interactive): phase 3 finished (backtest::engine: run, metrics, run_core study/table/lock; 9 tests),
   phase 4 (backtest::account incl. history core_test, backtest::portfolio; 20 tests), phase 5 (crates/decide; 3
   tests: 250 days of plans, tight caps, bad-data guard). toml keeps file order now; serde_json float_roundtrip on.
+- 2026-12-14 ~02:30 (interactive, session started by local_ba434ad5; stopped at a usage limit). NOT committed, work in progress:
+  * new crate `rust/crates/broker`: `lib.rs` (Broker trait, OpenOrder/Execution, FakeBroker = src/broker.py incl.
+    market_open/end_of_day/bracket parent), `pb.rs` (protobuf codec, unit test vs ib_async bytes passes), `ibkr.rs`
+    (TWS API client, server versions 226-228, all protobuf: handshake, startApi, positions, account values, open orders,
+    order status, executions with lastNDays=7 (fills while no bot ran), commissions, contract qualify, market rules,
+    place limit/stop/bracket with the same Order fields ib_async sends, modify, cancel, error->status like ib_async).
+    Untested against a gateway. Next: a recording fake gateway in Python (pb2 classes in ib_async/_pb) that both
+    IBKRBroker and the Rust client connect to; compare decoded requests (MessageToDict).
+  * `crates/bots/src/pyjson.rs` (Python json.dumps byte-exact) + `common.rs` (root, NL clock with DST, files,
+    BotLock, pid_alive, spawn_detached, .env reader that never prints, curl.exe HTTP, Telegram). Unit test
+    `pyjson::like_python` FAILS on `round(0.125, 2)`: Rust's `{:.2}` is not half-even on exact ties; fix `round()`.
+  * bots/Cargo.toml now depends on broker/backtest/decide/signals; workspace builds.
+  Next steps, in order: bot.rs (sync_fills, run_evening, run_morning, needed_keys, session_day, write_watchlist,
+  connect + golive locks, fills-while-off fallback: pending order with no execution but broker position delta =
+  filled qty), then data bot (Yahoo v8 chart via curl, auto_adjust like yfinance 1.8), scanner, watchdog, review,
+  radar, scout/lab (+ `tb sleeves`/`tb history --gate` text output identical to Python's for the scout parser), live
+  executor, tick runner, `tb` binary, dashboard (std TcpListener; /api/* via pyjson), parity tests, cut-over.
+  Design facts: no TLS crates (windows-gnu, no C toolchain): HTTP = C:\Windows\System32\curl.exe with config on stdin.
+  IBKR client id = the same .env IBKR_CLIENT_ID, so Rust can modify/cancel the Python bot's resting orders.

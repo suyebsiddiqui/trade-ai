@@ -141,7 +141,7 @@ pub fn py_fixed(x: f64, p: usize, pct: bool) -> String {
         return format!("{}inf{tail}", if x < 0.0 { "-" } else { "" });
     }
     let v = if pct { x * 100.0 } else { x };
-    format!("{:.*}{tail}", p, v)
+    format!("{}{tail}", tradecore::pyfmt::fixed(v, p))
 }
 
 pub const CORE_COLS: [&str; 8] = ["total_return", "cagr", "max_drawdown", "return_per_drawdown", "sharpe", "trades", "win_rate", "profit_factor"];

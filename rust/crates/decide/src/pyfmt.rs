@@ -1,12 +1,6 @@
 //! Python format specs used in the plan's notes, reproduced exactly: `.1%`, `+.0%`, `,.0f`, `.0%`, list repr.
 pub fn fixed(x: f64, p: usize) -> String {
-    if x.is_nan() {
-        return "nan".into();
-    }
-    if x.is_infinite() {
-        return if x > 0.0 { "inf".into() } else { "-inf".into() };
-    }
-    format!("{:.*}", p, x)
+    tradecore::pyfmt::fixed(x, p)
 }
 
 /// format(x, ".{p}%") (sign = "+" for "+.{p}%")

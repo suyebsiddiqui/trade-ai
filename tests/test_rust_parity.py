@@ -666,3 +666,215 @@ def test_phase6_retire_verdict_branches(r, tmp_path):
         (root / "results" / "history" / "summary.json").write_text(json.dumps({"rows": [{"book": k, **r["history"]}]}))
     got = tc("retire", str(root))["books"][k]
     assert (got["keep"], got["why"]) == (keep, why)
+
+
+# ---------------------------------------------------------------- phase 6: the trader on a fake account
+import ast                                                          # noqa: E402
+
+from src import bot as bot_py                                       # noqa: E402
+from src.broker import FakeBroker                                   # noqa: E402
+
+
+def _norm_rep(rep: dict) -> dict:
+    """Python builds two report texts from a set (positions diff, stale tickers): their order is hash noise.
+    Compare those parts as sets."""
+    rep = dict(rep)
+    st = rep.get("stopped") or ""
+    if st.startswith("positions don't match (bot, broker): "):
+        rep["stopped"] = ("positions", sorted(ast.literal_eval(st.split(": ", 1)[1]).items()))
+    elif st.startswith("no fresh price today for held "):
+        rep["stopped"] = ("stale", sorted(ast.literal_eval(st[len("no fresh price today for held "):].split("]")[0] + "]")))
+    return rep
+
+
+def _bot_sim_py(s, panel, days, fx, home, monkeypatch):
+    (home / "logs").mkdir(parents=True, exist_ok=True)
+    monkeypatch.setattr(bot_py, "log", lambda *a, **k: None)         # never the real logs/
+    monkeypatch.setattr(bot_py, "PAUSE", home / "PAUSE")
+    monkeypatch.setattr(bot_py, "path", lambda *p: home.joinpath(*p))
+    state = bot_py.new_state(s)
+    b = FakeBroker(cash=state["cash"], fx=dict(fx),
+                   ccy={k: v["ibkr"]["currency"] for k, v in s["universe"].items() if v["ibkr"]["currency"] != "USD"})
+
+    def snap(step, day, rep):
+        return {"step": step, "day": day, "rep": rep, "state": json.dumps(state, indent=2, default=str),
+                "orders": [[o.ref, o.ticker, o.action, o.qty, o.kind, float(o.price), o.parent] for o in b.orders.values()],
+                "cash": float(b.cash), "pos": [[t, q] for t, q in b.pos.items()]}
+    out = []
+    for n, day in enumerate(days):
+        ts = pd.Timestamp(day)
+        if n:
+            b.market_open(panel["open"].loc[ts].dropna().to_dict())
+            out.append(snap("morning", day, bot_py.run_morning(s, b, state, day)))
+            b.end_of_day()
+        b.marks.update(panel["close"].ffill().loc[ts].dropna().to_dict())
+        p = {f: df.loc[:ts] for f, df in panel.items()}
+        for run in ("evening", "us_evening"):
+            try:
+                rep = bot_py.run_evening(s, b, p, state, ts, False, run, fx)
+            except Exception as e:  # noqa: BLE001
+                rep = {"error": repr(e)}
+            out.append(snap(run, day, json.loads(json.dumps(rep, default=str))))
+    f = home / "logs" / "trades.csv"
+    return {"steps": out, "trades": f.read_text() if f.exists() else ""}
+
+
+def _bot_sim_both(s, keys, panel, days, fx, tmp_path, monkeypatch):
+    f = tmp_path / "in.json"
+    f.write_text(json.dumps({"folder": "long", "keys": keys, "settings": s, "fx": fx, "days": days}, default=str))
+    (tmp_path / "rs").mkdir()
+    out = subprocess.run([str(TC), "bot-sim", str(ROOT), str(f), str(tmp_path / "rs")], capture_output=True, text=True,
+                         timeout=600, check=True).stdout
+    rs = json.loads(out)
+    py = _bot_sim_py(s, panel, days, fx, tmp_path / "py", monkeypatch)
+    assert len(rs["steps"]) == len(py["steps"])
+    for a, b in zip(rs["steps"], py["steps"]):
+        where = f"{b['day']} {b['step']}"
+        if "error" in b["rep"] or "error" in a["rep"]:
+            assert "error" in a["rep"] and "error" in b["rep"], (where, a["rep"], b["rep"])
+            continue
+        assert _norm_rep(a["rep"]) == _norm_rep(b["rep"]), where
+        if a["state"] != b["state"]:
+            bad = [(x, y) for x, y in zip(a["state"].splitlines(), b["state"].splitlines()) if x != y]
+            raise AssertionError(f"{where} state.json (rust, python): {bad[:5]}")
+        assert (a["orders"], a["cash"], a["pos"]) == (b["orders"], b["cash"], b["pos"]), where
+    assert rs["trades"] == py["trades"]
+    return py
+
+
+def test_phase6_trader_on_fake_account_identical(decide_panel, tmp_path, monkeypatch):
+    """120 sessions of the real trader (evening + US evening + morning fill check) on a FakeBroker: every report,
+    every state.json byte, every order at the broker and logs/trades.csv identical."""
+    s, keys, panel = decide_panel
+    days = [d.strftime("%Y-%m-%d") for d in panel["close"].index[-120:]]
+    py = _bot_sim_both(s, keys, panel, days, {"EUR": 1.08}, tmp_path, monkeypatch)
+    reps = [st["rep"] for st in py["steps"]]
+    assert sum(len(r.get("orders", [])) for r in reps) > 20
+    assert any(r.get("fills") for r in reps)
+    assert py["trades"].count("\n") > 3
+    msgs = " | ".join(m for r in reps for k in ("fills", "stops", "notes") for m in r.get(k, []))
+    for bit in ("STOP filled", "ended with", "STOP moved", "STOP SELL", "still open", "(core)"):
+        assert bit in msgs, bit                                       # the branches the sessions went through
+    assert any((r.get("stopped") or "").startswith("no fresh price") for r in reps)
+
+
+
+def _bot_cases(s):
+    from src.broker import Execution, OpenOrder                     # noqa: F401  (shape reference)
+    c = s["core"]
+    core, safe = c["risk_asset"], c["safe_asset"]
+    bk = dec.books(s)
+    us = next(b for b in bk.values() if b["run"] == "us_evening")["candidates"][:3]
+    etf = s["sleeves"]["candidates"][:2]
+    ub = next(k for k, b in bk.items() if b["run"] == "us_evening")
+    def sl(tk, book, shares, px, ref, **kw):
+        return {"ticker": tk, "book": book, "shares": shares, "entry_px": px, "entry_date": "2025-11-03",
+                "currency": dec.currency(s, tk), "fx_in": 1.0 if dec.currency(s, tk) == "USD" else 1.07,
+                "stop_px": px * 0.9, "stop_ref": f"STP-{tk}-1", "entry_ref": ref, **kw}
+    base = lambda **kw: {"cash": 50000.0, "core": {"ticker": "", "shares": 0}, "sleeves": [], "pending": [],     # noqa: E731
+                         "last_equity": None, "last_run": None, **kw}
+    fx = {"EUR": 1.0712}
+    cases = [
+        # core buy in two partial fills with commission; a sleeve buy without commission (cost model); a sleeve
+        # exit with commission; an order that died unfilled; a partial fill still working; a stop fill with commission
+        {"fn": "sync", "fx": fx, "state": base(
+            sleeves=[sl(us[1], ub, 20, 80.25, "X1"), sl(us[2], ub, 7, 33.3, "X2")],
+            pending=[{"ref": "R1", "ticker": core, "action": "BUY", "qty": 10, "book": "core", "filled": 0},
+                     {"ref": "R2", "ticker": us[0], "action": "BUY", "qty": 5, "book": ub, "filled": 0, "stop_ref": "STP-A"},
+                     {"ref": "R3", "ticker": us[1], "action": "SELL", "qty": 20, "book": ub, "filled": 0},
+                     {"ref": "R4", "ticker": etf[0], "action": "BUY", "qty": 9, "book": "sleeve", "filled": 0},
+                     {"ref": "R5", "ticker": etf[1], "action": "BUY", "qty": 10, "book": "sleeve", "filled": 0}]),
+         "orders": [["R5", etf[1], "BUY", 7, "LMT", 55.0, ""]],
+         "execs": [["R1", core, "BUY", 4, 100.5, 1.2], ["R1", core, "BUY", 6, 101.25, 0.8], ["R2", us[0], "BUY", 5, 50.1, 0.0],
+                   ["R3", us[1], "SELL", 20, 88.125, 1.0], ["R5", etf[1], "BUY", 3, 54.9, 0.0],
+                   [f"STP-{us[2]}-1", us[2], "SELL", 7, 29.97, 1.0]]},
+        # core trim (partial) of a core without entry_px, then a full sale of another
+        {"fn": "sync", "fx": fx, "state": base(core={"ticker": core, "shares": 60, "cost": 6000.0},
+            pending=[{"ref": "20260102-core-X-TRIM", "ticker": core, "action": "SELL", "qty": 25, "book": "core", "filled": 0}]),
+         "execs": [["20260102-core-X-TRIM", core, "SELL", 25, 120.0, 2.0]]},
+        {"fn": "sync", "fx": fx, "state": base(core={"ticker": core, "shares": 25, "entry_px": 100.0, "entry_date": "2025-01-02"},
+            pending=[{"ref": "S1", "ticker": core, "action": "SELL", "qty": 25, "book": "core", "filled": 0},
+                     {"ref": "B1", "ticker": safe, "action": "BUY", "qty": 30, "book": "core", "filled": 0}]),
+         "execs": [["S1", core, "SELL", 25, 111.11, 0.0], ["B1", safe, "BUY", 30, 70.07, 0.0]]},
+        # top-up of the same core (cost basis adds up, entry date kept); a buy for an unknown book (breakout stop);
+        # a sell whose sleeve is gone
+        {"fn": "sync", "fx": fx, "state": base(core={"ticker": core, "shares": 10, "cost": 1000.0, "entry_px": 100.0, "entry_date": "2025-01-02"},
+            pending=[{"ref": "T1", "ticker": core, "action": "BUY", "qty": 5, "book": "core", "filled": 2},
+                     {"ref": "U1", "ticker": us[0], "action": "BUY", "qty": 3, "book": "nobook", "filled": 0},
+                     {"ref": "G1", "ticker": us[2], "action": "SELL", "qty": 4, "book": ub, "filled": 0}]),
+         "execs": [["T1", core, "BUY", 5, 104.0, 0.5], ["U1", us[0], "BUY", 3, 61.0, 0.0], ["G1", us[2], "SELL", 4, 20.0, 0.0]]},
+    ]
+    stops = [sl(us[0], ub, 10, 50.0, "M1"), sl(us[1], ub, 8, 80.0, "M2"), sl(etf[0], "sleeve", 12, 40.0, "M3")]
+    orders = [[f"STP-{us[0]}-1", us[0], "SELL", 10, "STP", 44.0, ""], [f"STP-{us[1]}-1", us[1], "SELL", 5, "STP", 72.0, ""]]
+    pend = [{"ref": "P1", "ticker": us[2], "action": "BUY", "qty": 9, "book": ub, "filled": 4}]
+    for dry in (False, True):
+        cases.append({"fn": "morning", "fx": fx, "dry_run": dry, "state": base(sleeves=copy.deepcopy(stops), pending=copy.deepcopy(pend)),
+                      "orders": orders + [["P1", us[2], "BUY", 5, "LMT", 10.0, ""]]})
+    for shares, pos, orders_, dry in ((600, 600, [], False), (600, 600, [], True), (20, 20, [], False), (600, 590, [], False),
+                                      (600, 600, [["20260102-core-%s-TRIM" % core, core, "SELL", 5, "LMT", 1.0, ""]], False)):
+        cases.append({"fn": "trim", "fx": fx, "price": 101.37, "dry_run": dry, "cash": 1000.0, "pos": {core: pos},
+                      "marks": {core: 101.37}, "orders": orders_,
+                      "state": base(cash=1000.0, core={"ticker": core, "shares": shares}, sleeves=[sl(us[0], ub, 10, 50.0, "M1")])})
+    cases.append({"fn": "trim", "fx": fx, "price": 0.0, "state": base()})
+    for c_ in cases:
+        c_["today"] = "2026-01-02"
+    return cases
+
+
+def test_phase6_trader_fills_stops_trim_identical(tmp_path, monkeypatch):
+    """sync_fills / run_morning / run_trim on hand-made accounts: commissions, partial fills, dead orders, core
+    trim and switch, stop moves and replacements, dry runs."""
+    s = load_settings()
+    cases = _bot_cases(s)
+    f = tmp_path / "in.json"
+    f.write_text(json.dumps({"settings": s, "cases": cases}))
+    rs = json.loads(subprocess.run([str(TC), "bot-call", str(ROOT), str(f), str(tmp_path / "rs")], capture_output=True,
+                                   text=True, timeout=120, check=True).stdout)
+    monkeypatch.setattr(bot_py, "log", lambda *a, **k: None)
+    from src.broker import Execution, OpenOrder
+    for i, (c, got) in enumerate(zip(cases, rs, strict=True)):
+        home = tmp_path / "py" / str(i)
+        (home / "logs").mkdir(parents=True)
+        monkeypatch.setattr(bot_py, "path", lambda *p, h=home: h.joinpath(*p))
+        b = FakeBroker(cash=c.get("cash", 0.0), pos=dict(c.get("pos", {})), marks=dict(c.get("marks", {})), fx=dict(c["fx"]),
+                       ccy={k: v["ibkr"]["currency"] for k, v in s["universe"].items() if v["ibkr"]["currency"] != "USD"})
+        for o in c.get("orders", []):
+            b.orders[o[0]] = OpenOrder(*o)
+        b.execs = [Execution(*e) for e in c.get("execs", [])]
+        state = copy.deepcopy(c["state"])
+        if c["fn"] == "sync":
+            rep = bot_py.sync_fills(b, state, s, c["today"])
+        elif c["fn"] == "morning":
+            rep = bot_py.run_morning(s, b, state, c["today"], c["dry_run"])
+        else:
+            rep = bot_py.run_trim(s, b, state, c["price"], c["fx"], c["today"], c.get("dry_run", False))
+        tf = home / "logs" / "trades.csv"
+        want = {"rep": json.loads(json.dumps(rep)), "state": json.dumps(state, indent=2, default=str),
+                "orders": [[o.ref, o.ticker, o.action, o.qty, o.kind, float(o.price), o.parent] for o in b.orders.values()],
+                "trades": tf.read_text() if tf.exists() else ""}
+        for k in want:
+            assert got[k] == want[k], (i, c["fn"], k, got[k], want[k])
+
+
+def test_phase6_watchlist_identical(decide_panel, tmp_path, monkeypatch):
+    """logs/watchlist.json for both runs (written into a temp folder): every row, flag and number identical,
+    sort order included; only the `updated` clock differs."""
+    s, keys, panel = decide_panel
+    bk = dec.books(s)
+    sleeves = [{"ticker": b["candidates"][i], "book": k if i % 2 == 0 else "sleeve", "shares": 5}
+               for k, b in bk.items() for i in range(2)]
+    state = {"cash": 1.0, "core": {"ticker": "", "shares": 0}, "sleeves": sleeves, "pending": []}
+    home = tmp_path / "rs"
+    f = tmp_path / "in.json"
+    f.write_text(json.dumps({"folder": "long", "keys": keys, "settings": s, "state": state, "runs": ["evening", "us_evening"]}))
+    rs = tc("watchlist", str(ROOT), str(f), str(home))["text"]
+    monkeypatch.setattr(bot_py, "path", lambda *p: (tmp_path / "py").joinpath(*p))
+    (tmp_path / "py" / "logs").mkdir(parents=True)
+    for run in ("evening", "us_evening"):
+        bot_py.write_watchlist(s, panel, state, run)
+    py = (tmp_path / "py" / "logs" / "watchlist.json").read_text()
+    mask = lambda t: [ln for ln in t.splitlines() if '"updated":' not in ln]       # noqa: E731
+    assert mask(rs) == mask(py)
+    data = json.loads(py)
+    assert set(data) == set(bk) and any(r["entry"] for b in data.values() for r in b["rows"])
+    assert any(r["held"] for b in data.values() for r in b["rows"])
