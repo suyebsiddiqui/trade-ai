@@ -878,3 +878,241 @@ def test_phase6_watchlist_identical(decide_panel, tmp_path, monkeypatch):
     data = json.loads(py)
     assert set(data) == set(bk) and any(r["entry"] for b in data.values() for r in b["rows"])
     assert any(r["held"] for b in data.values() for r in b["rows"])
+
+
+# ---------------------------------------------------------------- phase 6: the bot program (tb = python -m src.bot)
+
+TB = ROOT / "rust" / "target" / "release" / "tb.exe"
+
+
+def _strip_log(text: str) -> list[str]:
+    """bot.log lines without their time stamp"""
+    return [ln.split(" ", 1)[1] for ln in text.splitlines() if ln.strip()]
+
+
+def _norm_run(line: dict) -> dict:
+    line = dict(line)
+    line.pop("at")
+    return _norm_rep(line)
+
+
+@pytest.fixture(scope="module")
+def bot_home(tmp_path_factory):
+    """A copy of the project for the bot program: src/ + config/ + the data/live files the runs read (the real
+    logs/ are never written; logs/state.json is copied read-only as one of the test states)."""
+    import shutil
+    from src import bot as bot_py
+    base = tmp_path_factory.mktemp("bothome")
+    shutil.copytree(ROOT / "src", base / "src", ignore=shutil.ignore_patterns("__pycache__"))
+    shutil.copytree(ROOT / "config", base / "config")
+    s = load_settings()
+    states = {"empty": bot_py.new_state(s)}
+    if (ROOT / "logs" / "state.json").exists():
+        states["real"] = json.loads((ROOT / "logs" / "state.json").read_text())
+    keys = {f"FX_{c}USD" for c in {v["ibkr"]["currency"] for v in s["universe"].values()} - {"USD"}}
+    for st in states.values():
+        for run in ("evening", "us_evening"):
+            keys |= set(bot_py.needed_keys(s, st, run))
+    (base / "data" / "live").mkdir(parents=True)
+    for k in keys:
+        if (ROOT / "data" / "live" / f"{k}.csv").exists():
+            shutil.copy(ROOT / "data" / "live" / f"{k}.csv", base / "data" / "live" / f"{k}.csv")
+    days = [d.strftime("%Y-%m-%d") for d in load_panel([s["core"]["risk_asset"]], folder="live")["close"].index[-3:]]
+    return base, states, days
+
+
+_RUNS = [0]
+
+
+def _run_both(base, state, args, module="src.bot", sub=()):
+    """Run python -m <module> and tb <sub> with the same arguments in two fresh copies of `base`; both results."""
+    import os
+    import shutil
+    out = {}
+    _RUNS[0] += 1
+    for who in ("py", "rs"):
+        home = base.parent / f"{base.name}-{_RUNS[0]}-{who}"
+        shutil.copytree(base, home)
+        (home / "logs").mkdir()
+        if state is not None:
+            (home / "logs" / "state.json").write_text(json.dumps(state, indent=2))
+        env = dict(os.environ, TB_ROOT=str(home), TB_NO_SEND="1", PYTHONDONTWRITEBYTECODE="1")
+        if who == "py":
+            import sys
+            cmd = [sys.executable, "-m", module, *args]
+        else:
+            cmd = [str(TB), *sub, *args]
+        p = subprocess.run(cmd, cwd=home, env=env, capture_output=True, text=True, encoding="utf-8", timeout=300)
+        logs = home / "logs"
+        rd = lambda f: (logs / f).read_text(encoding="utf-8") if (logs / f).exists() else ""  # noqa: E731
+        out[who] = {"code": p.returncode, "summary": [ln for ln in p.stdout.splitlines() if ln.startswith("SUMMARY")],
+                    "runs": [json.loads(ln) for ln in rd("runs.jsonl").splitlines()], "log": _strip_log(rd("bot.log")),
+                    "state": rd("state.json"), "stdout": p.stdout, "stderr": p.stderr, "home": home}
+    return out["py"], out["rs"]
+
+
+@pytest.mark.skipif(not TB.exists(), reason="tb not built")
+@pytest.mark.parametrize("cmd", ["evening", "us-evening"])
+def test_phase6_bot_program_dry_runs_identical(bot_home, cmd):
+    """`tb <cmd> --dry-run --offline --cached --asof <day>` = `python -m src.bot` the same way, for the last 3 sessions
+    and two states (empty, a copy of the real one): exit code, SUMMARY, the logs/runs.jsonl record, bot.log lines;
+    state.json untouched (dry run)."""
+    base, states, days = bot_home
+    for name, st in states.items():
+        for day in days:
+            py, rs = _run_both(base, st, [cmd, "--dry-run", "--offline", "--cached", "--asof", day])
+            where = (name, day)
+            assert py["code"] == rs["code"], (where, py["stderr"][-2000:], rs["stderr"][-2000:])
+            assert rs["summary"] == py["summary"], where
+            assert [_norm_run(x) for x in rs["runs"]] == [_norm_run(x) for x in py["runs"]], where
+            assert len(rs["log"]) == len(py["log"]), (where, rs["log"], py["log"])
+            for a, b in zip(rs["log"], py["log"]):
+                if "positions don't match" in b or "no fresh price" in b:
+                    continue                                    # set order (see _norm_rep)
+                assert a == b, where
+            assert rs["state"] == py["state"], where
+
+
+@pytest.mark.skipif(not TB.exists(), reason="tb not built")
+def test_phase6_bot_program_other_commands_identical(bot_home):
+    """morning (offline dry run), status, pause / resume, the no-bar-today wait, and the refusals."""
+    base, states, _ = bot_home
+    for st in states.values():
+        py, rs = _run_both(base, st, ["morning", "--dry-run", "--offline"])
+        assert (rs["code"], rs["summary"], rs["log"]) == (py["code"], py["summary"], py["log"])
+        assert [_norm_run(x) for x in rs["runs"]] == [_norm_run(x) for x in py["runs"]]
+        py, rs = _run_both(base, st, ["status"])
+        assert (rs["code"], rs["stdout"]) == (py["code"], py["stdout"])
+    py, rs = _run_both(base, None, ["evening", "--dry-run", "--offline", "--cached"])     # today's bar: real clock
+    assert (rs["code"], rs["summary"], rs["log"]) == (py["code"], py["summary"], py["log"])
+    py, rs = _run_both(base, None, ["pause"])
+    assert (rs["code"], rs["stdout"]) == (py["code"], py["stdout"])
+    assert (rs["home"] / "PAUSE").read_text() == (py["home"] / "PAUSE").read_text()
+    py, rs = _run_both(base, None, ["resume"])
+    assert (rs["code"], rs["stdout"]) == (py["code"], py["stdout"])
+    py, rs = _run_both(base, None, ["evening", "--offline"])                              # dry runs only
+    assert py["code"] == rs["code"] == 1
+    assert rs["stderr"].strip() == py["stderr"].strip().splitlines()[-1]
+    py, rs = _run_both(base, None, ["bogus"])
+    assert py["code"] == rs["code"] == 2
+
+
+# ---------------------------------------------------------------- phase 6: the scheduler runner (tb tick = src.tick)
+
+_TICK_FAKE = {
+    "data_eu": [[3, "SUMMARY: waiting: no bar yet\n", ""], [0, "loading\nSUMMARY: 40 file(s) saved\n", ""]],
+    "trader_eu": [[1, "Traceback (most recent call last):\n  boom\n", "RuntimeError: gateway down " + "x" * 900 + "\n"],
+                  [0, "a line\nSUMMARY: 3 order(s) sent, book 97,000 USD\n", ""]],
+    "guard_pm": [[3, "SUMMARY: not yet\n", ""]],
+    "scan_eu": [[0, "", "no summary here " + "é" * 250 + "\n"]],
+    "watchdog": [[2, "SUMMARY: stopped itself\n", ""], [0, "SUMMARY: all fine\n", ""]],
+    "review": [[0, "", ""]],
+}
+
+
+def _tick_times():
+    from datetime import datetime, timedelta
+    from zoneinfo import ZoneInfo
+    tz = ZoneInfo("Europe/Amsterdam")
+    out, t = [], datetime(2026, 12, 14, 7, 0, tzinfo=tz)
+    while t < datetime(2026, 12, 15, 0, 0, tzinfo=tz):
+        if not (datetime(2026, 12, 14, 8, 45, tzinfo=tz) <= t < datetime(2026, 12, 14, 17, 0, tzinfo=tz)):   # PC off
+            out.append(t)
+        t += timedelta(minutes=15)
+    out += [datetime(2026, 12, 15, 9, 30, tzinfo=tz), datetime(2026, 12, 19, 12, 0, tzinfo=tz)]       # + a Saturday
+    return out
+
+
+def _tick_py(home, now, args, sent, counts, monkeypatch):
+    import sys
+    import types
+    from src import tick as tick_py
+    cur = {}
+
+    def fake_run(cmd, **kw):
+        lst = _TICK_FAKE.get(cur["bot"], [[0, "SUMMARY: ok\n", ""]])
+        n = counts.get(cur["bot"], 0)
+        counts[cur["bot"]] = n + 1
+        code, so, se = lst[min(n, len(lst) - 1)]
+        return types.SimpleNamespace(returncode=code, stdout=so, stderr=se)
+    orig = tick_py.run_bot
+
+    def run_bot(b):
+        cur["bot"] = b.name
+        return orig(b)
+    with monkeypatch.context() as m:
+        m.setattr(tick_py, "ROOT", home)
+        m.setattr(tick_py, "bots_dir", lambda: (home / "logs" / "bots").mkdir(parents=True, exist_ok=True) or home / "logs" / "bots")
+        m.setattr(tick_py, "now_nl", lambda s: now)
+        m.setattr(tick_py, "run_bot", run_bot)
+        m.setattr(tick_py, "subprocess", types.SimpleNamespace(run=fake_run, TimeoutExpired=subprocess.TimeoutExpired))
+        m.setattr(tick_py.notify, "send", lambda text: sent.append(text))
+        m.setattr(sys, "argv", ["tick", *args])
+        return tick_py.main()
+
+
+def _tick_files(home):
+    import re
+    d = home / "logs"
+    rd = lambda f: (d / f).read_text(encoding="utf-8") if (d / f).exists() else ""  # noqa: E731
+    norm = lambda t: re.sub(r'"secs": [0-9.]+', '"secs": 0', t)  # noqa: E731   wall time of a fake run
+    return {"state": norm(rd("bots/state.json")), "history": norm(rd("bots/history.jsonl")),
+            "alerts": rd("alerts.log"), "tick": [ln.split(" ", 1)[1] for ln in rd("tick.log").splitlines()],
+            "running": (d / "bots" / "running.json").exists()}
+
+
+@pytest.mark.skipif(not TB.exists(), reason="tb not built")
+def test_phase6_scheduler_runner_identical(tmp_path, monkeypatch, capsys):
+    """A simulated Monday of scheduler ticks (PC off 08:45-17:00, a bot not ready yet, a failing trader that recovers,
+    a guard that never finishes, a bot with no SUMMARY line, a weekend tick), then --run and --list: logs/bots/state.json,
+    history.jsonl, alerts.log, tick.log, every phone message and the printed output identical. Bot processes are
+    faked the same way on both sides (tick's subprocess.run / $TB_TICK_FAKE)."""
+    import os
+    import shutil
+    py_home, rs_home = tmp_path / "py", tmp_path / "rs"
+    for h in (py_home, rs_home):
+        (h / "logs").mkdir(parents=True)
+    shutil.copytree(ROOT / "config", rs_home / "config")
+    fake = tmp_path / "fake"
+    fake.mkdir()
+    for k, v in _TICK_FAKE.items():
+        (fake / f"{k}.json").write_text(json.dumps(v))
+    sent, counts = [], {}
+    notes = tmp_path / "sent.jsonl"
+    steps = [(t, []) for t in _tick_times()] + [(_tick_times()[-3], ["--run", "review"]), (_tick_times()[-3], ["--list"])]
+    for now, args in steps:
+        capsys.readouterr()
+        assert _tick_py(py_home, now, args, sent, counts, monkeypatch) == 0
+        py_out = capsys.readouterr().out
+        env = dict(os.environ, TB_ROOT=str(rs_home), TB_NOW=now.isoformat(), TB_TICK_FAKE=str(fake), TB_NOTIFY_LOG=str(notes))
+        p = subprocess.run([str(TB), "tick", *args], env=env, capture_output=True, text=True, encoding="utf-8", timeout=60)
+        assert p.returncode == 0, (now, p.stderr)
+        rs_sent = [json.loads(ln) for ln in notes.read_text(encoding="utf-8").splitlines()] if notes.exists() else []
+        where = (now.isoformat(), args)
+        assert rs_sent == sent, where
+        assert p.stdout == py_out, where
+        assert _tick_files(rs_home) == _tick_files(py_home), where
+    st = json.loads((py_home / "logs" / "bots" / "state.json").read_text())
+    assert st["trader_eu"]["done"] and st["trader_eu"]["fail_alerted"] and st["missed_alerted"]["guard_pm"]
+    assert any(m.startswith("⏸️") for m in sent) and any(m.startswith("⚠️") for m in sent)
+
+
+@pytest.mark.skipif(not TB.exists(), reason="tb not built")
+@pytest.mark.parametrize("session", ["eu", "us"])
+def test_phase6_scanner_identical(bot_home, session):
+    """`tb scanner eu|us` = `python -m src.bots.scanner`: logs/plan_<run>.json (minus made_at), logs/watchlist.json,
+    SUMMARY and exit code, for an empty and the real state, on the saved prices."""
+    base, states, _ = bot_home
+    run = {"eu": "evening", "us": "us_evening"}[session]
+    for name, st in states.items():
+        py, rs = _run_both(base, st, [session], module="src.bots.scanner", sub=("scanner",))
+        assert (rs["code"], rs["summary"]) == (py["code"], py["summary"]), (name, py["stderr"][-1500:], rs["stderr"][-1500:])
+        plans = [json.loads((x["home"] / "logs" / f"plan_{run}.json").read_text()) for x in (py, rs)]
+        for p in plans:
+            p.pop("made_at")
+        assert _norm_rep(plans[1]) == _norm_rep(plans[0]), name
+        import re
+        wl = [re.sub(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d", "<time>", (x["home"] / "logs" / "watchlist.json").read_text())
+              for x in (py, rs)]                                    # written at: wall clock
+        assert wl[1] == wl[0], name
+        assert rs["log"] == py["log"], name

@@ -3,8 +3,10 @@
 //! - `tick`: the scheduler's pure decisions (src/tick.py: due, market_open, acts_now, downtime)
 //! - `retire`: the nightly verdict per book (src/bots/retire.py: results_for, verdict), read-only
 pub mod bot;
+pub mod cli;
 pub mod registry;
 pub mod retire;
+pub mod scanner;
 pub mod tick;
 pub mod common;
 pub mod pyjson;

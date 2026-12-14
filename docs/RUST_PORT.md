@@ -107,6 +107,22 @@ crate, unofficial: to be evaluated against the paper account before it can place
   `missed_fills` (orders that filled while no bot ran and that IBKR no longer lists) with an offline test.
   Still to do in phase 6: the bot program (`tb evening|us-evening|now|morning|trim-core|watch|status|pause|resume`
   with RunLock, runs.jsonl, phone message), scheduler runner, scanner, review, scout, lab, watchdog, radar, data bot.
+- **Phase 6, the bot program and the scheduler (2026-12-14, scheduled run):** `bots::cli` + `tb.exe` = `python -m
+  src.bot` (evening / us-evening / now / morning / trim-core / watch / status / pause / resume; --dry-run, --offline,
+  --asof, --cached; time gates and exit codes 0/2/3, 1 on refusal; RunLock on logs/bot.lock; live_panel / fx_rates
+  from data/live; the offline fake account built like `connect()`; bot.log lines, SUMMARY, the runs.jsonl record,
+  the phone message; state.json via state.tmp). `tb tick [--list | --run <bot>]` = `python -m src.tick` (downtime
+  alert, acts_now, due bots in order with their needs, each bot its own process with its timeout, state.json /
+  history.jsonl / running.json, failure alerted once, missed trader/guard alerted once, tick.log). Parity: dry runs
+  of both evening runs on the last 3 sessions for an empty and the real state (SUMMARY, runs.jsonl, bot.log,
+  state untouched), morning / status / pause / resume / the no-bar wait / refusals in temp copies of the project;
+  a simulated Monday of ticks (PC-off gap, failure + recovery, a guard that never finishes, a weekend) with faked
+  bot processes: every status file, log line, phone message and printed line identical.
+  Not ported yet (by design for now): the Yahoo download (a non-cached run falls back to the saved prices, with
+  Python's "download failed" alert) and the IBKR connection (a run without --offline refuses, exit 1, phase 8).
+  The Rust scheduler runs the trader / guard / scanner as `tb` and every other bot as `python -m <module>` until each
+  is ported. + `tb scanner eu|us` (src/bots/scanner.py): plan_<run>.json, watchlist.json, SUMMARY identical for an
+  empty and the real state on the saved prices.
 - **Cut-over rules changed (user, 2026-12-14):** the Python bot is stopped ("no need to run the current version. i can
   take that risk now"); the week of shadowing is waived. Switch as soon as phases 1-8 pass parity and the full Python
   suite is green: outside market hours, Rust bot + dashboard started and answering before the Python tasks are

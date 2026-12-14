@@ -367,8 +367,13 @@ pub fn notify_enabled(root: &Path) -> bool {
     a.is_some() && b.is_some()
 }
 
-/// notify.send: never fails, never prints the token. $TB_NO_SEND=1 turns it off (tests).
+/// notify.send: never fails, never prints the token. $TB_NO_SEND=1 turns it off; $TB_NOTIFY_LOG=<file> writes the
+/// messages there instead (tests).
 pub fn notify(root: &Path, text: &str) -> bool {
+    if let Ok(f) = std::env::var("TB_NOTIFY_LOG") {          // tests: each message as one JSON line, nothing sent
+        append(Path::new(&f), &format!("{}\n", crate::pyjson::dumps(&Value::String(text.into()), None)));
+        return false;
+    }
     if std::env::var("TB_NO_SEND").is_ok() {
         return false;
     }

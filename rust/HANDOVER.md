@@ -11,11 +11,17 @@ the next unchecked step, and appends what it did + what is next before it ends. 
   + Rust-only `missed_fills`) with parity tests `test_phase6_trader_*` and `test_phase6_watchlist_identical`
   (committed dfb89b9, 2026-12-14 scheduled run). `rust/crates/broker` (FakeBroker, protobuf codec, untested IBKR client)
   is committed too; only FakeBroker is used so far.
-- Next in phase 6: the `tb` program (src/bot.py main(): evening / us-evening / now / morning / trim-core / watch /
-  status / pause / resume, RunLock on logs/bot.lock, runs.jsonl line, phone message, EXIT codes, live_panel /
-  fx_rates from data/live), then the scheduler runner (src/tick.py main loop), scanner, watchdog, review, radar,
-  scout/lab, data bot (Yahoo via curl.exe). Bots write logs/ and config/auto_books.toml: tests use a temp home
-  (`bots::bot::Rt { data, home }`), never the real logs/ or config/.
+- Done in phase 6 since (scheduled run 2026-12-14 ~08:20): `tb` program (`bots::cli`, = python -m src.bot),
+  `tb tick` (scheduler runner, = python -m src.tick), `tb scanner eu|us`. Parity tests `test_phase6_bot_program_*`,
+  `test_phase6_scheduler_runner_identical`, `test_phase6_scanner_identical`.
+- Next in phase 6: watchdog (needs src/bots/live.py's HEART / alive / markets_open first, and an IBKR read-only
+  connection: until phase 8, port it with the `--offline` path tested and the IBKR checks behind the Broker trait),
+  review, radar, scout/lab, retire bot main, data bot (Yahoo via curl.exe; plug it into `cli::download`, which
+  now always "fails" so non-cached runs fall back to the saved prices with Python's ALERT line), live executor.
+  Bots write logs/ and config/auto_books.toml: tests use temp homes (`TB_ROOT`), never the real logs/ or config/.
+- Test hooks in the Rust code (env vars, all off by default): `TB_ROOT` (project folder), `TB_NOW` (clock),
+  `TB_NO_SEND` / `TB_NOTIFY_LOG=<file>` (phone messages off / written to a file), `TB_TICK_FAKE=<dir>` (the
+  scheduler fakes bot processes), `TB_PYTHON` (python for bots not ported yet).
 
 ## Cut-over (user decisions 2026-12-14, relayed by session local_ba434ad5)
 - First: "when the rust version is ready. shut down this current version and start the new rust version."
@@ -122,3 +128,17 @@ positions check blocks every run. Needs an offline test (FakeBroker) for this ca
   --dry-run --offline --cached --asof <day>` vs `tb` the same way in a temp copy of the project root (config +
   data/live copied; never the real logs/), compare SUMMARY line and runs.jsonl (minus "at"). Call missed_fills
   only with the IBKR broker (phase 8), never offline.
+- 2026-12-14 ~08:20-09:20 (scheduled run): phase 6 continued. New `bots::cli` + `src/bin/tb.rs` (the bot program,
+  = python -m src.bot, all 9 commands, offline fake account like connect(), IBKR / live refused for now),
+  `tick::tick_main` (`tb tick`, = python -m src.tick: runner, timeouts, status files, alerts) and `bots::scanner`
+  (`tb scanner eu|us`). common::notify gained `TB_NOTIFY_LOG`. 6 new parity tests (bot program dry runs x2, other
+  commands, scheduler runner over a simulated Monday, scanner x2), all green; full Python suite green.
+  Known gap, not covered by a test: Python's run_evening gets the whole panel, Rust's the panel cut at the session
+  day. They differ only when the panel has rows after the session day (us_evening with `now` / `--asof` / the
+  scanner on a US holiday while an Amsterdam-listed US-book ticker such as ASML traded): Python would then call a
+  held ASML "stale" and stop; Rust would trade. Decide at the cut-over whether to mirror Python (pass the full panel
+  for the stale check) — mirroring is the parity default.
+  Exact next step: port src/bots/live.py's `HEART`, `alive`, `markets_open` (read-only helpers), then the watchdog
+  (`tb watchdog [--offline]`, parity on the --offline path in temp homes with made-up data_status.json /
+  bots/state.json / lock files / PAUSE, TB_NOW fixed — Python side in-process with now_nl monkeypatched like
+  `_tick_py`), then review.
