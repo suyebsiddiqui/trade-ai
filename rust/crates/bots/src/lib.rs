@@ -4,9 +4,17 @@
 //! - `retire`: the nightly verdict per book (src/bots/retire.py: results_for, verdict), read-only
 pub mod bot;
 pub mod cli;
+pub mod data_bot;
+pub mod lab;
+pub mod live;
+pub mod radar;
 pub mod registry;
+pub mod review;
 pub mod retire;
+pub mod scout;
 pub mod scanner;
 pub mod tick;
+pub mod watchdog;
+pub mod yahoo;
 pub mod common;
 pub mod pyjson;

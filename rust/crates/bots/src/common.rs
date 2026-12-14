@@ -462,3 +462,88 @@ pub fn py_str_repr(s: &str) -> String {
     o.push(q);
     o
 }
+
+// ---------------------------------------------------------------- csv.DictReader (excel dialect)
+
+/// csv.reader rows (excel dialect: "," delimiter, '"' quoting with doubled quotes, line breaks inside quotes kept).
+pub fn csv_records(text: &str) -> Vec<Vec<String>> {
+    let (mut rows, mut row, mut field) = (vec![], vec![], String::new());
+    let (mut quoted, mut at_start, mut any) = (false, true, false);
+    let mut it = text.chars().peekable();
+    while let Some(c) = it.next() {
+        if quoted {
+            if c == '"' {
+                if it.peek() == Some(&'"') {
+                    it.next();
+                    field.push('"');
+                } else {
+                    quoted = false;
+                }
+            } else {
+                field.push(c);
+            }
+            continue;
+        }
+        match c {
+            '"' if at_start => {
+                quoted = true;
+                at_start = false;
+                any = true;
+            }
+            ',' => {
+                row.push(std::mem::take(&mut field));
+                at_start = true;
+                any = true;
+            }
+            '\r' | '\n' => {
+                if c == '\r' && it.peek() == Some(&'\n') {
+                    it.next();
+                }
+                if any || !field.is_empty() {
+                    row.push(std::mem::take(&mut field));
+                }
+                rows.push(std::mem::take(&mut row));
+                at_start = true;
+                any = false;
+            }
+            _ => {
+                field.push(c);
+                at_start = false;
+                any = true;
+            }
+        }
+    }
+    if any || !field.is_empty() || !row.is_empty() {
+        row.push(field);
+        rows.push(row);
+    }
+    rows
+}
+
+/// csv.DictReader: the first row names the columns; empty rows are skipped; a short row's missing columns are
+/// None; a long row's extra values go under the key "null" (Python: None) as a list.
+pub fn csv_dicts(text: &str) -> Vec<serde_json::Map<String, Value>> {
+    let mut recs = csv_records(text).into_iter();
+    let head = loop {
+        match recs.next() {
+            Some(r) if r.is_empty() => continue,
+            Some(r) => break r,
+            None => return vec![],
+        }
+    };
+    recs.filter(|r| !r.is_empty()).map(|r| {
+        let mut m = serde_json::Map::new();
+        for (i, k) in head.iter().enumerate() {
+            m.insert(k.clone(), r.get(i).map(|v| Value::String(v.clone())).unwrap_or(Value::Null));
+        }
+        if r.len() > head.len() {
+            m.insert("null".into(), Value::Array(r[head.len()..].iter().map(|v| Value::String(v.clone())).collect()));
+        }
+        m
+    }).collect()
+}
+
+/// csv.DictReader over a file (no file: no rows).
+pub fn read_csv_dicts(p: &Path) -> Vec<serde_json::Map<String, Value>> {
+    read_text(p).map(|t| csv_dicts(&t)).unwrap_or_default()
+}

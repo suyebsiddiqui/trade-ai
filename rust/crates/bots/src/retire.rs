@@ -101,7 +101,7 @@ fn py_str(v: &Value) -> String {
 }
 
 fn f2(x: f64) -> String {
-    if x.is_nan() { "nan".into() } else if x.is_infinite() { if x > 0.0 { "inf".into() } else { "-inf".into() } } else { format!("{x:.2}") }
+    decide::pyfmt::fixed(x, 2)          // format(x, ".2f"), ties to even like Python
 }
 
 fn truthy(v: &Value) -> bool {
@@ -162,4 +162,116 @@ pub fn dry_run(root: &Path, s: &Value) -> Vec<String> {
             format!("{:12} {}: {why}", k, match keep { Some(true) => "KEEP", Some(false) => "RETIRE", None => "WAIT" })
         })
         .collect()
+}
+
+// ---------------------------------------------------------------- the runner (writes)
+
+/// (label, research?) of a basket (src/baskets.py BASKETS)
+pub fn basket_info(b: &str) -> Option<(&'static str, bool)> {
+    Some(match b {
+        "etf" => ("UCITS ETFs", true),
+        "stocks" => ("EU stocks", true),
+        "nasdaq100" => ("Nasdaq-100", true),
+        "sp500" => ("S&P 500", true),
+        "eu50" => ("EU large caps", true),
+        "crypto" => ("Crypto ETNs", false),
+        "metals" => ("Precious metals", true),
+        _ => return None,
+    })
+}
+
+/// config._auto_lock: config/auto_books.lock (a lock older than 300 s is from a crash; give up after 30 s).
+pub struct AutoLock(std::path::PathBuf);
+
+impl AutoLock {
+    pub fn take(root: &Path) -> Result<AutoLock, String> {
+        let f = root.join("config").join("auto_books.lock");
+        let t0 = crate::common::now_ts();
+        loop {
+            if std::fs::OpenOptions::new().write(true).create_new(true).open(&f).is_ok() {
+                return Ok(AutoLock(f));
+            }
+            match crate::common::age_secs(&f) {
+                Some(a) if a > 300.0 => {
+                    let _ = std::fs::remove_file(&f);
+                }
+                _ if crate::common::now_ts() - t0 > 30.0 => return Err("TimeoutError: config/auto_books.toml is busy".into()),
+                _ => std::thread::sleep(std::time::Duration::from_millis(500)),
+            }
+        }
+    }
+}
+
+impl Drop for AutoLock {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_file(&self.0);
+    }
+}
+
+/// config._write_auto: never write a file that doesn't parse; atomic replace.
+pub fn write_auto(root: &Path, text: &str) -> Result<(), String> {
+    toml::from_str::<toml::Value>(text).map_err(|e| format!("TOMLDecodeError: {e}"))?;
+    crate::common::write_atomic(&root.join("config").join("auto_books.toml"), text, ".toml.tmp")
+}
+
+/// config.retire_book: a [[retired]] entry in auto_books.toml (settings.toml is never edited). False if retired already.
+pub fn retire_book(root: &Path, book: &str, why: &str, at: &str) -> Result<bool, String> {
+    let _l = AutoLock::take(root)?;
+    let s = tradecore::config::load_settings(root).map_err(|e| e.to_string())?;
+    if s["retired"].as_array().into_iter().flatten().any(|r| r["book"].as_str() == Some(book)) {
+        return Ok(false);
+    }
+    let f = root.join("config").join("auto_books.toml");
+    let text = std::fs::read_to_string(&f).unwrap_or_default();
+    let why = why.replace('"', "'");
+    write_auto(root, &format!("{}\n\n[[retired]]\nbook = \"{book}\"\nat = \"{at}\"\nwhy = \"{why}\"\n", text.trim_end_matches('\n')))?;
+    Ok(true)
+}
+
+/// retire.queue_research: the basket goes into logs/bots/research_queue.json (once while not done).
+pub fn queue_research(home: &Path, basket: &str, book: &str, why: &str) -> Result<(), String> {
+    let f = crate::common::bots_dir(home).join("research_queue.json");
+    let mut q = crate::common::read_json_or(&f, json!([])).as_array().cloned().unwrap_or_default();
+    if !q.iter().any(|x| x["basket"].as_str() == Some(basket) && !x.get("done").map(truthy).unwrap_or(false)) {
+        q.push(json!({"basket": basket, "book": book, "why": why, "at": crate::common::local_iso(), "done": false}));
+        crate::common::write_json(&f, &Value::Array(q))?;
+    }
+    Ok(())
+}
+
+/// `tb retire [--dry-run]` = python -m src.bots.retire
+pub fn main(rt: &crate::bot::Rt, args: &[String]) -> Result<i32, String> {
+    let dry = args.iter().any(|a| a == "--dry-run");
+    let s = tradecore::config::load_settings(&rt.data).map_err(|e| e.to_string())?;
+    let retired_now: Vec<String> = s["retired"].as_array().into_iter().flatten().filter_map(|r| r["book"].as_str().map(String::from)).collect();
+    let (mut out, mut retired) = (vec![], vec![]);
+    for (k, b) in tradecore::config::books(&s) {
+        if retired_now.contains(&k) {
+            continue;
+        }
+        let (keep, why) = verdict(&s, &results_for(&rt.data, &k, &b));
+        out.push(format!("{:12} {}: {why}", k, match keep { Some(true) => "KEEP", Some(false) => "RETIRE", None => "WAIT" }));
+        if keep == Some(false) && !dry {
+            let bk = basket_of(&k, &b);
+            let today = crate::common::today(&crate::common::now_nl());
+            if retire_book(&rt.data, &k, &why, &today)? {
+                retired.push(k.clone());
+                let info = bk.as_deref().and_then(basket_info);
+                if let (Some(bk), Some((_, true))) = (&bk, info) {
+                    queue_research(&rt.home, bk, &k, &why)?;
+                }
+                let label = match (&bk, info) {
+                    (_, Some((l, _))) => l.to_string(),
+                    (Some(b), None) => b.clone(),
+                    (None, None) => "None".into(),
+                };
+                crate::common::notify(&rt.data, &format!("🧹 Strategy '{}' retired: {why}. It opens no new trades (held positions exit by \
+                    their rules and stops). The algo lab now searches a replacement for {label}.", py_str(&b["name"])));
+            }
+        }
+    }
+    println!("{}", out.join("\n"));
+    crate::common::summary(&if retired.is_empty() { format!("{} book(s) checked, none retired", out.len()) }
+                           else { format!("retired {}", crate::common::py_repr(&json!(retired))) });
+    Ok(crate::common::DONE)
 }

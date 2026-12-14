@@ -12,4 +12,5 @@ decide = { path = "../decide" }
 broker = { path = "../broker" }
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 chrono = { version = "0.4", default-features = false, features = ["std"] }
+toml = { version = "0.8", features = ["preserve_order"] }
 

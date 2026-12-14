@@ -199,7 +199,13 @@ struct Agg {
 
 /// bot.sync_fills: apply new executions of the bot's own orders to the state. Safe to call repeatedly.
 pub fn sync_fills(rt: &Rt, broker: &mut dyn Broker, state: &mut Value, s: &Value, today: &str) -> Result<Vec<String>, String> {
-    sync_fills_with(rt, broker, state, s, today, &[])
+    if !broker.is_real() {
+        return sync_fills_with(rt, broker, state, s, today, &[]);
+    }
+    let (extra, mut msgs) = missed_fills(broker, state);
+    let mut out = sync_fills_with(rt, broker, state, s, today, &extra)?;
+    msgs.append(&mut out);
+    Ok(msgs)
 }
 
 /// Not in Python (the Rust cut-over needs it, rust/HANDOVER.md): fills that happened while no bot ran and that the
@@ -461,6 +467,7 @@ pub fn run_evening(rt: &Rt, s: &Value, broker: &mut dyn Broker, panel: &Panel, s
             diff.push((k.clone(), a, b));
         }
     }
+    diff.sort();             // Python iterates a set here (order changes per process): sorted is the stable choice
     if !diff.is_empty() {
         rep["stopped"] = json!(format!("positions don't match (bot, broker): {}", diff_repr(&diff)));
         return Ok(rep);

@@ -56,11 +56,10 @@ pub fn parse(args: &[String]) -> Result<Args, String> {
 
 // ---------------------------------------------------------------- prices
 
-/// data.download into data/<folder>/<key>.csv. The Yahoo download is the data bot's job (not ported yet): until
-/// then every download "fails" and the callers fall back to the saved copy, exactly as Python does when Yahoo is
-/// down. The scheduler runs the bot with --cached, which never downloads.
-pub fn download(_rt: &Rt, key: &str, _yahoo: &str, _start: &str, _folder: &str) -> Result<(), String> {
-    Err(format!("price download not available in the Rust port yet ({key})"))
+/// data.download into data/<folder>/<key>.csv (Yahoo daily bars, see crate::yahoo). A failure keeps the old file
+/// and the callers fall back to it, exactly as Python does when Yahoo is down.
+pub fn download(rt: &Rt, key: &str, yahoo: &str, start: &str, folder: &str) -> Result<(), String> {
+    crate::yahoo::download(&rt.data, key, yahoo, start, folder).map(|_| ())
 }
 
 fn live_file(rt: &Rt, key: &str) -> std::path::PathBuf {
@@ -132,6 +131,30 @@ fn marks_at(panel: &Panel, gi: usize) -> Vec<(String, f64)> {
 
 /// bot.connect: the offline fake account built from the state; IBKR paper is phase 8 (refused for now).
 pub fn connect(s: &Value, offline: bool, state: &Value, fx: &[(String, f64)]) -> Result<Box<dyn Broker>, String> {
+    connect_with(&common::root(), s, offline, state, fx, None, false, 0)
+}
+
+/// `tb ibkr-snapshot [client offset]`: a READ-ONLY connection (every client's open orders, no orders placed) that
+/// prints positions, other positions, open orders and the last 7 days' executions as JSON, for comparing the Rust
+/// client with Python's IBKRBroker on the real paper gateway. The account id is not printed (only its DU prefix check).
+pub fn ibkr_snapshot(root: &std::path::Path, client_offset: i64) -> Result<Value, String> {
+    let s = tradecore::config::load_settings(root).map_err(|e| e.to_string())?;
+    if s["broker"]["mode"].as_str() != Some("paper") {
+        return Err("broker.mode is not 'paper': refusing to connect".into());
+    }
+    let mut b = connect_with(root, &s, false, &json!({}), &[], None, true, client_offset)?;
+    let oo: Vec<Value> = b.open_orders().iter().map(|o| json!([o.r#ref, o.ticker, o.action, o.qty, o.kind, o.price, o.parent])).collect();
+    let ex: Vec<Value> = b.executions().iter().map(|e| json!([e.r#ref, e.ticker, e.action, e.qty, e.price, e.commission])).collect();
+    let out = json!({"paper": b.account_id().starts_with("DU"), "positions": b.positions(), "other_positions": b.other_positions(),
+                     "open_orders": oo, "executions": ex});
+    b.close();
+    Ok(out)
+}
+
+/// bot.connect with keys / readonly / client_offset (the watchdog reads with its own client id).
+#[allow(clippy::too_many_arguments)]
+pub fn connect_with(root: &std::path::Path, s: &Value, offline: bool, state: &Value, fx: &[(String, f64)], keys: Option<Vec<String>>,
+                    readonly: bool, client_offset: i64) -> Result<Box<dyn Broker>, String> {
     if offline {
         let mut b = FakeBroker { cash: fnum(&state["cash"]), fx: fx.iter().cloned().collect(), ..Default::default() };
         for (k, u) in s["universe"].as_object().ok_or("universe")? {
@@ -159,7 +182,20 @@ pub fn connect(s: &Value, offline: bool, state: &Value, fx: &[(String, f64)]) ->
     }
     match s["broker"]["mode"].as_str() {
         Some("live") => Err("LIVE BLOCKED, nothing traded: the Rust port never trades live (house rule 2)".into()),
-        Some("paper") => Err("the IBKR paper connection is not ported yet (phase 8): run with --dry-run --offline".into()),
+        Some("paper") => {
+            let env = |k: &str| common::env_value(root, k);
+            let (Some(host), Some(port), Some(cid)) = (env("IBKR_HOST"), env("IBKR_PORT"), env("IBKR_CLIENT_ID")) else {
+                return Err("RuntimeError: .env is missing IBKR_HOST / IBKR_PORT / IBKR_CLIENT_ID".into());
+            };
+            let keys = keys.unwrap_or_else(|| s["universe"].as_object().map(|m| m.keys().cloned().collect()).unwrap_or_default());
+            let specs = keys.iter().map(|k| Ok((k.clone(), s["universe"].get(k).ok_or(format!("KeyError: '{k}'"))?["ibkr"].clone())))
+                .collect::<Result<Vec<_>, String>>()?;
+            let args = broker::ibkr::ConnectArgs {
+                host, port: port.trim().parse().map_err(|_| "RuntimeError: IBKR_PORT is not a number".to_string())?,
+                client_id: cid.trim().parse::<i64>().map_err(|_| "RuntimeError: IBKR_CLIENT_ID is not a number".to_string())? + client_offset,
+                readonly, live_account: None, specs, timeout_s: 20 };
+            Ok(Box::new(broker::ibkr::Ibkr::connect(&args).map_err(|e| format!("RuntimeError: {e}"))?))
+        }
         _ => Err("broker.mode must be 'paper' or 'live': refusing to run".into()),
     }
 }
@@ -247,7 +283,7 @@ pub fn main_bot(rt: &Rt, a: &Args, now: DateTime<FixedOffset>) -> Result<i32, St
             let p = fresh_panel(rt, &s, std::slice::from_ref(&tk))?;
             p.fields["close"][0].iter().rev().copied().find(|x| !x.is_nan()).ok_or("IndexError: single positional indexer is out-of-bounds")?
         };
-        let mut broker = connect(&s, a.offline, &work, &[])?;
+        let mut broker = connect_with(&rt.home, &s, a.offline, &work, &[], None, false, 0)?;
         if a.offline && !tk.is_empty() {
             broker.set_marks(&[(tk.clone(), price)]);
         }
@@ -313,7 +349,7 @@ pub fn main_bot(rt: &Rt, a: &Args, now: DateTime<FixedOffset>) -> Result<i32, St
             tag += &format!("CATCH-UP (orders sent now, on the close of {}) ", day.format("%a %d %b"));
         }
         let gi = panel.dates.iter().position(|x| *x == day).ok_or("session day not in the panel")?;
-        let mut broker = connect(&s, a.offline, &work, &fx)?;
+        let mut broker = connect_with(&rt.home, &s, a.offline, &work, &fx, Some(bot::broker_keys(&s, &work, Some(run))), false, 0)?;
         if a.offline {
             broker.set_marks(&marks_at(&panel, gi));
         }
@@ -359,7 +395,7 @@ pub fn main_bot(rt: &Rt, a: &Args, now: DateTime<FixedOffset>) -> Result<i32, St
         });
         rep = r;
     } else {
-        let mut broker = connect(&s, a.offline, &work, &[])?;
+        let mut broker = connect_with(&rt.home, &s, a.offline, &work, &[], Some(bot::broker_keys(&s, &work, None)), false, 0)?;
         let r = bot::run_morning(rt, &s, broker.as_mut(), &mut work, &today, a.dry_run);
         broker.close();
         let r = r?;

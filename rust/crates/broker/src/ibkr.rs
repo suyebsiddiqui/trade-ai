@@ -88,6 +88,8 @@ pub struct OrderRec {
     pub order_ref: String,
     pub status: String,
     pub log: Vec<String>,
+    /// placed by this connection: keeps the routed (SMART) contract it was sent with, like ib_async's Trade
+    pub placed_here: bool,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -342,14 +344,19 @@ impl Ibkr {
                 let rec = OrderRec { order_id: m.int(1), client_id: o.int(1), perm_id: o.int(3), parent_id: o.int(4), con_id: c.con_id,
                                      contract: c, action: o.string(5), total_qty: decimal(&o.string(6)), order_type: o.string(8),
                                      lmt_price: o.double(9), aux_price: o.double(10), tif: o.string(11), account: o.string(12),
-                                     order_ref: o.string(28), status: st.string(1), log: vec![] };
+                                     order_ref: o.string(28), status: st.string(1), log: vec![], placed_here: false };
                 let i = self.find_order(rec.perm_id, rec.client_id, rec.order_id);
                 match i {
                     Some(i) => {
                         let old = &mut self.orders[i];
                         let keep_done = DONE_STATES.contains(&old.status.as_str());
                         let (status, log) = (old.status.clone(), std::mem::take(&mut old.log));
+                        let (here, contract) = (old.placed_here, old.contract.clone());
                         *old = OrderRec { log, ..rec };
+                        if here {
+                            old.placed_here = true;
+                            old.contract = contract;
+                        }
                         if keep_done || old.status.is_empty() {
                             old.status = status;
                         }
@@ -551,11 +558,16 @@ impl Ibkr {
 
     #[allow(clippy::too_many_arguments)]
     fn track(&mut self, oid: i64, ticker: &str, action: &str, qty: i64, kind: &str, price: f64, tif: &str, r: &str, parent: i64) {
-        let (c, _) = self.contracts.get(ticker).cloned().unwrap_or_default();
+        let (mut c, _) = self.contracts.get(ticker).cloned().unwrap_or_default();
+        if c.primary_exch.is_empty() {
+            c.primary_exch = c.exchange.clone();
+        }
+        c.exchange = "SMART".into();
         self.orders.push(OrderRec { order_id: oid, client_id: self.client_id, perm_id: 0, parent_id: parent, con_id: c.con_id, contract: c,
                                     action: action.into(), total_qty: qty as f64, order_type: kind.into(),
                                     lmt_price: if kind == "LMT" { price } else { 0.0 }, aux_price: if kind == "STP" { price } else { 0.0 },
-                                    tif: tif.into(), account: self.acct.clone(), order_ref: r.into(), status: "PendingSubmit".into(), log: vec![] });
+                                    tif: tif.into(), account: self.acct.clone(), order_ref: r.into(), status: "PendingSubmit".into(), log: vec![],
+                                    placed_here: true });
     }
 
     fn status_of(&self, oid: i64) -> (String, Vec<String>) {
@@ -793,6 +805,10 @@ impl Broker for Ibkr {
         }
         self.sleep(1.0);
         Ok(())
+    }
+
+    fn is_real(&self) -> bool {
+        true
     }
 
     fn close(&mut self) {

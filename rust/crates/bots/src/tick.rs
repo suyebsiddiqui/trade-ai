@@ -141,6 +141,14 @@ pub fn command(b: &BotSpec) -> Vec<String> {
     let sub: Option<&[&str]> = match b.cmd[0] {
         "src.bot" => Some(&[]),
         "src.bots.scanner" => Some(&["scanner"]),
+        "src.bots.live" => Some(&["live"]),
+        "src.bots.watchdog" => Some(&["watchdog"]),
+        "src.bots.review" => Some(&["review"]),
+        "src.bots.data_bot" => Some(&["data_bot"]),
+        "src.bots.radar" => Some(&["radar"]),
+        "src.bots.retire" => Some(&["retire"]),
+        "src.bots.scout" => Some(&["scout"]),
+        "src.bots.lab" => Some(&["lab"]),
         _ => None,
     };
     if let Some(sub) = sub {

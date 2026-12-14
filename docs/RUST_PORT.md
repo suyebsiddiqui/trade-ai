@@ -128,3 +128,47 @@ crate, unofficial: to be evaluated against the paper account before it can place
   suite is green: outside market hours, Rust bot + dashboard started and answering before the Python tasks are
   disabled, Python code kept with a one-step rollback (re-enable the Python tasks), the five live locks untouched.
   The Rust broker's first run must reconcile fills that happened while no bot ran (see rust/HANDOVER.md).
+- **Phase 8, the IBKR client (2026-12-14):** `rust/crates/broker`: the TWS API (server versions 226-228, protobuf
+  messages, ib_async's startup sequence and order fields; `pb` codec) behind the same Broker trait as FakeBroker:
+  account check (exactly one DU... paper account), positions / other positions / open orders (every client's when
+  read-only) / executions (last 7 days) / net liquidation / FX, contract qualification, market-rule price rounding,
+  limit / stop / bracket / modify / cancel. Live mode is refused (the Rust port never trades live). `tb` connects to
+  the paper gateway with the .env values (never printed). Parity: `tests/fake_gateway.py` (a recording fake IB
+  Gateway on 127.0.0.1) receives byte-identical requests from ib_async (IBKRBroker) and from Rust (client id aside)
+  and both give the same answers; `tb morning` end to end on the fake gateway books orders that filled while no
+  bot ran. Real paper gateway, read only (`tb ibkr-snapshot`): positions, other positions and open orders identical
+  to IBKRBroker's; executions identical for today, Rust also sees the 6 days before (on purpose, see HANDOVER).
+- **Phase 6 + 8, the other bots (2026-12-14):** `tb live [--start]` (always-on executor: one cycle = fill check,
+  stops final, gap retry; heartbeat logs/bots/live.json), `tb watchdog [--offline]`, `tb review [--no-send]`,
+  `tb data_bot eu|us` with `bots::yahoo` (yfinance 1.8's daily pipeline: exchange time zones with summer time,
+  Yahoo's 23:00 stamps, the duplicated live row, auto_adjust, keepna, _clean, pandas' CSV incl. float volume after a
+  multi-ticker union). The scheduler now runs these as `tb`. Parity: executor cycles (4 cases), watchdog (5 cases
+  incl. IBKR checks on the fake gateway), review (3 cases), Yahoo download on recorded answers (CSV byte-identical),
+  data bot over the whole EU / US key list on recorded answers. Live Yahoo answers differ by a float32 ulp from
+  request to request (Yahoo's servers), so live downloads match to ~1e-6, Python vs Python as well.
+- **Phase 6 complete (2026-12-14):** `tb radar` (US breakout radar, 2 cases), `tb retire [--dry-run]` (writes the
+  [[retired]] entry into config/auto_books.toml through the same lock as src/config.py and queues the basket; 2
+  cases), `tb scout ops|research` (safe fixes, collecting finished jobs, proposals, adding an approved book; 7 cases),
+  `tb lab tick` (5 cases). The research studies themselves stay Python and are started detached exactly as before:
+  `python -m src.sleeves` / `src.history --gate --lock` (scout jobs) and `python -m src.bots.lab run` (one lab idea).
+  They are research, not the trading loop, and the Python code is kept anyway.
+- **Phase 7 done (2026-12-14):** `rust/crates/dashboard`, `tbdash [port]` (and `tbdashw`, no window): serves
+  dashboard/bot.html unchanged, /api/status, /api/live, /api/strategies, /api/chart?t=, reports/*.png and
+  POST /api/proposal. pandas' rolling variance, span-EWM, Wilder smoothing and CPython 3.12's compensated sum() are
+  reproduced; yfinance's fast_info.last_price for EUR/USD. Parity: both servers on temp copies of the project (3
+  cases: full logs, paused, no logs): every answer byte-identical (the order of the core price table aside: Python
+  takes it from a set), and the proposal writes leave the same file.
+- **Ready to switch.** `rust/cutover.ps1`: `-Check` (read-only: `tb tick --list`, the Rust dashboard on port 8767
+  answers every /api/*), `-Switch` (refuses 09:00-22:00 on weekdays; runs the checks, disables the Python tasks,
+  registers "Trading-new bot tick (Rust)" = `tbw.exe tick` and "Trading-new dashboard (Rust)" = `tbdashw.exe 8766`
+  with the Python tasks' triggers and settings, starts the dashboard and checks it on 8766).
+
+## Rollback (one step)
+
+```powershell
+powershell -ExecutionPolicy Bypass -File rust\cutover.ps1 -Rollback
+```
+
+Disables and stops the two Rust tasks (and any tbw / tbdash process, the live executor included) and re-enables the
+Python tasks "Trading-new bot tick" and "Trading-new dashboard". Nothing else changes: both versions read and write
+the same logs/state.json, logs/ and config/ files in the same format, so either can take over from the other.

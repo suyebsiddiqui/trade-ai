@@ -53,6 +53,10 @@ pub trait Broker {
     fn close(&mut self) {}
     /// The fake account's marks (offline dry runs value it at the bot's closes); a no-op for IBKR.
     fn set_marks(&mut self, _marks: &[(String, f64)]) {}
+    /// A real account (IBKR): fills that happened while no bot ran are reconciled from its positions.
+    fn is_real(&self) -> bool {
+        false
+    }
 }
 
 /// Python round(x, n) on a float (round-half-even on the exact binary value).

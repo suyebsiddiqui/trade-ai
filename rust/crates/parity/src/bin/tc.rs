@@ -73,6 +73,7 @@ fn main() {
         Some("trades") => trades_cmd(&args),
         Some("funnel") => funnel_cmd(&args),
         Some("lock") => lock_cmd(&args),
+        Some("ibkr") => ibkr_cmd(&args),
         Some("history-gate") => tradecore::config::load_settings(&PathBuf::from(&args[2]))
             .map_err(|e| e.to_string())
             .and_then(|s| backtest::gate(&PathBuf::from(&args[2]), &s, &args[3], &args[4])),
@@ -466,4 +467,46 @@ fn retire_cmd(args: &[String]) -> Result<Value, String> {
         books.insert(k, json!({"results": r, "keep": keep, "why": why}));
     }
     Ok(json!({"books": books, "lines": bots::retire::dry_run(&root, &s)}))
+}
+
+/// tc ibkr <port> <script.json>: connect the Rust IBKR client to 127.0.0.1:<port> (the parity test's fake gateway)
+/// and run script {"client_id", "readonly", "specs": [[key, ibkr-spec]], "ops": [[name, args...]]}; every result.
+fn ibkr_cmd(args: &[String]) -> Result<Value, String> {
+    use broker::Broker;
+    let sc: Value = serde_json::from_str(&std::fs::read_to_string(&args[3]).map_err(|e| e.to_string())?).map_err(|e| e.to_string())?;
+    let specs = sc["specs"].as_array().unwrap().iter().map(|x| (x[0].as_str().unwrap().to_string(), x[1].clone())).collect();
+    let ca = broker::ibkr::ConnectArgs { host: "127.0.0.1".into(), port: args[2].parse().unwrap(), client_id: sc["client_id"].as_i64().unwrap(),
+                                         readonly: sc["readonly"].as_bool().unwrap_or(false), live_account: None, specs, timeout_s: 10 };
+    let mut b = match broker::ibkr::Ibkr::connect(&ca) {
+        Ok(b) => b,
+        Err(e) => return Ok(json!({"connect_error": e})),
+    };
+    let mut out = vec![];
+    let oo = |o: &broker::OpenOrder| json!([o.r#ref, o.ticker, o.action, o.qty, o.kind, o.price]);
+    for op in sc["ops"].as_array().unwrap() {
+        let a = op.as_array().unwrap();
+        let st = |i: usize| a[i].as_str().unwrap().to_string();
+        let f = |i: usize| a[i].as_f64().unwrap();
+        let n = |i: usize| a[i].as_i64().unwrap();
+        let r: Value = match a[0].as_str().unwrap() {
+            "account_id" => json!(b.account_id()),
+            "net_liq_usd" => json!(b.net_liq_usd()),
+            "usd_per" => json!(b.usd_per(&st(1))),
+            "positions" => json!(b.positions()),
+            "other_positions" => json!(b.other_positions()),
+            "open_orders" => json!(b.open_orders().iter().map(oo).collect::<Vec<_>>()),
+            "executions" => json!(b.executions().iter().map(|e| json!([e.r#ref, e.ticker, e.action, e.qty, e.price, e.commission])).collect::<Vec<_>>()),
+            "round_price" => json!(b.round_price(&st(1), f(2), &st(3))),
+            "place_limit" => json!(b.place_limit(&st(1), &st(2), n(3), f(4), &st(5)).err()),
+            "place_stop" => json!(b.place_stop(&st(1), n(2), f(3), &st(4)).err()),
+            "place_bracket" => json!(b.place_bracket(&st(1), n(2), f(3), f(4), &st(5), &st(6)).err()),
+            "modify_stop" => json!(b.modify_stop(&st(1), f(2)).err()),
+            "modify_limit" => json!(b.modify_limit(&st(1), f(2)).err()),
+            "cancel" => json!(b.cancel(&st(1)).err()),
+            x => json!(format!("unknown op {x}")),
+        };
+        out.push(r);
+    }
+    b.close();
+    Ok(json!(out))
 }

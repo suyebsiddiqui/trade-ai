@@ -1,0 +1,13 @@
+[package]
+name = "dashboard"
+edition.workspace = true
+version.workspace = true
+description = "Phase 7: the dashboard server (dashboard/app.py): serves dashboard/bot.html unchanged and the same /api/* JSON"
+
+[dependencies]
+tradecore = { path = "../tradecore" }
+signals = { path = "../signals" }
+decide = { path = "../decide" }
+bots = { path = "../bots" }
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
+chrono = { version = "0.4", default-features = false, features = ["std"] }

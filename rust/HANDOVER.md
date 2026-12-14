@@ -142,3 +142,43 @@ positions check blocks every run. Needs an offline test (FakeBroker) for this ca
   (`tb watchdog [--offline]`, parity on the --offline path in temp homes with made-up data_status.json /
   bots/state.json / lock files / PAUSE, TB_NOW fixed — Python side in-process with now_nl monkeypatched like
   `_tick_py`), then review.
+- 2026-12-14 ~09:50-10:30 (side session): phase 8, the IBKR client. `crates/broker` (Broker trait, FakeBroker,
+  `pb` protobuf codec, `ibkr` = TWS API client at server versions 226-228, ib_async's startup and order fields),
+  `tests/fake_gateway.py` (recording fake IB Gateway on 127.0.0.1, pb2 classes from ib_async), `tc ibkr`, and
+  `cli::connect_with` (paper via .env, never printed; live still refused). The guard reconciles fills that happened
+  while no bot ran (`bot::missed_fills`, IBKR only). Tests: phase-8 client parity (every request byte-identical to
+  ib_async's, client id aside), read-only view, and `tb morning` end to end on the fake gateway (fills-while-off,
+  ended order, stop moved under the fill).
+  Real paper gateway, READ-ONLY (`tb ibkr-snapshot 6` vs IBKRBroker(readonly, +7), no orders): positions (4), other
+  positions (0), open orders (17) identical. Executions: Rust asks for 7 days (`EXEC_DAYS`), ib_async for today
+  only; today's 6 match exactly, Rust also sees 5 older ones. Kept on purpose: sync_fills books total - filled, so
+  the wider view is safe, and it books fills of a day no bot ran at their real price. FOR THE USER: Python's
+  today-only view means a day with no bot run loses those executions (they become "ended 0/N"); the Friday
+  2026-12-11 orders DID fill at the 2026-12-14 09:00 open (IGLN 529, SAN 46, WKL 48, RAND 109) with no bot on.
+  Exact next step: live executor (`tb live`), then the remaining phase-6 bots, then the dashboard (phase 7).
+- 2026-12-14 ~10:30-11:30 (side session): `bots::live` (tb live [--start | --cycle-offline]; TB_LIVE_OPENS test hook
+  for the 1-minute opens), `bots::watchdog`, `bots::review`, `bots::yahoo` + `bots::data_bot` (TB_YAHOO_DIR test
+  hook = recorded chart answers; `tb yahoo <folder> <start> key=symbol...` for tests), `cli::download` now real
+  (Yahoo). tick::command runs src.bots.live / watchdog / review / data_bot as tb. Parity tests for each (see
+  docs/RUST_PORT.md Status). FOR THE USER (Python bugs, replicated): live.py `open_time()` only treats the book named
+  "us" as a 15:30 market, so us_rs / sp_rs orders count as 09:00 orders: the executor connects for them all morning
+  and their gap retry runs 09:05-10:00, before the US open, and ends "skipped" (no retry ever happens for them).
+  Flaky (Python side only): yfinance's threaded batch once dropped a ticker (CSX) while the machine was busy running
+  the full parity file; reruns pass.
+  Exact next step: radar (`tb radar`, src/bots/radar.py), retire runner, scout, lab, then the dashboard (phase 7).
+- 2026-12-14 ~11:30-13:00 (side session): phase 6 finished and phase 7 done. `bots::radar`, `bots::retire::main`
+  (+ AutoLock / write_auto / retire_book: the src/config.py write path), `bots::scout` (+ add_auto_book),
+  `bots::lab` (tick only), `common::csv_dicts` (csv.DictReader), `yahoo::last_price` (fast_info.last_price).
+  tick::command runs every bot as tb now; the research jobs those bots start (src.sleeves, src.history --gate --lock,
+  src.bots.lab run) stay Python on purpose (studies, not the trading loop). `crates/dashboard`: `tbdash [port]`
+  (+ windowless `tbdashw`), `tbw` = windowless tb for Task Scheduler. Parity tests: radar 2, retire runner 2,
+  scout 7, lab tick 5, dashboard 3 (every endpoint + POST writes, byte-identical). Python's positions diff comes
+  from a set (order random per process): Rust sorts it; the watchdog test compares the dict items sorted
+  (that was the "flaky" watchdog failure). pandas rolling var / ewm(span) / CPython 3.12 sum() checked bit for bit.
+  Full suite run (before the dashboard): all green except 2 load flakes (tc.exe locked by a concurrent cargo build;
+  yfinance's threaded batch dropping SGO on the Python side); both pass on rerun.
+  `rust/cutover.ps1 -Check | -Switch | -Rollback` written (see docs/RUST_PORT.md "Rollback").
+  Exact next step: the cut-over, after 22:00 NL (or a weekend), in an interactive session, AFTER session
+  local_ba434ad5 confirms the timing (step 0 above): `powershell -ExecutionPolicy Bypass -File rust\cutover.ps1
+  -Switch`. Note the Python tick task is already disabled (user's choice): switching turns the bot ON again, in
+  Rust. Its first guard run books the Friday fills from IBKR's executions (7-day window).
