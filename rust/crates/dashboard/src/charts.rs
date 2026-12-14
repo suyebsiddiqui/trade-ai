@@ -292,7 +292,7 @@ pub fn chart(ctx: &Ctx, s: &Value, ticker: &str, state: &Value) -> Result<Value,
     };
     let [o, h, l, c, v] = &b.cols;
     let last_d = *b.dates.last().unwrap();
-    let from = last_d - chrono::Duration::days(730);
+    let from = last_d - chrono::Duration::days(3653);           // up to 10 years: the chart pans and zooms through all of it
     let cut: Vec<usize> = (0..b.dates.len()).filter(|&i| b.dates[i] >= from).collect();
     let mut rows = vec![];
     for &i in &cut {
@@ -342,9 +342,20 @@ pub fn chart(ctx: &Ctx, s: &Value, ticker: &str, state: &Value) -> Result<Value,
         }
     }
 
+    // tonight's plan: shown until the trader has acted on it, then only while its order still waits at IBKR
+    let waiting = state["pending"].as_array().into_iter().flatten()
+        .any(|o| o.get("ticker").and_then(Value::as_str) == Some(ticker));
     let mut planned = vec![];
     for k in ["evening", "us_evening"] {
         let p = ctx.read(&format!("plan_{k}.json"), Value::Null);
+        let acted = if k == "evening" { "last_run" } else { "last_us_evening" };
+        let done = match (p.get("day").and_then(Value::as_str), state.get(acted).and_then(Value::as_str)) {
+            (Some(day), Some(last)) => day <= last,
+            _ => false,
+        };
+        if done && !waiting {
+            continue;
+        }
         for line in p.get("orders").and_then(Value::as_array).into_iter().flatten() {
             let Some(text) = line.as_str() else { continue };
             if let Some((side, qty, t, lim)) = plan_line(text) {

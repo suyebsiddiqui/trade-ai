@@ -2,6 +2,7 @@
 //! /api/strategies, /api/chart?t=, the backtest charts in reports/*.png and the one write (POST /api/proposal).
 //! Every JSON answer is built in the same order and printed the way Python's json.dumps prints it.
 pub mod charts;
+pub mod company;
 pub mod readiness;
 pub mod status;
 pub mod strategies;

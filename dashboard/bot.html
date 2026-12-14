@@ -358,6 +358,39 @@
   #pc text.mk { font-weight: 650; } #pc text.mk.buy { fill: var(--good-ink); } #pc text.mk.sell { fill: var(--bad-ink); } #pc text.mk.plan { fill: var(--accent-ink); }
   #chart { height: 260px; }
   .pc-help { font-size: var(--fs-xs); color: var(--muted); }
+  .tv { border: 1px solid var(--ring); border-radius: var(--r-m); background: var(--surface); overflow: hidden; }
+  .tv-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 6px 8px; border-bottom: 1px solid var(--ring); }
+  .tv-top .btn, .tv-top select, .tv-top .seg button { min-height: 30px; padding-block: 2px; }
+  .tv-sym { display: inline-flex; align-items: center; gap: 4px; } .tv-sym select { max-width: 140px; } .tv-sym .search { width: 104px; }
+  .tv-right { margin-left: auto; display: inline-flex; gap: 4px; }
+  .tv-top .btn[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 20%, transparent); border-color: var(--accent); }
+  .tv-menu { position: relative; } .tv-menu > summary { list-style: none; } .tv-menu > summary::-webkit-details-marker { display: none; }
+  .tv-pop { position: absolute; z-index: 30; top: calc(100% + 4px); left: 0; display: grid; gap: 6px; min-width: 240px; padding: 10px 12px;
+            background: var(--surface); border: 1px solid var(--ring); border-radius: var(--r-m); box-shadow: var(--shadow-2); }
+  .tv-pop .sw { display: inline-block; width: 12px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 4px; }
+  .tv-body { display: flex; min-height: 0; }
+  .tv-tools { display: flex; flex-direction: column; gap: 2px; padding: 6px 4px; border-right: 1px solid var(--ring); }
+  .tv-tools button { width: 34px; height: 34px; display: grid; place-items: center; border: 0; border-radius: 6px; background: none; color: var(--ink-2); cursor: pointer; font-size: 15px; }
+  .tv-tools button svg { width: 18px; height: 18px; }
+  .tv-tools button:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+  .tv-tools button[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 24%, transparent); color: var(--accent-ink); }
+  .tv-tools hr { border: 0; border-top: 1px solid var(--ring); margin: 4px 2px; }
+  .tv-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .tv-chart { position: relative; height: clamp(340px, 60vh, 600px); }
+  .tv-canvas { position: absolute; inset: 0; }
+  .tv-sub { position: relative; height: 118px; border-top: 1px solid var(--ring); }
+  .tv-legend { position: absolute; left: 8px; top: 6px; z-index: 3; pointer-events: none; font-size: var(--fs-xs); line-height: 1.55; font-variant-numeric: tabular-nums;
+               text-shadow: 0 0 3px var(--surface), 0 0 3px var(--surface); }
+  .tv-legend .sym { font-weight: 700; font-size: var(--fs-s); } .tv-legend .k { color: var(--muted); } .tv-legend b { font-weight: 600; }
+  .tv-draw { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; pointer-events: none; }
+  .tv-draw.on { pointer-events: all; cursor: crosshair; }
+  .tv-draw .hit { pointer-events: stroke; stroke: transparent; stroke-width: 12; cursor: move; }
+  .tv-draw .hitf { pointer-events: all; fill: transparent; cursor: move; }
+  .tv-ranges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 6px 8px; border-top: 1px solid var(--ring); }
+  .tv-ranges .seg button { min-height: 28px; padding-block: 1px; }
+  .tv:fullscreen { display: flex; flex-direction: column; border-radius: 0; border: 0; }
+  .tv:fullscreen .tv-body { flex: 1; } .tv:fullscreen .tv-chart { flex: 1; height: auto; }
+  @media (max-width: 640px) { .tv-tools { display: none; } .tv-right { margin-left: 0; } .tv-chart { height: 340px; } }
   .ind-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; margin: -4px 0 6px; }
   .ind-pick .sw { display: inline-block; width: 12px; height: 3px; border-radius: 2px; vertical-align: middle; }
   #pc text.ind-lbl { fill: var(--ink-2); font-weight: 600; }
@@ -369,6 +402,12 @@
   .strat-pick button:hover { transform: translateY(-1px); box-shadow: var(--shadow-2); }
   .strat-pick button[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
   .strat-pick small { display: block; margin-top: 3px; }
+  .about-name { font-size: var(--fs-l); font-weight: 650; margin: 0 0 4px; }
+  .about-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .about-text { line-height: 1.55; max-width: 80ch; margin: 0; }
+  .about-text details { display: inline; } .about-text summary { display: inline; cursor: pointer; color: var(--accent); font-weight: 600; }
+  .about-text details[open] summary { display: none; }
+  .about-src { margin-top: 10px; }
   .kv { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; font-size: var(--fs-s); margin: 8px 0 0; }
   .kv dt { color: var(--muted); } .kv dd { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
   .stats { display: flex; gap: 22px; flex-wrap: wrap; margin: 6px 0 10px; }
@@ -732,30 +771,59 @@
   <!-- ============================================================ CHARTS -->
   <section role="tabpanel" id="panel-charts" aria-labelledby="tab-charts" tabindex="0" hidden>
     <section class="card" data-fold="price"><h2>Price chart</h2>
-      <div class="pc-ctrl">
-        <span class="tools" style="margin:0">
-          <button type="button" class="btn btn-icon" id="pc-prev" title="Previous ticker (←)" aria-label="Previous ticker">◀</button>
-          <select id="pc-ticker" aria-label="Ticker"></select>
-          <button type="button" class="btn btn-icon" id="pc-next" title="Next ticker (→)" aria-label="Next ticker">▶</button></span>
-        <input class="search" id="pc-find" list="pc-all" placeholder="Type any ticker…" aria-label="Find a ticker" autocomplete="off" spellcheck="false"><datalist id="pc-all"></datalist>
-        <div class="seg" role="group" aria-label="Time range" id="pc-ranges">
-          <button type="button" data-act="range" data-n="21">1M</button><button type="button" data-act="range" data-n="63">3M</button><button type="button" data-act="range" data-n="126">6M</button><button type="button" data-act="range" data-n="252">1Y</button><button type="button" data-act="range" data-n="9999">2Y</button>
-        </div>
-        <div class="seg" role="group" aria-label="Zoom">
-          <button type="button" id="pc-zin" aria-label="Zoom in" title="Zoom in (+)">+</button><button type="button" id="pc-zout" aria-label="Zoom out" title="Zoom out (−)">−</button><button type="button" id="pc-reset" title="Back to the chosen range (0, or double-click the chart)">Reset</button>
-        </div>
-      </div>
-      <div class="ind-pick" id="pc-ind" role="group" aria-label="Indicators"><span class="sub">Indicators:</span></div>
-      <p class="pc-help">Overlays sit on the price; RSI, MACD and ATR open as panels under the volume. Display only: the bot never uses them. Scroll, pinch or +/− to zoom, drag to move through time, double-click (or <kbd>0</kbd>) to reset, <kbd>←</kbd> <kbd>→</kbd> for the next ticker. With the chart focused: <kbd>←</kbd> <kbd>→</kbd> step a day, <kbd>Shift</kbd>+arrows pan, <kbd>Home</kbd>/<kbd>End</kbd>. Any row elsewhere opens here.</p>
       <div class="pc-head" id="pc-head" aria-live="polite"></div>
-      <div class="chart-wrap" id="pc-wrap">
-        <svg id="pc" class="chart" role="img" tabindex="0" aria-label="Daily price chart"></svg>
-        <div class="tip" id="pc-tip" role="tooltip" hidden></div>
+      <div class="tv" id="tv">
+        <div class="tv-top" role="toolbar" aria-label="Chart toolbar">
+          <span class="tv-sym">
+            <button type="button" class="btn btn-icon" id="pc-prev" title="Previous ticker (←)" aria-label="Previous ticker">◀</button>
+            <select id="pc-ticker" aria-label="Ticker"></select>
+            <button type="button" class="btn btn-icon" id="pc-next" title="Next ticker (→)" aria-label="Next ticker">▶</button>
+            <input class="search" id="pc-find" list="pc-all" placeholder="Symbol…" aria-label="Find a ticker" autocomplete="off" spellcheck="false"><datalist id="pc-all"></datalist></span>
+          <div class="seg" role="group" aria-label="Bar interval" id="pc-tf">
+            <button type="button" data-tf="D" title="Daily bars">1D</button><button type="button" data-tf="W" title="Weekly bars">1W</button><button type="button" data-tf="M" title="Monthly bars">1M</button></div>
+          <select id="pc-type" aria-label="Chart type" title="Chart type">
+            <option value="candles">Candles</option><option value="hollow">Hollow candles</option><option value="bars">Bars (OHLC)</option><option value="heikin">Heikin Ashi</option>
+            <option value="line">Line</option><option value="area">Area</option><option value="baseline">Baseline</option></select>
+          <details class="tv-menu"><summary class="btn" title="Indicators">ƒx Indicators</summary><div class="tv-pop" id="pc-ind" role="group" aria-label="Indicators"></div></details>
+          <span class="tv-right">
+            <button type="button" class="btn" id="pc-log" aria-pressed="false" title="Logarithmic price scale">Log</button>
+            <button type="button" class="btn" id="pc-pct" aria-pressed="false" title="Percentage price scale (from the first bar shown)">%</button>
+            <button type="button" class="btn" id="pc-fit" title="Fit everything (0 resets the range)">Fit</button>
+            <button type="button" class="btn btn-icon" id="pc-shot" title="Save a picture (Alt+S)" aria-label="Save a picture">📷</button>
+            <button type="button" class="btn btn-icon" id="pc-full" aria-pressed="false" title="Full screen" aria-label="Full screen">⛶</button></span>
+        </div>
+        <div class="tv-body">
+          <div class="tv-tools" id="pc-tools" role="toolbar" aria-orientation="vertical" aria-label="Drawing tools">
+            <button type="button" data-tool="cursor" title="Cursor: pick, drag or delete a drawing (Esc)" aria-label="Cursor">✛</button>
+            <button type="button" data-tool="trend" title="Trend line (Alt+T)" aria-label="Trend line"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 16L17 4" stroke="currentColor" stroke-width="1.8"/><circle cx="3" cy="16" r="2" fill="currentColor"/><circle cx="17" cy="4" r="2" fill="currentColor"/></svg></button>
+            <button type="button" data-tool="ray" title="Ray (Alt+Y)" aria-label="Ray"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 16L19 3" stroke="currentColor" stroke-width="1.8"/><circle cx="3" cy="16" r="2" fill="currentColor"/></svg></button>
+            <button type="button" data-tool="hline" title="Horizontal line (Alt+H)" aria-label="Horizontal line"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1 10H19" stroke="currentColor" stroke-width="1.8"/></svg></button>
+            <button type="button" data-tool="vline" title="Vertical line (Alt+V)" aria-label="Vertical line"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1V19" stroke="currentColor" stroke-width="1.8"/></svg></button>
+            <button type="button" data-tool="rect" title="Rectangle (Alt+R)" aria-label="Rectangle"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="5" width="14" height="10" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
+            <button type="button" data-tool="fib" title="Fibonacci retracement (Alt+F)" aria-label="Fibonacci retracement"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 4H18M2 8H18M2 12H18M2 16H18" stroke="currentColor" stroke-width="1.4"/></svg></button>
+            <button type="button" data-tool="measure" title="Measure: price change, % and bars (Alt+M)" aria-label="Measure"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17L17 3M3 17V11M3 17H9" stroke="currentColor" stroke-width="1.8" fill="none"/></svg></button>
+            <hr>
+            <button type="button" id="pc-magnet" aria-pressed="true" title="Magnet: snap to open / high / low / close" aria-label="Magnet">🧲</button>
+            <button type="button" id="pc-hide" aria-pressed="false" title="Hide drawings" aria-label="Hide drawings">👁</button>
+            <button type="button" id="pc-trash" title="Delete the picked drawing, or all drawings on this ticker" aria-label="Delete drawings">🗑</button>
+          </div>
+          <div class="tv-main">
+            <div class="tv-chart" id="pc-wrap" role="img" aria-label="Price chart">
+              <div class="tv-canvas" id="pc-main"></div>
+              <div class="tv-legend" id="pc-legend"></div>
+              <svg class="tv-draw" id="pc-draw" aria-hidden="true"></svg>
+            </div>
+            <div id="pc-subs"></div>
+          </div>
+        </div>
+        <div class="tv-ranges"><div class="seg" role="group" aria-label="Time range" id="pc-ranges">
+          <button type="button" data-r="1M">1M</button><button type="button" data-r="3M">3M</button><button type="button" data-r="6M">6M</button><button type="button" data-r="YTD">YTD</button><button type="button" data-r="1Y">1Y</button><button type="button" data-r="2Y">2Y</button><button type="button" data-r="5Y">5Y</button><button type="button" data-r="All">All</button></div>
+          <span class="sub">Scroll to zoom · drag to pan · drag the price axis to stretch it · double-click the axis to reset it · <kbd>←</kbd> <kbd>→</kbd> next ticker · Alt+T / H / F tools · Delete removes the picked drawing. Display only: the bot never uses drawings or indicators.</span></div>
       </div>
-      <div class="legend" id="pc-legend"></div>
       <p class="sub mt">Your trades in this ticker (pick one to zoom to it)</p>
       <div id="pc-trades"></div>
     </section>
+    <section class="card" data-fold="about"><h2>About the company</h2><div id="pc-about" aria-live="polite"></div></section>
   </section>
 
   <!-- ============================================================ SIGNALS -->
@@ -899,6 +967,7 @@
   <p class="pal-foot"><kbd>↑</kbd> <kbd>↓</kbd> pick · <kbd>Enter</kbd> open · <kbd>Esc</kbd> close</p>
 </dialog>
 
+<script src="/vendor/lightweight-charts-4.2.3.js"></script>
 <script>
 "use strict";
 // ================================================================ tiny toolkit: DOM builders, morph (diff into the live DOM), formatting
@@ -2104,27 +2173,447 @@ function drawStrategies() {
   });
 }
 
-// ================================================================ charts tab: candles, volume, averages, your buys / sells, planned orders
-const pc = {data: null, ticker: null, want: null, n: 126, range: 126, i0: 0, i1: 0, focusId: null, cur: null, seq: 0};
-const SMA_COL = {20: "var(--c1)", 50: "var(--c2)", 200: "var(--c5)"};
-// chart indicators (computed in dashboard/charts.py, display only); on/off remembered in this browser
-const IND = [{k: "sma", label: "SMA 20/50/200", col: "var(--c1)"}, {k: "ema", label: "EMA 9/21", col: "var(--c3)"},
-             {k: "bb", label: "Bollinger 20, 2σ", col: "var(--muted)"}, {k: "w52", label: "52-week high/low", col: "var(--ink-2)"},
-             {k: "rsi", label: "RSI 14", col: "var(--c1)", panel: true}, {k: "macd", label: "MACD 12/26/9", col: "var(--c2)", panel: true},
-             {k: "atr", label: "ATR 14 (% of price)", col: "var(--c4)", panel: true}];
-const IND_KEY = "bot-dash-ind";
+// ================================================================ charts tab: a TradingView-style chart (TradingView Lightweight Charts, Apache-2.0,
+// served from dashboard/vendor). Candles / bars / line / area / Heikin Ashi, D / W / M bars, log and % scales, indicators, RSI / MACD / ATR panes in
+// sync, your buys / sells, entry / stop / planned-order lines, and drawing tools (trend line, ray, horizontal / vertical line, rectangle,
+// Fibonacci, measure) kept per ticker in this browser. Display only: no rule or order uses anything drawn or computed here.
+const pc = {data: null, ticker: null, want: null, seq: 0, focusId: null, bars: [], times: [], ind: {}};
+const LWC = window.LightweightCharts;
+const CHART_KEY = "bot-dash-chart", IND_KEY = "bot-dash-ind", DRAW_KEY = "bot-dash-draw";
+const cfg = Object.assign({tf: "D", type: "candles", range: "6M", log: false, pct: false, magnet: true, hide: false},
+  (() => { try { return JSON.parse(localStorage.getItem(CHART_KEY) || "{}"); } catch (e) { return {}; } })());
+const saveCfg = () => { try { localStorage.setItem(CHART_KEY, JSON.stringify(cfg)); } catch (e) {} };
+const IND = [{k: "vol", label: "Volume", col: "var(--muted)"}, {k: "sma", label: "SMA 20 / 50 / 200", col: "var(--c1)"},
+             {k: "ema", label: "EMA 9 / 21", col: "var(--c3)"}, {k: "bb", label: "Bollinger 20, 2σ", col: "var(--muted)"},
+             {k: "w52", label: "52-week high / low", col: "var(--ink-2)"}, {k: "rsi", label: "RSI 14", col: "var(--c1)", panel: true},
+             {k: "macd", label: "MACD 12 / 26 / 9", col: "var(--c2)", panel: true}, {k: "atr", label: "ATR 14 (% of price)", col: "var(--c4)", panel: true}];
 let indOn;
-try { indOn = JSON.parse(localStorage.getItem(IND_KEY) || "null") || {sma: true}; } catch (e) { indOn = {sma: true}; }
+try { indOn = JSON.parse(localStorage.getItem(IND_KEY) || "null") || {sma: true, vol: true}; } catch (e) { indOn = {sma: true, vol: true}; }
+if (indOn.vol === undefined) indOn.vol = true;
 $("pc-ind").append(...IND.map(x => h("label", {class: "check"},
   h("input", {type: "checkbox", id: "pc-ind-" + x.k, "data-ind": x.k, checked: !!indOn[x.k]}),
-  h("span", {class: "sw", style: "background:" + x.col, "aria-hidden": "true"}), x.label)));
+  h("span", {class: "sw", style: "background:" + x.col, "aria-hidden": "true"}), x.label + (x.panel ? " (pane)" : ""))));
 $("pc-ind").addEventListener("change", e => {
   const k = e.target.dataset.ind; if (!k) return;
   indOn[k] = e.target.checked;
   try { localStorage.setItem(IND_KEY, JSON.stringify(indOn)); } catch (err) {}
-  drawPrice();
+  pcBuild(true);
 });
 const dateIdx = (bars, dt) => dt ? bars.findIndex(b => b[0] >= dt) : -1;
+
+// ---- colours: the page's CSS variables resolved to rgb() (they use light-dark(), which canvas can't read)
+const colProbe = h("span", {style: "display:none"}); document.body.append(colProbe);
+function col(v, a = 1) {
+  colProbe.style.color = `var(${v})`;
+  const m = getComputedStyle(colProbe).color.match(/[\d.]+/g) || [128, 128, 128];
+  return `rgba(${m[0]}, ${m[1]}, ${m[2]}, ${a * (m[3] != null ? +m[3] : 1)})`;
+}
+function lwTheme() {
+  const font = getComputedStyle(document.body).fontFamily;
+  return {layout: {background: {type: "solid", color: col("--surface")}, textColor: col("--muted"), fontFamily: font, fontSize: 11},
+          grid: {vertLines: {color: col("--line", 0.6)}, horzLines: {color: col("--line", 0.6)}},
+          crosshair: {mode: 0, vertLine: {color: col("--muted", 0.8), labelBackgroundColor: col("--ink")}, horzLine: {color: col("--muted", 0.8), labelBackgroundColor: col("--ink")}},
+          rightPriceScale: {borderColor: col("--line"), minimumWidth: 76}, timeScale: {borderColor: col("--line")}};
+}
+
+// ---- indicators on the bars of the chosen interval (display only)
+const sma = (a, n) => a.map((_, i) => { if (i < n - 1) return null; let t = 0; for (let j = i - n + 1; j <= i; j++) t += a[j]; return t / n; });
+function ema(a, n) {
+  const out = Array(a.length).fill(null), k = 2 / (n + 1); let e = null, seen = 0, acc = 0;
+  for (let i = 0; i < a.length; i++) { const v = a[i]; if (v == null) continue;
+    if (e == null) { acc += v; if (++seen === n) { e = acc / n; out[i] = e; } } else { e = v * k + e * (1 - k); out[i] = e; } }
+  return out;
+}
+function rma(a, n) {                            // Wilder's average, seeded with a simple average
+  const out = Array(a.length).fill(null); let r = null, acc = 0, seen = 0;
+  for (let i = 0; i < a.length; i++) { const v = a[i]; if (v == null) continue;
+    if (r == null) { acc += v; if (++seen === n) { r = acc / n; out[i] = r; } } else { r = (r * (n - 1) + v) / n; out[i] = r; } }
+  return out;
+}
+function indicators(bars, tf) {
+  const c = bars.map(b => b.close), hi = bars.map(b => b.high), lo = bars.map(b => b.low), I = {};
+  I.sma20 = sma(c, 20); I.sma50 = sma(c, 50); I.sma200 = sma(c, 200); I.ema9 = ema(c, 9); I.ema21 = ema(c, 21);
+  I.bb_mid = I.sma20; I.bb_up = []; I.bb_lo = [];
+  c.forEach((_, i) => { const m = I.sma20[i]; if (m == null) { I.bb_up.push(null); I.bb_lo.push(null); return; }
+    let v = 0; for (let j = i - 19; j <= i; j++) v += (c[j] - m) ** 2; const sd = Math.sqrt(v / 20); I.bb_up.push(m + 2 * sd); I.bb_lo.push(m - 2 * sd); });
+  const w = {D: 252, W: 52, M: 12}[tf];
+  I.hi52 = hi.map((_, i) => i < w - 1 ? null : Math.max(...hi.slice(i - w + 1, i + 1)));
+  I.lo52 = lo.map((_, i) => i < w - 1 ? null : Math.min(...lo.slice(i - w + 1, i + 1)));
+  const up = c.map((v, i) => i ? Math.max(0, v - c[i - 1]) : null), dn = c.map((v, i) => i ? Math.max(0, c[i - 1] - v) : null);
+  const au = rma(up, 14), ad = rma(dn, 14);
+  I.rsi = au.map((u, i) => u == null || ad[i] == null ? null : ad[i] === 0 ? 100 : 100 - 100 / (1 + u / ad[i]));
+  const e12 = ema(c, 12), e26 = ema(c, 26);
+  I.macd = c.map((_, i) => e12[i] == null || e26[i] == null ? null : e12[i] - e26[i]);
+  I.macd_sig = ema(I.macd, 9); I.macd_hist = I.macd.map((m, i) => m == null || I.macd_sig[i] == null ? null : m - I.macd_sig[i]);
+  const tr = bars.map((b, i) => i ? Math.max(b.high - b.low, Math.abs(b.high - c[i - 1]), Math.abs(b.low - c[i - 1])) : b.high - b.low);
+  I.atr_pct = rma(tr, 14).map((a, i) => a == null ? null : a / c[i] * 100);
+  return I;
+}
+
+// ---- bars of the chosen interval (weeks start on Monday, months on the 1st); each keeps the date of its first day
+function aggregate(raw, tf) {
+  const bars = raw.map(([t, o, hh, l, c, v]) => ({time: t, open: o, high: hh, low: l, close: c, volume: v}));
+  if (tf === "D") return bars;
+  const key = t => { if (tf === "M") return t.slice(0, 7); const d = new Date(t + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); return d.toISOString().slice(0, 10); };
+  const out = [];
+  for (const b of bars) { const k = key(b.time), cur = out.at(-1);
+    if (cur && cur.k === k) { cur.high = Math.max(cur.high, b.high); cur.low = Math.min(cur.low, b.low); cur.close = b.close; cur.volume += b.volume; }
+    else out.push({...b, k}); }
+  return out.map(({k, ...b}) => b);
+}
+function heikin(bars) {
+  const out = [];
+  bars.forEach((b, i) => { const c = (b.open + b.high + b.low + b.close) / 4, o = i ? (out[i - 1].open + out[i - 1].close) / 2 : (b.open + b.close) / 2;
+    out.push({time: b.time, open: o, high: Math.max(b.high, o, c), low: Math.min(b.low, o, c), close: c}); });
+  return out;
+}
+const BAR_DAYS = {D: 7 / 5, W: 7, M: 30.44};
+function barOf(date) {                          // index of the bar holding `date` (last bar whose first day is on / before it)
+  const t = pc.times; let a = 0, b = t.length - 1, r = -1;
+  while (a <= b) { const m = (a + b) >> 1; if (t[m] <= date) { r = m; a = m + 1; } else b = m - 1; }
+  return r;
+}
+function dateToLogical(date) {                  // drawings are kept as dates, so they survive a change of interval
+  const last = pc.times.length - 1, lt = pc.times[last];
+  if (date > lt) return last + (Date.parse(date) - Date.parse(lt)) / 864e5 / BAR_DAYS[cfg.tf];
+  return Math.max(0, barOf(date));
+}
+function logicalToDate(l) {
+  const last = pc.times.length - 1; l = Math.round(l);
+  if (l <= last) return pc.times[Math.max(0, l)];
+  return new Date(Date.parse(pc.times[last]) + (l - last) * BAR_DAYS[cfg.tf] * 864e5).toISOString().slice(0, 10);
+}
+
+// ---- the charts
+const TV = {main: null, series: null, vol: null, lines: [], priceLines: [], subs: [], syncing: false};
+function makeChart(el, extra = {}) {
+  const c = LWC.createChart(el, {autoSize: true, ...lwTheme(), timeScale: {...lwTheme().timeScale, rightOffset: 8, barSpacing: 7, minBarSpacing: 0.3, ...(extra.timeScale || {})},
+                                  rightPriceScale: {...lwTheme().rightPriceScale, ...(extra.rightPriceScale || {})}, localization: {locale: "en-GB"}});
+  return c;
+}
+function pcBuild(keepView) {
+  const d = pc.data; if (!d || !LWC) return;
+  const wrap = $("pc-wrap"), view = keepView && TV.main ? TV.main.timeScale().getVisibleLogicalRange() : null;
+  if (!TV.main) {
+    TV.main = makeChart($("pc-main"), {rightPriceScale: {scaleMargins: {top: 0.08, bottom: 0.2}}});
+    TV.main.subscribeCrosshairMove(p => { pcLegend(p.logical); syncCross(TV.main, p); drawShapes(); });
+    TV.main.timeScale().subscribeVisibleLogicalRangeChange(r => { syncRange(TV.main, r); drawShapes(); });
+  }
+  const bars = aggregate(d.bars, cfg.tf), I = indicators(bars, cfg.tf);
+  pc.bars = bars; pc.times = bars.map(b => b.time); pc.ind = I;
+  for (const s of [TV.series, TV.vol, ...TV.lines]) if (s) TV.main.removeSeries(s);
+  TV.lines = []; TV.priceLines = [];
+  const G = col("--good"), B = col("--bad"), A = col("--c1"), dg = bars.at(-1).close < 20 ? 3 : 2, pf = {type: "price", precision: dg, minMove: 1 / 10 ** dg};
+  const ohlc = cfg.type === "heikin" ? heikin(bars) : bars, line = bars.map(b => ({time: b.time, value: b.close}));
+  pc.ohlc = cfg.type === "heikin" ? ohlc : null;
+  const t = cfg.type;
+  if (t === "line") TV.series = TV.main.addLineSeries({color: A, lineWidth: 2, priceFormat: pf});
+  else if (t === "area") TV.series = TV.main.addAreaSeries({lineColor: A, topColor: col("--c1", 0.35), bottomColor: col("--c1", 0.02), lineWidth: 2, priceFormat: pf});
+  else if (t === "baseline") TV.series = TV.main.addBaselineSeries({baseValue: {type: "price", price: bars[Math.max(0, bars.length - 126)].close}, topLineColor: G, bottomLineColor: B,
+                                                                  topFillColor1: col("--good", 0.28), topFillColor2: col("--good", 0.02), bottomFillColor1: col("--bad", 0.02), bottomFillColor2: col("--bad", 0.28), priceFormat: pf});
+  else if (t === "bars") TV.series = TV.main.addBarSeries({upColor: G, downColor: B, thinBars: false, priceFormat: pf});
+  else TV.series = TV.main.addCandlestickSeries({upColor: t === "hollow" ? "rgba(0,0,0,0)" : G, downColor: B, borderUpColor: G, borderDownColor: B, wickUpColor: G, wickDownColor: B, priceFormat: pf});
+  TV.series.setData(["line", "area", "baseline"].includes(t) ? line : ohlc);
+  if (indOn.vol) {
+    TV.vol = TV.main.addHistogramSeries({priceFormat: {type: "volume"}, priceScaleId: "vol", lastValueVisible: false, priceLineVisible: false});
+    TV.main.priceScale("vol").applyOptions({scaleMargins: {top: 0.84, bottom: 0}});
+    TV.vol.setData(bars.map(b => ({time: b.time, value: b.volume, color: b.close >= b.open ? col("--good", 0.35) : col("--bad", 0.35)})));
+  } else TV.vol = null;
+  const addLine = (arr, color, opt = {}) => { const s = TV.main.addLineSeries({color, lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, priceFormat: pf, ...opt});
+    s.setData(bars.map((b, i) => arr[i] == null ? {time: b.time} : {time: b.time, value: arr[i]})); TV.lines.push(s); return s; };
+  if (indOn.sma) { addLine(I.sma20, col("--c1")); addLine(I.sma50, col("--c2")); addLine(I.sma200, col("--c5")); }
+  if (indOn.ema) { addLine(I.ema9, col("--c3")); addLine(I.ema21, col("--c4")); }
+  if (indOn.bb) { addLine(I.bb_up, col("--muted", 0.9), {lineWidth: 1}); addLine(I.bb_mid, col("--muted", 0.7), {lineWidth: 1, lineStyle: 2}); addLine(I.bb_lo, col("--muted", 0.9), {lineWidth: 1}); }
+  if (indOn.w52) { addLine(I.hi52, col("--ink-2", 0.8), {lineWidth: 1, lineStyle: 1}); addLine(I.lo52, col("--ink-2", 0.8), {lineWidth: 1, lineStyle: 1}); }
+  TV.main.priceScale("right").applyOptions({mode: cfg.pct ? 2 : cfg.log ? 1 : 0});
+  // your trades: ▲ buys under the bar, ▼ sells above it; open positions show their entry and stop, tonight's plan its limit
+  const mk = [], seen = {};
+  for (const hd of d.holds) {
+    if (hd.entry_date && hd.entry_px) { const i = barOf(hd.entry_date); if (i >= 0) { const k = i + "|" + hd.entry_px;
+      if (seen[k]) seen[k].n += hd.shares; else mk.push(seen[k] = {time: pc.times[i], position: "belowBar", color: G, shape: "arrowUp", n: hd.shares, px: hd.entry_px, kind: "B", focus: hd.id === pc.focusId}); } }
+    if (!hd.open && hd.exit_date && hd.exit_px) { const i = barOf(hd.exit_date); if (i >= 0)
+      mk.push({time: pc.times[i], position: "aboveBar", color: B, shape: "arrowDown", n: hd.shares, px: hd.exit_px, kind: "S", ret: hd.ret, focus: hd.id === pc.focusId}); }
+  }
+  TV.series.setMarkers(mk.sort((a, b) => a.time < b.time ? -1 : a.time > b.time ? 1 : 0).map(m => ({time: m.time, position: m.position, color: m.color, shape: m.shape, size: m.focus ? 2 : 1,
+    text: `${m.kind === "B" ? "BUY" : "SELL"} ${m.n} @ ${m.px.toFixed(2)}${m.ret != null ? " (" + pct(m.ret) + ")" : ""}`})));
+  for (const hd of d.holds) if (hd.open) {
+    if (hd.entry_px) TV.priceLines.push(TV.series.createPriceLine({price: hd.entry_px, color: G, lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: "entry " + (BOOK_NAMES[hd.book] || hd.book)}));
+    if (hd.stop) TV.priceLines.push(TV.series.createPriceLine({price: hd.stop, color: B, lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: "stop"}));
+  }
+  for (const p of d.planned) TV.priceLines.push(TV.series.createPriceLine({price: p.limit, color: col("--accent"), lineWidth: 1, lineStyle: 1, axisLabelVisible: true, title: `planned ${p.side} ${p.qty}`}));
+  buildSubs(bars, I);
+  if (view) TV.main.timeScale().setVisibleLogicalRange(view); else pcRange(cfg.range, true);
+  pcLegend(null); pcToolbarState(); drawShapes();
+  wrap.setAttribute("aria-label", `${d.ticker} price chart, ${{D: "daily", W: "weekly", M: "monthly"}[cfg.tf]} ${TYPE_NAMES[cfg.type].toLowerCase()}, last close ${bars.at(-1).close.toFixed(dg)} on ${d.bars.at(-1)[0]}. Scroll to zoom, drag to pan; the drawing tools are on the left.`);
+}
+const TYPE_NAMES = {candles: "Candles", hollow: "Hollow candles", bars: "Bars (OHLC)", heikin: "Heikin Ashi", line: "Line", area: "Area", baseline: "Baseline"};
+
+// RSI / MACD / ATR panes under the chart: same bars, zoom, pan and crosshair
+function buildSubs(bars, I) {
+  const want = ["rsi", "macd", "atr"].filter(k => indOn[k]), box = $("pc-subs");
+  for (const s of TV.subs) s.chart.remove();
+  TV.subs = []; box.replaceChildren();
+  TV.main.applyOptions({timeScale: {visible: true}});
+  const wsp = (arr) => bars.map((b, i) => arr[i] == null ? {time: b.time} : {time: b.time, value: arr[i]});
+  for (const k of want) {
+    const el = h("div", {class: "tv-sub"}), lg = h("div", {class: "tv-legend"}); el.append(lg); box.append(el);
+    const chart = makeChart(el, {rightPriceScale: {scaleMargins: {top: 0.12, bottom: 0.08}}, timeScale: {visible: false}});
+    chart.applyOptions({handleScale: {axisPressedMouseMove: {time: true, price: false}}, layout: {attributionLogo: false}});   // the TradingView logo stays on the main chart
+    const line = (arr, color, w = 1.5) => { const s = chart.addLineSeries({color, lineWidth: w, priceLineVisible: false, lastValueVisible: true, crosshairMarkerVisible: false}); s.setData(wsp(arr)); return s; };
+    let main, vals;
+    if (k === "rsi") { main = line(I.rsi, col("--c1")); main.applyOptions({priceFormat: {type: "price", precision: 1, minMove: 0.1}});
+      for (const g of [70, 30]) main.createPriceLine({price: g, color: col("--muted", 0.7), lineWidth: 1, lineStyle: 2, axisLabelVisible: false}); vals = () => [["RSI 14", I.rsi, col("--c1"), 1]]; }
+    if (k === "macd") { const hs = chart.addHistogramSeries({priceLineVisible: false, lastValueVisible: false});
+      hs.setData(bars.map((b, i) => I.macd_hist[i] == null ? {time: b.time} : {time: b.time, value: I.macd_hist[i], color: I.macd_hist[i] >= 0 ? col("--good", 0.55) : col("--bad", 0.55)}));
+      main = line(I.macd, col("--c1")); line(I.macd_sig, col("--c2"));
+      vals = () => [["MACD", I.macd, col("--c1"), 3], ["signal", I.macd_sig, col("--c2"), 3], ["hist", I.macd_hist, col("--muted"), 3]]; }
+    if (k === "atr") { main = line(I.atr_pct, col("--c4")); main.applyOptions({priceFormat: {type: "percent", precision: 2, minMove: 0.01}}); vals = () => [["ATR 14, % of price", I.atr_pct, col("--c4"), 2]]; }
+    const sub = {k, el, lg, chart, main, vals, arr: {rsi: I.rsi, macd: I.macd, atr: I.atr_pct}[k]};
+    chart.subscribeCrosshairMove(p => { if (TV.syncing) return; subLegend(sub, p.logical); pcLegend(p.logical); syncCross(chart, p); });
+    chart.timeScale().subscribeVisibleLogicalRangeChange(r => syncRange(chart, r));
+    TV.subs.push(sub); subLegend(sub, null);
+  }
+}
+function subLegend(sub, l) {
+  const i = l == null ? pc.bars.length - 1 : Math.max(0, Math.min(pc.bars.length - 1, Math.round(l)));
+  sub.lg.replaceChildren(...sub.vals().map(([name, arr, c, dg]) => h("span", {}, h("span", {class: "k"}, name + " "), h("b", {style: "color:" + c}, arr[i] == null ? "–" : arr[i].toFixed(dg)), "  ")));
+}
+function syncRange(from, r) {
+  if (TV.syncing || !r) return; TV.syncing = true;
+  for (const c of [TV.main, ...TV.subs.map(s => s.chart)]) if (c && c !== from) c.timeScale().setVisibleLogicalRange(r);
+  TV.syncing = false;
+}
+function syncCross(from, p) {
+  if (TV.syncing) return; TV.syncing = true;
+  const i = p.logical == null ? null : Math.round(p.logical), t = i != null && pc.times[i];
+  for (const s of TV.subs) if (s.chart !== from) { if (t && s.arr[i] != null) s.chart.setCrosshairPosition(s.arr[i], t, s.main); else s.chart.clearCrosshairPosition(); subLegend(s, p.logical); }
+  if (from !== TV.main) { if (t) TV.main.setCrosshairPosition(pc.bars[i].close, t, TV.series); else TV.main.clearCrosshairPosition(); }
+  TV.syncing = false;
+}
+
+// top-left legend, like TradingView: symbol, interval, O H L C and change for the bar under the crosshair (else the last bar)
+function pcLegend(l) {
+  const d = pc.data, bars = pc.bars; if (!d || !bars.length) return;
+  const src = pc.ohlc || bars, i = l == null ? bars.length - 1 : Math.max(0, Math.min(bars.length - 1, Math.round(l)));
+  const b = {...src[i], volume: bars[i].volume}, prev = i ? src[i - 1].close : b.open;      // Heikin Ashi: the legend reads the bars you see
+  const dg = b.close < 20 ? 3 : 2, n = v => v == null ? "–" : v.toFixed(dg), up = b.close >= prev, I = pc.ind;
+  const kv = (k, v, cls) => [h("span", {class: "k"}, k), h("span", {class: cls || (up ? "up" : "down")}, v), " "];
+  const row = (items) => h("div", {}, ...items.flatMap(([name, v, c]) => [h("span", {class: "k"}, name + " "), h("b", {style: "color:" + c}, v), "  "]));
+  const date = new Date(b.time + "T00:00:00").toLocaleDateString("en-GB", {weekday: cfg.tf === "D" ? "short" : undefined, day: cfg.tf === "M" ? undefined : "numeric", month: "short", year: "numeric"});
+  $("pc-legend").replaceChildren(...[
+    h("div", {}, h("span", {class: "sym"}, d.ticker), h("span", {class: "k"}, ` · ${{D: "1D", W: "1W", M: "1M"}[cfg.tf]} · ${d.currency} · ${date}${cfg.tf === "W" ? " (week)" : ""}  `),
+      ...kv("O", n(b.open)), ...kv("H", n(b.high)), ...kv("L", n(b.low)), ...kv("C", n(b.close)),
+      h("span", {class: up ? "up" : "down"}, `${b.close - prev >= 0 ? "+" : ""}${(b.close - prev).toFixed(dg)} (${pct(b.close / prev - 1)})`),
+      indOn.vol ? h("span", {class: "k"}, "  Vol " + Intl.NumberFormat("en", {notation: "compact", maximumFractionDigits: 2}).format(b.volume)) : null),
+    indOn.sma ? row([["SMA 20", n(I.sma20[i]), col("--c1")], ["50", n(I.sma50[i]), col("--c2")], ["200", n(I.sma200[i]), col("--c5")]]) : null,
+    indOn.ema ? row([["EMA 9", n(I.ema9[i]), col("--c3")], ["21", n(I.ema21[i]), col("--c4")]]) : null,
+    indOn.bb ? row([["BB 20 2", n(I.bb_up[i]), col("--muted")], ["", n(I.bb_mid[i]), col("--muted")], ["", n(I.bb_lo[i]), col("--muted")]]) : null,
+    indOn.w52 ? row([["52w high", n(I.hi52[i]), col("--ink-2")], ["low", n(I.lo52[i]), col("--ink-2")]]) : null].filter(Boolean));
+}
+
+// ---- toolbar: interval, range, chart type, scales, fit, picture, full screen
+const RANGES = {"1M": 31, "3M": 92, "6M": 183, "YTD": "ytd", "1Y": 366, "2Y": 731, "5Y": 1827, "All": "all"};
+function pcRange(r, quiet) {
+  if (!TV.main || !pc.times.length) return;
+  cfg.range = r; saveCfg();
+  const last = pc.times.length - 1, lt = pc.times[last], dd = RANGES[r];
+  if (dd === "all") TV.main.timeScale().fitContent();
+  else {
+    const from = dd === "ytd" ? lt.slice(0, 4) + "-01-01" : new Date(Date.parse(lt) - dd * 864e5).toISOString().slice(0, 10);
+    const a = Math.max(0, barOf(from) + (pc.times[Math.max(0, barOf(from))] < from ? 1 : 0));
+    TV.main.timeScale().setVisibleLogicalRange({from: Math.min(a, last - 5), to: last + 4});
+  }
+  if (!quiet) pc.focusId = null;
+  pcToolbarState();
+}
+function pcZoom(f) {
+  const ts = TV.main && TV.main.timeScale(), r = ts && ts.getVisibleLogicalRange(); if (!r) return;
+  const mid = (r.from + r.to) / 2, half = Math.max(5, (r.to - r.from) / 2 * f);
+  ts.setVisibleLogicalRange({from: mid - half, to: mid + half});
+}
+function pcReset() { if (pc.ticker) { pc.focusId = null; pcRange(cfg.range); } }
+function pcToolbarState() {
+  for (const b of $("pc-tf").children) setAttr(b, "aria-pressed", String(b.dataset.tf === cfg.tf));
+  for (const b of $("pc-ranges").children) setAttr(b, "aria-pressed", String(b.dataset.r === cfg.range && !pc.focusId));
+  $("pc-type").value = cfg.type;
+  setAttr($("pc-log"), "aria-pressed", String(cfg.log)); setAttr($("pc-pct"), "aria-pressed", String(cfg.pct));
+  setAttr($("pc-magnet"), "aria-pressed", String(cfg.magnet)); setAttr($("pc-hide"), "aria-pressed", String(cfg.hide));
+  for (const b of $("pc-tools").querySelectorAll("[data-tool]")) setAttr(b, "aria-pressed", String(b.dataset.tool === DRW.tool));
+}
+$("pc-tf").addEventListener("click", e => { const b = e.target.closest("[data-tf]"); if (!b) return; cfg.tf = b.dataset.tf; saveCfg(); pcBuild(false); });
+$("pc-ranges").addEventListener("click", e => { const b = e.target.closest("[data-r]"); if (b) pcRange(b.dataset.r); });
+$("pc-type").addEventListener("change", e => { cfg.type = e.target.value; saveCfg(); pcBuild(true); });
+$("pc-log").addEventListener("click", () => { cfg.log = !cfg.log; if (cfg.log) cfg.pct = false; saveCfg(); pcBuild(true); });
+$("pc-pct").addEventListener("click", () => { cfg.pct = !cfg.pct; if (cfg.pct) cfg.log = false; saveCfg(); pcBuild(true); });
+$("pc-fit").addEventListener("click", () => { if (TV.main) { TV.main.timeScale().fitContent(); TV.main.priceScale("right").applyOptions({autoScale: true}); } });
+$("pc-full").addEventListener("click", () => { const el = $("tv"); if (document.fullscreenElement) document.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen().catch(() => {}); });
+document.addEventListener("fullscreenchange", () => { setAttr($("pc-full"), "aria-pressed", String(document.fullscreenElement === $("tv"))); setTimeout(drawShapes, 60); });
+$("pc-shot").addEventListener("click", async () => {        // the chart, its panes and your drawings as one PNG, saved by your browser
+  if (!TV.main) return;
+  const parts = [TV.main.takeScreenshot(), ...TV.subs.map(s => s.chart.takeScreenshot())];
+  const W = parts[0].width, H = parts.reduce((a, c) => a + c.height, 0), out = document.createElement("canvas"); out.width = W; out.height = H;
+  const g = out.getContext("2d"); let y = 0; for (const c of parts) { g.drawImage(c, 0, y); y += c.height; }
+  const svg = $("pc-draw");
+  if (svg.childNodes.length && !cfg.hide) {
+    const xml = new XMLSerializer().serializeToString(svg), img = new Image(), sc = parts[0].width / $("pc-main").clientWidth;
+    await new Promise(r => { img.onload = r; img.onerror = r; img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(xml); });
+    try { g.drawImage(img, 0, 0, svg.clientWidth * sc, svg.clientHeight * sc); } catch (e) {}
+  }
+  const a = h("a", {href: out.toDataURL("image/png"), download: `${pc.ticker}-${cfg.tf}-${new Date().toISOString().slice(0, 10)}.png`}); a.click();
+});
+new MutationObserver(() => { if (TV.main) { TV.main.applyOptions(lwTheme()); for (const s of TV.subs) s.chart.applyOptions(lwTheme()); pcBuild(true); } })
+  .observe(document.documentElement, {attributes: true, attributeFilter: ["data-theme"]});
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (TV.main) { TV.main.applyOptions(lwTheme()); pcBuild(true); } });
+
+// ---- drawing tools. Points are {d: date, p: price}; kept per ticker in this browser (localStorage), shown on every interval
+const DRW = {tool: "cursor", pending: null, sel: null, drag: null, store: (() => { try { return JSON.parse(localStorage.getItem(DRAW_KEY) || "{}"); } catch (e) { return {}; } })()};
+const shapes = () => (DRW.store[pc.ticker] = DRW.store[pc.ticker] || []);
+const saveShapes = () => { try { localStorage.setItem(DRAW_KEY, JSON.stringify(DRW.store)); } catch (e) {} };
+const TOOL_PTS = {trend: 2, ray: 2, hline: 1, vline: 1, rect: 2, fib: 2, measure: 2};
+const FIB = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1];
+function setTool(t) {
+  DRW.tool = t; DRW.pending = null; if (t !== "cursor") DRW.sel = null;
+  $("pc-draw").classList.toggle("on", t !== "cursor");
+  pcToolbarState(); drawShapes();
+}
+$("pc-tools").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.tool) setTool(DRW.tool === b.dataset.tool && b.dataset.tool !== "cursor" ? "cursor" : b.dataset.tool);
+  else if (b.id === "pc-magnet") { cfg.magnet = !cfg.magnet; saveCfg(); pcToolbarState(); }
+  else if (b.id === "pc-hide") { cfg.hide = !cfg.hide; saveCfg(); pcToolbarState(); drawShapes(); }
+  else if (b.id === "pc-trash") {
+    if (DRW.sel != null) { shapes().splice(DRW.sel, 1); DRW.sel = null; }
+    else if (shapes().length && confirm(`Remove all ${shapes().length} drawing(s) on ${pc.ticker}?`)) DRW.store[pc.ticker] = [];
+    saveShapes(); drawShapes();
+  }
+});
+function toXY(pt) {
+  const x = TV.main.timeScale().logicalToCoordinate(dateToLogical(pt.d)), y = TV.series.priceToCoordinate(pt.p);
+  return x == null || y == null ? null : [x, y];
+}
+function fromXY(x, y, snap) {
+  const ts = TV.main.timeScale(); let l = ts.coordinateToLogical(x), p = TV.series.coordinateToPrice(y);
+  if (l == null || p == null) return null;
+  l = Math.round(l);
+  if (snap && cfg.magnet && l >= 0 && l < pc.bars.length) {     // magnet: snap to the nearest open / high / low / close within 14 px
+    const b = pc.bars[l]; let best = null;
+    for (const v of [b.open, b.high, b.low, b.close]) { const yy = TV.series.priceToCoordinate(v); if (yy != null && Math.abs(yy - y) < 14 && (!best || Math.abs(yy - y) < best[0])) best = [Math.abs(yy - y), v]; }
+    if (best) p = best[1];
+  }
+  return {d: logicalToDate(l), p};
+}
+function drawShapes() {
+  const svg = $("pc-draw"); if (!svg || !TV.main || !pc.times.length) return;
+  const ts = TV.main.timeScale(), W = ts.width(), H = $("pc-main").clientHeight - (ts.height ? ts.height() : 28), out = [];
+  const dg = (pc.bars.at(-1) || {close: 100}).close < 20 ? 3 : 2, ink = col("--accent"), sel = col("--warn", 1);
+  const list = cfg.hide ? [] : shapes().map((s, i) => ({...s, i}));
+  if (DRW.pending && DRW.pending.b) list.push({...DRW.pending, i: -1});
+  if (DRW.measure) list.push({...DRW.measure, i: -1});
+  out.push(s("defs", {}, s("clipPath", {id: "pc-clip"}, s("rect", {x: 0, y: 0, width: W, height: Math.max(0, H)}))));
+  const g = s("g", {"clip-path": "url(#pc-clip)"}); out.push(g);
+  const label = (x, y, text, color, anchor = "start") => s("text", {x, y, fill: color, "font-size": 11, "font-weight": 600, "text-anchor": anchor, "paint-order": "stroke", stroke: col("--surface"), "stroke-width": 3}, text);
+  for (const sh of list) {
+    const isSel = sh.i === DRW.sel, c = isSel ? sel : sh.color || ink, w = isSel ? 2 : 1.5, A = toXY(sh.a), B = sh.b ? toXY(sh.b) : null;
+    if (!A) continue;
+    const parts = [], hit = [], idx = String(sh.i);
+    if (sh.type === "hline") { parts.push(s("line", {x1: 0, x2: W, y1: A[1], y2: A[1], stroke: c, "stroke-width": w}), label(W - 6, A[1] - 5, sh.a.p.toFixed(dg), c, "end"));
+      hit.push(s("line", {x1: 0, x2: W, y1: A[1], y2: A[1], class: "hit"})); }
+    else if (sh.type === "vline") { parts.push(s("line", {x1: A[0], x2: A[0], y1: 0, y2: H, stroke: c, "stroke-width": w}), label(A[0] + 5, 14, sh.a.d, c));
+      hit.push(s("line", {x1: A[0], x2: A[0], y1: 0, y2: H, class: "hit"})); }
+    else if (B && (sh.type === "trend" || sh.type === "ray")) {
+      let [x2, y2] = B;
+      if (sh.type === "ray" && B[0] !== A[0]) { const k = (B[1] - A[1]) / (B[0] - A[0]), xe = B[0] > A[0] ? W : 0; x2 = xe; y2 = A[1] + k * (xe - A[0]); }
+      parts.push(s("line", {x1: A[0], y1: A[1], x2, y2, stroke: c, "stroke-width": w}));
+      hit.push(s("line", {x1: A[0], y1: A[1], x2, y2, class: "hit"}));
+      if (isSel || sh.i === -1) { const ch = sh.b.p / sh.a.p - 1; parts.push(label(B[0] + 6, B[1] - 6, `${pct(ch)}`, c)); }
+    }
+    else if (B && sh.type === "rect") {
+      const x = Math.min(A[0], B[0]), y = Math.min(A[1], B[1]), rw = Math.abs(B[0] - A[0]), rh = Math.abs(B[1] - A[1]);
+      parts.push(s("rect", {x, y, width: rw, height: rh, fill: c, "fill-opacity": 0.1, stroke: c, "stroke-width": w}));
+      hit.push(s("rect", {x, y, width: rw, height: rh, class: "hitf"}));
+    }
+    else if (B && sh.type === "fib") {
+      const x1 = Math.min(A[0], B[0]);
+      FIB.forEach((f, k) => { const p = sh.b.p + (sh.a.p - sh.b.p) * f, y = TV.series.priceToCoordinate(p); if (y == null) return;
+        const cc = [col("--muted"), col("--bad"), col("--c2"), col("--c3"), col("--good"), col("--c1"), col("--muted")][k];
+        parts.push(s("line", {x1, x2: W, y1: y, y2: y, stroke: isSel ? sel : cc, "stroke-width": 1}), label(x1 + 4, y - 3, `${f} (${p.toFixed(dg)})`, isSel ? sel : cc));
+        hit.push(s("line", {x1, x2: W, y1: y, y2: y, class: "hit"})); });
+      parts.push(s("line", {x1: A[0], y1: A[1], x2: B[0], y2: B[1], stroke: c, "stroke-width": 1, "stroke-dasharray": "3 3"}));
+    }
+    else if (B && sh.type === "measure") {
+      const up = sh.b.p >= sh.a.p, cc = up ? col("--good") : col("--bad"), x = Math.min(A[0], B[0]), y = Math.min(A[1], B[1]);
+      const nb = Math.round(dateToLogical(sh.b.d) - dateToLogical(sh.a.d)), days = Math.round((Date.parse(sh.b.d) - Date.parse(sh.a.d)) / 864e5);
+      parts.push(s("rect", {x, y, width: Math.abs(B[0] - A[0]), height: Math.abs(B[1] - A[1]), fill: cc, "fill-opacity": 0.14, stroke: cc}),
+                 label((A[0] + B[0]) / 2, (up ? y : y + Math.abs(B[1] - A[1])) + (up ? -8 : 16), `${(sh.b.p - sh.a.p).toFixed(dg)} (${pct(sh.b.p / sh.a.p - 1)}) · ${nb} bars, ${days} days`, cc, "middle"));
+    }
+    if (isSel) for (const P of [A, B].filter(Boolean)) parts.push(s("circle", {cx: P[0], cy: P[1], r: 4.5, fill: col("--surface"), stroke: c, "stroke-width": 2}));
+    for (const x of hit) x.setAttribute("data-i", idx);
+    g.append(...parts, ...(sh.i >= 0 && DRW.tool === "cursor" ? hit : []));
+  }
+  svg.replaceChildren(...out);
+}
+{ // drawing: click-click or press-drag-release; in cursor mode a drawing can be picked, dragged or deleted (Delete)
+  const svg = $("pc-draw");
+  const at = e => { const r = svg.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  svg.addEventListener("pointerdown", e => {
+    if (!TV.main || e.button !== 0) return;
+    const [x, y] = at(e);
+    const hitI = e.target.dataset && e.target.dataset.i;
+    if (DRW.tool === "cursor") {
+      if (hitI == null) return;
+      DRW.sel = +hitI; const pt = fromXY(x, y, false);
+      DRW.drag = pt && {start: pt, orig: JSON.parse(JSON.stringify(shapes()[DRW.sel])), id: e.pointerId, l0: dateToLogical(pt.d)};
+      svg.setPointerCapture(e.pointerId); e.preventDefault(); drawShapes(); return;
+    }
+    const pt = fromXY(x, y, true); if (!pt) return;
+    e.preventDefault();
+    if (!DRW.pending) {
+      if (TOOL_PTS[DRW.tool] === 1) { shapes().push({type: DRW.tool, a: pt}); saveShapes(); setTool("cursor"); return; }
+      DRW.pending = {type: DRW.tool, a: pt, b: pt, x, y, down: true}; svg.setPointerCapture(e.pointerId);
+    } else finish(pt);
+    drawShapes();
+  });
+  svg.addEventListener("pointermove", e => {
+    if (!TV.main) return;
+    const [x, y] = at(e);
+    if (DRW.drag && DRW.drag.id === e.pointerId) {
+      const pt = fromXY(x, y, false); if (!pt) return;
+      const dl = dateToLogical(pt.d) - DRW.drag.l0, dp = pt.p - DRW.drag.start.p, sh = shapes()[DRW.sel], o = DRW.drag.orig;
+      for (const k of ["a", "b"]) if (o[k]) sh[k] = {d: logicalToDate(dateToLogical(o[k].d) + dl), p: o[k].p + dp};
+      drawShapes(); return;
+    }
+    if (DRW.pending) { const pt = fromXY(x, y, true); if (pt) { DRW.pending.b = pt; drawShapes(); } }
+  });
+  svg.addEventListener("pointerup", e => {
+    if (DRW.drag) { DRW.drag = null; saveShapes(); return; }
+    if (DRW.pending && DRW.pending.down) { DRW.pending.down = false; const [x, y] = at(e);
+      if (Math.hypot(x - DRW.pending.x, y - DRW.pending.y) > 6) finish(DRW.pending.b); }
+  });
+  function finish(pt) {
+    const p = DRW.pending; DRW.pending = null; p.b = pt;
+    if (p.type === "measure") { DRW.measure = p; setTimeout(() => { if (DRW.measure === p) { DRW.measure = null; drawShapes(); } }, 8000); }
+    else { shapes().push({type: p.type, a: p.a, b: p.b}); saveShapes(); }
+    setTool("cursor");
+  }
+  // clicking an empty part of the chart drops the selection
+  $("pc-main").addEventListener("pointerdown", e => { if (DRW.tool === "cursor" && !(e.target.dataset && e.target.dataset.i) && DRW.sel != null) { DRW.sel = null; drawShapes(); } });
+}
+addEventListener("keydown", e => {                // chart keys (Charts tab): Alt+T/H/V/R/F/M tools, Esc, Delete, L log, Alt+S picture
+  if (curTab !== "charts" || !TV.main) return;
+  const a = document.activeElement; if (/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) || document.querySelector("dialog[open]")) return;
+  const k = e.key.toLowerCase();
+  if (e.altKey && !e.ctrlKey && !e.metaKey) {
+    const t = {t: "trend", h: "hline", v: "vline", r: "rect", f: "fib", m: "measure", y: "ray"}[k];
+    if (t) { e.preventDefault(); setTool(t); return; }
+    if (k === "s") { e.preventDefault(); $("pc-shot").click(); return; }
+  }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === "Escape" && DRW.measure) { DRW.measure = null; drawShapes(); }
+  if (e.key === "Escape") { if (DRW.pending || DRW.tool !== "cursor") { setTool("cursor"); e.preventDefault(); } else if (DRW.sel != null) { DRW.sel = null; drawShapes(); } return; }
+  if ((e.key === "Delete" || e.key === "Backspace") && DRW.sel != null) { e.preventDefault(); shapes().splice(DRW.sel, 1); DRW.sel = null; saveShapes(); drawShapes(); }
+});
+
+// ---- opening a ticker
 function fillTickerPicker(d) {
   const groups = d.chart_groups, sel = $("pc-ticker"), key = JSON.stringify(groups);
   if (sel.dataset.filled === key) return;
@@ -2147,7 +2636,9 @@ async function openChart(ticker, focus = null) {
   const sel = $("pc-ticker");
   if (![...sel.options].some(o => o.value === ticker)) sel.prepend(h("option", {value: ticker}, ticker));
   sel.value = ticker;
-  if (pc.ticker !== ticker || !pc.data) {
+  if (!LWC) { $("pc-head").replaceChildren(h("span", {class: "sec-err", role: "alert"}, "The chart engine (dashboard/vendor/lightweight-charts-4.2.3.js) did not load.")); return; }
+  const fresh = pc.ticker !== ticker || !pc.data;
+  if (fresh) {
     const seq = ++pc.seq;
     painted.delete("pc-head");
     if (!chartCache.has(ticker)) $("pc-head").replaceChildren(h("span", {class: "load-box"}, h("span", {class: "spinner", "aria-hidden": "true"}), "Loading " + ticker + "…"));
@@ -2155,7 +2646,7 @@ async function openChart(ticker, focus = null) {
     try {
       const d = await getChart(ticker);
       if (seq !== pc.seq) return;
-      pc.data = d; pc.ticker = ticker;
+      pc.data = d; pc.ticker = ticker; DRW.sel = null; DRW.pending = null;
     } catch (e) {
       if (seq === pc.seq) {
         $("pc-head").replaceChildren(h("span", {class: "sec-err", role: "alert"}, h("span", {"aria-hidden": "true"}, "⚠"),
@@ -2168,16 +2659,85 @@ async function openChart(ticker, focus = null) {
     $("pc-wrap").removeAttribute("aria-busy");
     prefetchNeighbours();
   }
-  const bars = pc.data.bars, last = bars.length - 1;
   const hd = focus && pc.data.holds.find(x => x.entry_date === focus.entry_date && (focus.exit_date ? x.exit_date === focus.exit_date : x.open));
+  pc.focusId = hd ? hd.id : null;
+  pcBuild(false);
   if (hd) {                                     // zoom to the trade with some context either side
-    const a = dateIdx(bars, hd.entry_date), b = hd.exit_date ? dateIdx(bars, hd.exit_date) : last;
-    pc.i0 = Math.max(0, (a < 0 ? last : a) - 40); pc.i1 = Math.min(last, (b < 0 ? last : b) + 15);
-    if (pc.i1 - pc.i0 < 30) pc.i0 = Math.max(0, pc.i1 - 60);
-    pc.focusId = hd.id;
-  } else { pc.focusId = null; pc.i1 = last; pc.i0 = Math.max(0, last - pc.n + 1); }
-  pc.cur = null;
-  drawPrice();
+    const a = barOf(hd.entry_date), b = hd.exit_date ? barOf(hd.exit_date) : pc.times.length - 1;
+    TV.main.timeScale().setVisibleLogicalRange({from: Math.max(0, a - 40), to: Math.max(b, a) + 15});
+    pc.focusId = hd.id; pcToolbarState();
+  }
+  paintHead(); paintTrades();
+  loadAbout(ticker);
+}
+function pcRefresh() { if (TV.main) { pcLegend(null); drawShapes(); } }
+function paintHead() {
+  const d = pc.data, bars = d.bars, lb = bars.at(-1), pb = bars.at(-2) || lb, chg = lb[4] / pb[4] - 1;
+  paint("pc-head", [d.ticker, lb, pb, d.lists, (lastData || {}).watchlist ? Object.keys(lastData.watchlist) : 0, signalChips(d.ticker).map(c => c.textContent)], () => [
+    h("span", {class: "tk"}, d.ticker),
+    h("span", {class: "last"}, lb[4].toFixed(2) + (d.currency !== "USD" ? " " + d.currency : "")),
+    h("span", {class: chg >= 0 ? "up" : "down"}, pct(chg) + " on " + lb[0]),
+    d.lists.length ? h("span", {class: "sub"}, "in: " + d.lists.join(", ")) : null,
+    ...signalChips(d.ticker)]);
+}
+function paintTrades() {
+  const d = pc.data;
+  paint("pc-trades", [d.ticker, d.holds, pc.focusId, sorts["pc-trades"]], () => table("pc-trades", [
+    {h: "Book", link: 1, f: r => BOOK_NAMES[r.book] || r.book},
+    {h: "Shares", n: 1, f: r => r.shares},
+    {h: "Bought", f: r => `${r.entry_date || "?"} @ ${px(r.entry_px)}`},
+    {h: "Sold", f: r => r.open ? "still held" + (r.stop ? ` · stop ${px(r.stop)}` : "") : `${r.exit_date} @ ${px(r.exit_px)}`},
+    {h: "Return", n: 1, f: r => pct(r.ret), cls: r => r.ret == null ? "" : r.ret >= 0 ? "up" : "down"},
+    {h: "P&L USD", n: 1, f: r => r.pnl_usd == null ? (r.open ? "open" : "–") : signed(r.pnl_usd), cls: r => r.pnl_usd == null ? "" : r.pnl_usd >= 0 ? "up" : "down"},
+  ], d.holds, {act: r => ({...chartAct(d.ticker, {entry_date: r.entry_date, exit_date: r.exit_date, open: r.open}), title: "Zoom to this trade"}),
+               rowCls: r => r.id === pc.focusId ? "focus" : "", caption: "Your trades in " + d.ticker, emptyText: "The bot has not traded " + d.ticker + " yet."}));
+}
+
+// company profile (/api/company: Yahoo, cached 30 days on disk by src/company.py); display only, never used by a rule
+const aboutCache = new Map();
+async function loadAbout(tk) {
+  const el = $("pc-about"); if (!el || el.dataset.tk === tk) return;
+  el.dataset.tk = tk;
+  let p = aboutCache.get(tk);
+  if (!p) {
+    el.replaceChildren(h("span", {class: "load-box"}, h("span", {class: "spinner", "aria-hidden": "true"}), "Loading the company profile of " + tk + "…"));
+    p = api("/api/company?t=" + encodeURIComponent(tk), {timeout: 35000}); aboutCache.set(tk, p);
+  }
+  try { const c = await p; if (el.dataset.tk === tk) el.replaceChildren(...aboutView(c)); }
+  catch (e) {
+    aboutCache.delete(tk);
+    if (el.dataset.tk !== tk) return;
+    el.dataset.tk = "";
+    el.replaceChildren(h("p", {class: "sub"}, e.status === 404 ? "No company profile available for " + tk + "." : "Couldn't load the company profile of " + tk + ": " + e.message + "."));
+  }
+}
+function aboutView(c) {
+  const big = v => v >= 1e12 ? (v / 1e12).toFixed(2) + " T" : v >= 1e9 ? (v / 1e9).toFixed(1) + " B" : v >= 1e6 ? (v / 1e6).toFixed(0) + " M" : Math.round(v).toLocaleString("en-GB");
+  const cur = c.currency ? " " + c.currency : "", fund = c.quote_type === "ETF" || c.quote_type === "MUTUALFUND";
+  const rows = [
+    ["Market cap", c.market_cap && big(c.market_cap) + cur],
+    ["Fund size", c.total_assets && big(c.total_assets) + cur],
+    ["Fund family", c.fund_family], ["Category", c.category],
+    ["Yearly cost", c.expense_ratio != null && c.expense_ratio.toFixed(2) + "%"],
+    ["Employees", c.employees && c.employees.toLocaleString("en-GB")],
+    ["P/E (last 12 m / next)", (c.pe || c.forward_pe) && [c.pe, c.forward_pe].map(v => v ? v.toFixed(1) : "–").join(" / ")],
+    ["Dividend yield", c.dividend_yield != null && c.dividend_yield.toFixed(2) + "%"],
+    ["Beta", c.beta != null && c.beta.toFixed(2)],
+    ["52-week range", c.low_52w && c.high_52w && c.low_52w.toFixed(2) + " – " + c.high_52w.toFixed(2) + cur],
+    ["Exchange", c.exchange],
+    ["Headquarters", [c.city, c.country].filter(Boolean).join(", ")],
+  ].filter(r => r[1]);
+  const site = /^https?:\/\//i.test(c.website || "") ? c.website : null;
+  if (site) rows.push(["Website", h("a", {href: site, target: "_blank", rel: "noopener noreferrer"}, site.replace(/^https?:\/\/(www\.)?/i, "").replace(/\/$/, ""))]);
+  const text = c.summary || "", cut = text.length > 520 ? text.lastIndexOf(". ", 480) + 1 || 480 : 0;
+  return [
+    h("p", {class: "about-name"}, c.name || c.short_name || c.ticker),
+    h("div", {class: "about-tags"}, ...[fund ? "Fund / ETF" : null, c.sector, c.industry, c.country].filter(Boolean).map(x => h("span", {class: "chip"}, x))),
+    text ? h("p", {class: "about-text"}, cut ? text.slice(0, cut) + " " : text, cut ? h("details", {}, h("summary", {}, "Read more"), text.slice(cut)) : null)
+         : h("p", {class: "sub"}, "Yahoo has no description for this " + (fund ? "fund." : "company.")),
+    rows.length ? h("dl", {class: "kv"}, ...rows.flatMap(([k, v]) => [h("dt", {}, k), h("dd", {}, v)])) : null,
+    h("p", {class: "sub about-src"}, "Source: Yahoo Finance, fetched " + (c.fetched || "?").slice(0, 10) + " (refreshed every 30 days). For reading only: no rule or order uses it."),
+  ];
 }
 // price data per ticker, kept 5 minutes so flipping between tickers is instant; the next ticker is fetched ahead when the browser is idle
 const chartCache = new Map();
@@ -2209,294 +2769,9 @@ function signalChips(tk) {                      // which rules signal this ticke
   }
   return out;
 }
-function drawPrice() {
-  const d = pc.data, svg = $("pc"); if (!d) return;
-  const W = svg.clientWidth; if (!W) return;
-  const on = k => !!indOn[k], I = d.ind || {}, subs = ["rsi", "macd", "atr"].filter(on);
-  const baseH = Math.round(Math.min(420, Math.max(280, innerHeight * 0.52))), H = baseH + subs.length * (W < 500 ? 84 : 100);
-  if (svg.style.height !== H + "px") svg.style.height = H + "px";
-  const P = {l: 8, r: 64, t: 12, b: 22}, volH = Math.round(baseH * 0.13), gap = 8;
-  const volB = subs.length ? baseH - 10 : H - P.b, priceB = volB - volH - gap;
-  const bars = d.bars, i0 = pc.i0, i1 = pc.i1, n = i1 - i0 + 1, bw = (W - P.l - P.r) / n;
-  const X = i => P.l + (i - i0 + 0.5) * bw;
-  let lo = Infinity, hi = -Infinity;
-  for (let i = i0; i <= i1; i++) { lo = Math.min(lo, bars[i][3]); hi = Math.max(hi, bars[i][2]); }
-  const inView = i => i >= i0 && i <= i1;
-  for (const hd of d.holds) {
-    for (const [dt, v] of [[hd.entry_date, hd.entry_px], [hd.exit_date, hd.exit_px]]) if (v && inView(dateIdx(bars, dt))) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
-    if (hd.stop) { lo = Math.min(lo, hd.stop); hi = Math.max(hi, hd.stop); }
-  }
-  for (const p of d.planned) { lo = Math.min(lo, p.limit); hi = Math.max(hi, p.limit); }
-  for (const [k, a, b] of [["bb", "bb_lo", "bb_up"], ["w52", "lo52", "hi52"], ["ema", "ema9", "ema21"]]) if (on(k))
-    for (let i = i0; i <= i1; i++) for (const v of [I[a]?.[i], I[b]?.[i]]) if (v != null) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
-  const pad = (hi - lo) * 0.08 || hi * 0.02; lo -= pad; hi += pad;
-  const Y = v => P.t + (1 - (v - lo) / (hi - lo)) * (priceB - P.t);
-  let vmax = 1; for (let i = i0; i <= i1; i++) vmax = Math.max(vmax, bars[i][5]);
-  const VY = v => volB - v / vmax * volH;
-  Object.assign(pc, {W, P, bw, X, Y, lo, hi, priceB});
-  const f = v => v.toFixed(1), out = [], sma = on("sma");
-  const pathOf = (arr, Yf) => { let p = "", pen = false;     // a line through the non-null values in view
-    for (let i = i0; i <= i1; i++) { const v = arr?.[i]; if (v == null) { pen = false; continue; } p += (pen ? "L" : "M") + f(X(i)) + " " + f(Yf(v)); pen = true; }
-    return p; };
-  const lineOf = (arr, Yf, col, extra = {}) => { const p = pathOf(arr, Yf); return p ? s("path", {d: p, fill: "none", stroke: col, "stroke-width": 1.4, ...extra}) : null; };
-  if (on("bb")) {                               // Bollinger band: shaded between the bands, thin edges
-    let run = [];
-    const flush = () => { if (run.length > 1) out.push(s("path", {d: "M" + run.map(i => f(X(i)) + " " + f(Y(I.bb_up[i]))).join("L") + "L" +
-                            [...run].reverse().map(i => f(X(i)) + " " + f(Y(I.bb_lo[i]))).join("L") + "Z", fill: "var(--ink-2)", "fill-opacity": 0.08})); run = []; };
-    for (let i = i0; i <= i1; i++) { if (I.bb_up?.[i] != null && I.bb_lo?.[i] != null) run.push(i); else flush(); }
-    flush();
-    out.push(lineOf(I.bb_up, Y, "var(--muted)", {"stroke-width": 1}), lineOf(I.bb_lo, Y, "var(--muted)", {"stroke-width": 1}),
-             lineOf(I.bb_mid, Y, "var(--muted)", {"stroke-width": 1, "stroke-dasharray": "2 3"}));
-  }
-
-  for (let k = 0; k <= 5; k++) {                // grid + price axis (right)
-    const v = lo + (hi - lo) * k / 5, y = f(Y(v));
-    out.push(s("line", {x1: P.l, x2: W - P.r, y1: y, y2: y, stroke: "var(--line)"}), s("text", {x: W - P.r + 6, y: +y + 4}, v.toFixed(v < 20 ? 3 : 2)));
-  }
-  const step = Math.max(1, Math.round(n / (W < 500 ? 3 : 6)));
-  for (let i = i0; i <= i1; i += step)
-    out.push(s("text", {x: f(X(i)), y: H - 6, "text-anchor": "middle"}, new Date(bars[i][0]).toLocaleDateString("en-GB", {day: "numeric", month: "short", year: n > 200 ? "2-digit" : undefined})));
-  for (const hd of d.holds) {                   // holding periods (shaded) with the entry price as a dashed line
-    let a = dateIdx(bars, hd.entry_date), b = hd.exit_date ? dateIdx(bars, hd.exit_date) : bars.length - 1;
-    if (a < 0 || b < i0 || a > i1) continue;
-    a = Math.max(a, i0); b = Math.min(b, i1);
-    const foc = hd.id === pc.focusId;
-    out.push(s("rect", {x: f(X(a) - bw / 2), y: P.t, width: f((b - a + 1) * bw), height: f(priceB - P.t), fill: "var(--accent)", "fill-opacity": foc ? 0.13 : 0.06}));
-    if (hd.entry_px) out.push(s("line", {x1: f(X(a) - bw / 2), x2: f(X(b) + bw / 2), y1: f(Y(hd.entry_px)), y2: f(Y(hd.entry_px)), stroke: "var(--good)", "stroke-dasharray": "4 3", "stroke-width": foc ? 1.5 : 1}));
-    if (hd.stop) out.push(s("line", {x1: f(X(a) - bw / 2), x2: W - P.r, y1: f(Y(hd.stop)), y2: f(Y(hd.stop)), stroke: "var(--bad)", "stroke-dasharray": "2 3"}),
-                          s("text", {x: W - P.r - 4, y: f(Y(hd.stop) - 4), "text-anchor": "end", class: "mk sell"}, "stop " + hd.stop.toFixed(2)));
-  }
-  const cw = Math.max(bw * 0.7, 1), ch = Math.max(bw * 0.35, 0.5);
-  for (let i = i0; i <= i1; i++) {              // volume
-    const up = bars[i][4] >= bars[i][1];
-    out.push(s("rect", {x: f(X(i) - ch), y: f(VY(bars[i][5])), width: f(cw), height: f(volB - VY(bars[i][5])), fill: up ? "var(--good)" : "var(--bad)", "fill-opacity": 0.28}));
-  }
-  if (sma) for (const k of ["20", "50", "200"]) {   // moving averages
-    let path = "", pen = false;
-    for (let i = i0; i <= i1; i++) { const v = d.sma[k][i]; if (v == null) { pen = false; continue; } path += (pen ? "L" : "M") + f(X(i)) + " " + f(Y(v)); pen = true; }
-    if (path) out.push(s("path", {d: path, fill: "none", stroke: SMA_COL[k], "stroke-width": 1.4, opacity: 0.9}));
-  }
-  if (on("ema")) out.push(lineOf(I.ema9, Y, "var(--c3)", {"stroke-width": 1.6}), lineOf(I.ema21, Y, "var(--c4)", {"stroke-width": 1.6}));
-  if (on("w52")) for (const [k, name] of [["hi52", "52w high"], ["lo52", "52w low"]]) {
-    out.push(lineOf(I[k], Y, "var(--ink-2)", {"stroke-width": 1, "stroke-dasharray": "6 3 1 3"}));
-    const v = I[k]?.[i1]; if (v != null) out.push(s("text", {x: W - P.r - 4, y: f(Y(v) + (k === "hi52" ? -4 : 12)), "text-anchor": "end", class: "ind-lbl"}, `${name} ${v.toFixed(2)}`));
-  }
-  if (subs.length) {                            // sub-panels under the volume: same x-axis, crosshair, zoom and pan
-    const top0 = baseH, sh = (H - P.b - baseH) / subs.length, num = (v, dg = 2) => v == null ? "–" : v.toFixed(dg);
-    subs.forEach((k, j) => {
-      const y0 = top0 + j * sh + 18, y1 = top0 + (j + 1) * sh - 4, lastI = (arr) => { for (let i = i1; i >= i0; i--) if (arr?.[i] != null) return i; return -1; };
-      let a, b, series, guides = [], label;
-      if (k === "rsi") { a = 0; b = 100; guides = [30, 70]; series = [[I.rsi, "var(--c1)"]]; const li = lastI(I.rsi); label = `RSI 14 · ${num(I.rsi?.[li], 1)}`; }
-      if (k === "macd") {
-        let m = 1e-9; for (let i = i0; i <= i1; i++) for (const v of [I.macd?.[i], I.macd_sig?.[i], I.macd_hist?.[i]]) if (v != null) m = Math.max(m, Math.abs(v));
-        a = -m * 1.1; b = m * 1.1; guides = [0]; series = [[I.macd, "var(--c1)"], [I.macd_sig, "var(--c2)"]];
-        const li = lastI(I.macd); label = `MACD 12/26/9 · ${num(I.macd?.[li], 3)} / signal ${num(I.macd_sig?.[li], 3)}`;
-      }
-      if (k === "atr") {
-        const pctA = (I.atr_pct || []).map(v => v == null ? null : v * 100);
-        a = Infinity; b = -Infinity; for (let i = i0; i <= i1; i++) if (pctA[i] != null) { a = Math.min(a, pctA[i]); b = Math.max(b, pctA[i]); }
-        if (!isFinite(a)) { a = 0; b = 1; } const pd = (b - a) * 0.1 || 0.1; a -= pd; b += pd;
-        series = [[pctA, "var(--c4)"]]; const li = lastI(pctA); label = `ATR 14 · ${num(pctA[li], 2)}% of price`;
-      }
-      const SY = v => y0 + (1 - (v - a) / (b - a)) * (y1 - y0);
-      out.push(s("line", {x1: P.l, x2: W - P.r, y1: f(top0 + j * sh + 2), y2: f(top0 + j * sh + 2), stroke: "var(--axis)"}),
-               s("text", {x: P.l + 2, y: f(top0 + j * sh + 14), class: "ind-lbl"}, label));
-      for (const g of guides) out.push(s("line", {x1: P.l, x2: W - P.r, y1: f(SY(g)), y2: f(SY(g)), stroke: "var(--axis)", "stroke-dasharray": "3 3"}),
-                                       s("text", {x: W - P.r + 6, y: f(SY(g) + 4)}, String(g)));
-      if (k !== "rsi") for (const v of [a, b]) out.push(s("text", {x: W - P.r + 6, y: f(SY(v) + (v === b ? 9 : -1))}, v.toFixed(k === "atr" ? 1 : 2) + (k === "atr" ? "%" : "")));
-      if (k === "macd") for (let i = i0; i <= i1; i++) { const v = I.macd_hist?.[i]; if (v == null) continue;
-        out.push(s("rect", {x: f(X(i) - ch), y: f(Math.min(SY(v), SY(0))), width: f(cw), height: f(Math.max(0.5, Math.abs(SY(v) - SY(0)))), fill: v >= 0 ? "var(--good)" : "var(--bad)", "fill-opacity": 0.45})); }
-      for (const [arr, col] of series) out.push(lineOf(arr, SY, col, {"stroke-width": 1.5}));
-    });
-  }
-  for (let i = i0; i <= i1; i++) {              // candles
-    const [, o, hh, l, c] = bars[i], up = c >= o, col = up ? "var(--good)" : "var(--bad)";
-    out.push(s("line", {x1: f(X(i)), x2: f(X(i)), y1: f(Y(hh)), y2: f(Y(l)), stroke: col}),
-             s("rect", {x: f(X(i) - ch), y: f(Y(Math.max(o, c))), width: f(cw), height: f(Math.max(1, Math.abs(Y(o) - Y(c)))), fill: up ? "var(--surface)" : col, stroke: col}));
-  }
-  const buys = {};                              // buy (▲ under the bar) and sell (▼ above the bar) markers with labels
-  for (const hd of d.holds) if (hd.entry_date && hd.entry_px) {
-    const key = hd.entry_date + "|" + hd.entry_px.toFixed(4);
-    buys[key] = buys[key] || {date: hd.entry_date, px: hd.entry_px, shares: 0, focus: false};
-    buys[key].shares += hd.shares; buys[key].focus ||= hd.id === pc.focusId;
-  }
-  const marker = (i, price, kind, label, foc) => {
-    if (!inView(i)) return;
-    const x = X(i), z = foc ? 8 : 6;
-    const yb = kind === "buy" ? Math.max(Y(bars[i][3]), Y(price)) + 4 : Math.min(Y(bars[i][2]), Y(price)) - 4;
-    const pts = kind === "buy" ? `${f(x)},${f(yb)} ${f(x - z)},${f(yb + z * 1.4)} ${f(x + z)},${f(yb + z * 1.4)}` : `${f(x)},${f(yb)} ${f(x - z)},${f(yb - z * 1.4)} ${f(x + z)},${f(yb - z * 1.4)}`;
-    const right = x < W - P.r - 150;
-    out.push(s("polygon", {points: pts, fill: kind === "buy" ? "var(--good)" : "var(--bad)", stroke: "var(--surface)"}),
-             s("text", {x: f(x + (right ? z + 3 : -z - 3)), y: f(kind === "buy" ? yb + z * 1.4 + 2 : yb - z * 1.4 + 9), "text-anchor": right ? "start" : "end", class: "mk " + kind}, label));
-  };
-  for (const b of Object.values(buys)) marker(dateIdx(bars, b.date), b.px, "buy", `BUY ${b.shares} @ ${b.px.toFixed(2)}`, b.focus);
-  for (const hd of d.holds) if (!hd.open && hd.exit_date)
-    marker(dateIdx(bars, hd.exit_date), hd.exit_px, "sell", `SELL ${hd.shares} @ ${hd.exit_px.toFixed(2)}` + (hd.ret != null ? ` (${pct(hd.ret)})` : ""), hd.id === pc.focusId);
-  for (const p of d.planned) {                  // tonight's planned orders: dashed line at the limit price
-    out.push(s("line", {x1: f(X(i1) - bw * 6), x2: W - P.r, y1: f(Y(p.limit)), y2: f(Y(p.limit)), stroke: "var(--accent)", "stroke-dasharray": "6 3"}),
-             s("text", {x: f(X(i1) - bw * 6), y: f(Y(p.limit) - 4), "text-anchor": "end", class: "mk plan"}, `planned ${p.side} ${p.qty} LMT ${p.limit}`));
-  }
-  pc.cross = s("line", {y1: P.t, y2: H - P.b, stroke: "var(--axis)", visibility: "hidden"});
-  pc.hcross = s("line", {x1: P.l, x2: W - P.r, stroke: "var(--axis)", "stroke-dasharray": "3 3", visibility: "hidden"});   // price under the pointer
-  pc.hlabel = s("g", {visibility: "hidden"}, s("rect", {x: W - P.r + 1, y: -9, width: P.r - 2, height: 18, rx: 3, fill: "var(--ink)"}),
-                s("text", {x: W - P.r + 5, y: 4, style: "fill:var(--surface);font-weight:600"}, ""));
-  out.push(pc.cross, pc.hcross, pc.hlabel);
-  svg.replaceChildren(...out.filter(Boolean));
-
-  const lb = bars.at(-1), pb = bars.at(-2) || lb, chg = lb[4] / pb[4] - 1, rv = bars[i1][4] / bars[i0][4] - 1;
-  const d0 = new Date(bars[i0][0]).toLocaleDateString("en-GB", {day: "numeric", month: "short", year: "numeric"}),
-        d1 = new Date(bars[i1][0]).toLocaleDateString("en-GB", {day: "numeric", month: "short", year: "numeric"});
-  svg.setAttribute("aria-label", `${d.ticker} daily candles, ${d0} to ${d1}: ${pct(rv)} over the ${n} days shown, last close ${lb[4].toFixed(2)}${subs.length ? ", with " + subs.map(k => k.toUpperCase()).join(", ") + " panels" : ""}. Focus and use the arrow keys to read each day.`);
-  paint("pc-head", [d.ticker, lb, pb, i0, i1, d.lists, (lastData || {}).watchlist ? Object.keys(lastData.watchlist) : 0, signalChips(d.ticker).map(c => c.textContent)], () => [
-    h("span", {class: "tk"}, d.ticker),
-    h("span", {class: "last"}, lb[4].toFixed(2) + (d.currency !== "USD" ? " " + d.currency : "")),
-    h("span", {class: chg >= 0 ? "up" : "down"}, pct(chg) + " on " + lb[0]),
-    d.lists.length ? h("span", {class: "sub"}, "in: " + d.lists.join(", ")) : null,
-    h("span", {class: "chip " + (rv >= 0 ? "pass" : "fail")}, `${pct(rv)} over the ${n} days shown`),
-    ...signalChips(d.ticker)]);
-  const key = (col, text, dash) => h("span", {}, h("span", {class: "key", style: `border-color:${col}` + (dash ? ";border-top-style:dashed" : "")}), text);
-  paint("pc-legend", [indOn], () => [
-    ...(sma ? [20, 50, 200].map(k => key(SMA_COL[k], k + "-day average")) : []),
-    ...(on("ema") ? [key("var(--c3)", "EMA 9"), key("var(--c4)", "EMA 21")] : []),
-    on("bb") ? h("span", {}, h("span", {class: "key", style: "border-top:8px solid color-mix(in srgb, var(--ink-2) 16%, transparent);height:8px;border-bottom:1px solid var(--muted)"}), "Bollinger band (20, 2σ)") : null,
-    on("w52") ? key("var(--ink-2)", "52-week high / low", true) : null,
-    on("rsi") ? key("var(--c1)", "RSI 14 (30 / 70 lines)") : null,
-    ...(on("macd") ? [key("var(--c1)", "MACD"), key("var(--c2)", "signal"), h("span", {}, h("span", {style: "color:var(--good-ink)", "aria-hidden": "true"}, "▮ "), "histogram")] : []),
-    on("atr") ? key("var(--c4)", "ATR 14, % of price") : null,
-    h("span", {}, h("span", {style: "color:var(--good-ink)", "aria-hidden": "true"}, "▲ "), "your buy"), h("span", {}, h("span", {style: "color:var(--bad-ink)", "aria-hidden": "true"}, "▼ "), "your sell"),
-    h("span", {}, h("span", {class: "key", style: "border-color:var(--good);border-top-style:dashed"}), "your entry price (shaded = held)")]);
-  for (const b of $("pc-ranges").children) setAttr(b, "aria-pressed", String(!pc.focusId && +b.dataset.n === pc.n));
-  paint("pc-trades", [d.ticker, d.holds, pc.focusId, sorts["pc-trades"]], () => table("pc-trades", [
-    {h: "Book", link: 1, f: r => BOOK_NAMES[r.book] || r.book},
-    {h: "Shares", n: 1, f: r => r.shares},
-    {h: "Bought", f: r => `${r.entry_date || "?"} @ ${px(r.entry_px)}`},
-    {h: "Sold", f: r => r.open ? "still held" + (r.stop ? ` · stop ${px(r.stop)}` : "") : `${r.exit_date} @ ${px(r.exit_px)}`},
-    {h: "Return", n: 1, f: r => pct(r.ret), cls: r => r.ret == null ? "" : r.ret >= 0 ? "up" : "down"},
-    {h: "P&L USD", n: 1, f: r => r.pnl_usd == null ? (r.open ? "open" : "–") : signed(r.pnl_usd), cls: r => r.pnl_usd == null ? "" : r.pnl_usd >= 0 ? "up" : "down"},
-  ], d.holds, {act: r => ({...chartAct(d.ticker, {entry_date: r.entry_date, exit_date: r.exit_date, open: r.open}), title: "Zoom to this trade"}),
-               rowCls: r => r.id === pc.focusId ? "focus" : "", caption: "Your trades in " + d.ticker, emptyText: "The bot has not traded " + d.ticker + " yet."}));
-  if (pc.cur != null) pcTip(pc.cur);
-}
-function pcTip(i) {                             // crosshair + readout for bar i (pointer or keyboard)
-  const d = pc.data, tip = $("pc-tip"); if (!d || !pc.cross) return;
-  i = Math.min(pc.i1, Math.max(pc.i0, i));
-  const [dt, o, hh, l, c, v] = d.bars[i], prev = i ? d.bars[i - 1][4] : o, x = pc.X(i);
-  pc.cross.setAttribute("x1", x); pc.cross.setAttribute("x2", x); pc.cross.setAttribute("visibility", "visible");
-  const I = d.ind || {}, on = k => !!indOn[k], n2 = (v, dg = 2) => v == null ? "–" : v.toFixed(dg);
-  const sm = on("sma") ? ["20", "50", "200"].map(k => d.sma[k][i] != null ? `${k}d ${d.sma[k][i].toFixed(2)}` : "").filter(Boolean).join(" · ") : "";
-  const extra = [
-    on("ema") && `EMA 9 ${n2(I.ema9?.[i])} · EMA 21 ${n2(I.ema21?.[i])}`,
-    on("bb") && `Bollinger ${n2(I.bb_lo?.[i])} – ${n2(I.bb_up?.[i])} (mid ${n2(I.bb_mid?.[i])})`,
-    on("w52") && `52w high ${n2(I.hi52?.[i])} · low ${n2(I.lo52?.[i])}`,
-    on("rsi") && `RSI 14 ${n2(I.rsi?.[i], 1)}`,
-    on("macd") && `MACD ${n2(I.macd?.[i], 3)} · signal ${n2(I.macd_sig?.[i], 3)} · hist ${n2(I.macd_hist?.[i], 3)}`,
-    on("atr") && `ATR 14 ${I.atr_pct?.[i] == null ? "–" : (I.atr_pct[i] * 100).toFixed(2) + "%"} of price`].filter(Boolean);
-  tip.replaceChildren(h("b", {}, new Date(dt).toLocaleDateString("en-GB", {weekday: "short", day: "numeric", month: "short", year: "numeric"})),
-    h("div", {}, `O ${o.toFixed(2)}  H ${hh.toFixed(2)}  L ${l.toFixed(2)}  C ${c.toFixed(2)}`),
-    h("div", {class: c >= prev ? "up" : "down"}, `${pct(c / prev - 1)} on the day · vol ${v.toLocaleString("en-US")}`),
-    sm ? h("div", {class: "sub"}, sm) : null, ...extra.map(x => h("div", {class: "sub"}, x)));
-  tip.hidden = false;
-  const tw = tip.offsetWidth, tx = x + 14;
-  tip.style.left = Math.max(0, tx + tw > pc.W ? x - tw - 14 : tx) + "px"; tip.style.top = "10px";
-}
-function pcHide() { $("pc-tip").hidden = true; for (const el of [pc.cross, pc.hcross, pc.hlabel]) if (el) el.setAttribute("visibility", "hidden"); }
-function pcHLine(y) {                           // horizontal crosshair + the price at the pointer, on the price axis
-  if (!pc.hcross) return;
-  const on = y >= pc.P.t && y <= pc.priceB, vis = on ? "visible" : "hidden";
-  pc.hcross.setAttribute("visibility", vis); pc.hlabel.setAttribute("visibility", vis);
-  if (!on) return;
-  const v = pc.lo + (1 - (y - pc.P.t) / (pc.priceB - pc.P.t)) * (pc.hi - pc.lo);
-  pc.hcross.setAttribute("y1", y.toFixed(1)); pc.hcross.setAttribute("y2", y.toFixed(1));
-  pc.hlabel.setAttribute("transform", `translate(0 ${y.toFixed(1)})`); pc.hlabel.lastChild.textContent = v.toFixed(v < 20 ? 3 : 2);
-}
-function pcReset() { if (!pc.ticker) return; pc.n = pc.range; pc.focusId = null; openChart(pc.ticker); }
-$("pc-reset").addEventListener("click", pcReset);
-function pcSetView(i0, nn) {
-  const last = pc.data.bars.length - 1; nn = Math.max(15, Math.min(last + 1, nn));
-  i0 = Math.max(0, Math.min(last - nn + 1, Math.round(i0)));
-  pc.i0 = i0; pc.i1 = i0 + nn - 1; pc.focusId = null; pc.n = nn; drawPrice();
-}
-function pcZoom(factor, at) {
-  if (!pc.data) return;
-  const n = pc.i1 - pc.i0 + 1, nn = Math.round(n * factor);
-  at = at ?? (pc.cur ?? (pc.i0 + pc.i1) / 2);
-  pcSetView(at - (at - pc.i0) / n * nn, nn);
-}
-{ // wheel = zoom around the pointer, drag = move through time (mouse, pen and touch), keyboard when focused
-  const svg = $("pc"); let drag = null, pinch = null;
-  const touches = new Map();                    // two fingers = pinch to zoom around their midpoint
-  const barAt = e => { const r = svg.getBoundingClientRect(); return pc.i0 + (e.clientX - r.left - pc.P.l) / pc.bw; };
-  svg.addEventListener("pointerdown", e => {
-    if (!pc.data || e.pointerType !== "touch") return;
-    touches.set(e.pointerId, e.clientX);
-    if (touches.size === 2) {
-      const [a, b] = [...touches.values()];
-      pinch = {dist: Math.max(10, Math.abs(a - b)), n: pc.i1 - pc.i0 + 1, i0: pc.i0, at: barAt({clientX: (a + b) / 2})};
-      drag = null; svg.classList.remove("drag"); pcHide();
-    }
-  });
-  svg.addEventListener("pointermove", e => {
-    if (!touches.has(e.pointerId)) return;
-    touches.set(e.pointerId, e.clientX);
-    if (pinch && touches.size === 2) {
-      const [a, b] = [...touches.values()], nn = Math.round(pinch.n * pinch.dist / Math.max(10, Math.abs(a - b)));
-      if (nn !== pc.i1 - pc.i0 + 1) pcSetView(pinch.at - (pinch.at - pinch.i0) / pinch.n * nn, nn);
-      e.stopImmediatePropagation();
-    }
-  });
-  const lift = e => { touches.delete(e.pointerId); if (touches.size < 2) pinch = null; };
-  svg.addEventListener("pointerup", lift); svg.addEventListener("pointercancel", lift);
-  svg.addEventListener("dblclick", e => { e.preventDefault(); pcReset(); });
-  svg.addEventListener("wheel", e => {
-    if (!pc.data) return;
-    e.preventDefault();
-    pcZoom(e.deltaY > 0 ? 1.2 : 0.83, Math.max(pc.i0, Math.min(pc.i1, barAt(e))));
-  }, {passive: false});
-  svg.addEventListener("pointerdown", e => {
-    if (!pc.data || e.button !== 0 || pinch) return;
-    drag = {x: e.clientX, i0: pc.i0, i1: pc.i1, id: e.pointerId, moved: false};
-  });
-  svg.addEventListener("pointermove", e => {
-    if (!pc.data) return;
-    if (drag && drag.id === e.pointerId) {
-      const dx = drag.x - e.clientX;
-      if (!drag.moved && Math.abs(dx) > 4) { drag.moved = true; svg.setPointerCapture(e.pointerId); svg.classList.add("drag"); pcHide(); }
-      if (drag.moved) {
-        const last = pc.data.bars.length - 1, n = drag.i1 - drag.i0, i0 = Math.max(0, Math.min(last - n, drag.i0 + Math.round(dx / pc.bw)));
-        if (i0 !== pc.i0) { pc.i0 = i0; pc.i1 = i0 + n; pc.focusId = null; drawPrice(); }
-        return;
-      }
-    }
-    if (pinch) return;
-    pc.cur = Math.floor(barAt(e)); pcTip(pc.cur);
-    pcHLine(e.clientY - svg.getBoundingClientRect().top);
-  });
-  const end = () => { drag = null; svg.classList.remove("drag"); };
-  svg.addEventListener("pointerup", end); svg.addEventListener("pointercancel", end);
-  svg.addEventListener("pointerleave", () => { if (!drag) { pc.cur = null; pcHide(); } });
-  svg.addEventListener("blur", () => { pc.cur = null; pcHide(); });
-  svg.addEventListener("keydown", e => {
-    if (!pc.data) return;
-    const n = pc.i1 - pc.i0 + 1, k = e.key;
-    let cur = pc.cur ?? pc.i1;
-    if (k === "ArrowLeft" || k === "ArrowRight") {
-      const dir = k === "ArrowLeft" ? -1 : 1;
-      if (e.shiftKey) pcSetView(pc.i0 + dir * Math.max(1, Math.round(n / 5)), n);
-      else { cur += dir; if (cur < pc.i0) pcSetView(cur, n); else if (cur > pc.i1) pcSetView(cur - n + 1, n); }
-    } else if (k === "Home") { cur = 0; pcSetView(0, n); }
-    else if (k === "End") { cur = pc.data.bars.length - 1; pcSetView(cur - n + 1, n); }
-    else if (k === "+" || k === "=") { pcZoom(0.8, cur); }
-    else if (k === "-" || k === "_") { pcZoom(1.25, cur); }
-    else return;
-    e.preventDefault(); e.stopPropagation();
-    pc.cur = Math.min(pc.i1, Math.max(pc.i0, cur)); pcTip(pc.cur);
-  });
-}
 $("pc-ticker").addEventListener("change", e => openChart(e.target.value));
 $("pc-prev").addEventListener("click", () => stepTicker(-1));
 $("pc-next").addEventListener("click", () => stepTicker(1));
-$("pc-zin").addEventListener("click", () => pcZoom(0.8));
-$("pc-zout").addEventListener("click", () => pcZoom(1.25));
 $("pc-find").addEventListener("change", e => { const v = e.target.value.trim().toUpperCase(); if (v) { openChart(v); e.target.value = ""; } });
 
 // ================================================================ tabs (the open tab is kept in the URL: #portfolio), collapsible cards
@@ -2515,7 +2790,7 @@ function showTab(name, focus = false) {
   if (name === "strategies") loadStrategies();
   LV.active = name === "live";
   if (LV.active) lvStart(); else lvStopPoll();
-  if (name === "charts") { if (pc.data) drawPrice(); else if (!pc.want) openDefaultChart(); }
+  if (name === "charts") { if (pc.data) { if (!TV.main) pcBuild(false); pcRefresh(); } else if (!pc.want) openDefaultChart(); }
   updateFoldAll();
 }
 for (const b of TABS) {
@@ -2537,7 +2812,7 @@ function setFold(card, collapsed) {
   card.querySelector(":scope > .card-body").hidden = collapsed;
   collapsed ? folded.add(card.dataset.fold) : folded.delete(card.dataset.fold);
   try { localStorage.setItem(FOLD_KEY, JSON.stringify([...folded])); } catch (e) {}
-  if (!collapsed && lastData) { painted.delete("chart"); painted.delete("tl"); render(lastData); if (card.dataset.fold === "price") drawPrice(); }
+  if (!collapsed && lastData) { painted.delete("chart"); painted.delete("tl"); render(lastData); if (card.dataset.fold === "price") setTimeout(pcRefresh, 60); }
 }
 for (const card of document.querySelectorAll(".card[data-fold]")) {
   const h2 = card.querySelector(":scope > h2"), id = "cb-" + card.dataset.fold;
@@ -2578,7 +2853,6 @@ document.addEventListener("click", e => {
     case "feedf": ui.feedFilter = ds.f; rerender(); break;
     case "strat": { const x = (strats || []).find(z => String(z.id) === ds.id); if (x) { ui.stratSel = x.id; drawStrategies(); } break; }
     case "proposal": proposalAct(ds.id, ds.action, t); break;
-    case "range": pc.n = pc.range = +ds.n; if (pc.ticker) openChart(pc.ticker); break;
     case "lvsel": lvSelect(LV.sel === ds.id ? null : ds.id, t); break;
     case "reload": painted.clear(); drawErrors.clear(); netKey = ""; if (lastData) render(lastData); load(); break;
     case "drill": e.preventDefault(); drill(ds.kind, ds.id, !!t.closest("#drawer")); break;
@@ -3344,7 +3618,7 @@ addEventListener("keydown", e => {
 let roT = 0;
 new ResizeObserver(() => { clearTimeout(roT); roT = setTimeout(() => {
   if (lastData) { drawBookChart(lastData); drawTimeline(lastData); }
-  if (curTab === "charts") drawPrice();
+  if (curTab === "charts") pcRefresh();
   if (LV.active) lvSize();
 }, 120); }).observe(document.body);
 

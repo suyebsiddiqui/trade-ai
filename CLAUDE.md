@@ -52,6 +52,7 @@ rust/                  the running app since 2026-12-14: crates/bots (tb.exe: sc
                        Rust ports of signals/backtest/decide must stay identical to the Python ones (tests/test_rust_parity.py)
 docs/HOW_IT_WORKS.md   plain-language overview of the bots, books and safety rules
 docs/ARCHITECTURE.md   layers, processes, who writes which file, safety layers, how to add a rule/basket/bot
+src/company.py         company profiles for the dashboard's stock page (Yahoo, cached 30 days in data/company/; display only)
 src/notify.py          Telegram phone alerts (token + chat id in .env)
 rust\cutover.ps1       switched the Windows tasks to Rust ("Trading-new bot tick (Rust)" every 15 min, "Trading-new dashboard (Rust)");
                        rollback: git checkout a4c3e5d -- src dashboard tests, then rust\cutover.ps1 -Rollback

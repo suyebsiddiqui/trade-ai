@@ -1,5 +1,5 @@
 //! `tbdash [port]` = dashboard/app.py: http://127.0.0.1:8766 (this PC only). Serves the page, /api/status,
-//! /api/live, /api/strategies, /api/chart?t=TICKER and reports/*.png; the only write is approving / rejecting a scout
+//! /api/live, /api/strategies, /api/chart?t=TICKER, /api/company?t=TICKER and reports/*.png; the only write is approving / rejecting a scout
 //! proposal (POST /api/proposal with the dashboard's own X-Bot-Dashboard header). Never serves .env, config or any
 //! file by name.
 use dashboard::{dumps, error_body, Ctx};
@@ -126,6 +126,11 @@ fn handle(ctx: &Ctx, mut s: TcpStream) {
             Ok(b) => send(&mut s, 200, &b, "text/html; charset=utf-8"),
             Err(e) => send(&mut s, 500, error_body(&e.to_string()).as_bytes(), JSON),
         },
+        // the chart engine (TradingView Lightweight Charts, Apache-2.0, vendored): this one file by its fixed name only
+        "/vendor/lightweight-charts-4.2.3.js" => match std::fs::read(ctx.root.join("dashboard").join("vendor").join("lightweight-charts-4.2.3.js")) {
+            Ok(b) => send(&mut s, 200, &b, "text/javascript; charset=utf-8"),
+            Err(_) => send(&mut s, 404, b"not found", "text/plain"),
+        },
         "/api/status" => match dashboard::status::status(ctx) {
             Ok(v) => send(&mut s, 200, dumps(&v, None).as_bytes(), JSON),
             Err(e) => send(&mut s, 500, error_body(&e).as_bytes(), JSON),
@@ -153,6 +158,11 @@ fn handle(ctx: &Ctx, mut s: TcpStream) {
                 Err((false, e)) => send(&mut s, 500, error_body(&e).as_bytes(), JSON),
             }
         }
+        "/api/company" => match dashboard::company::company(ctx, &query_value(&req.query, "t")) {
+            Ok(v) => send(&mut s, 200, dumps(&v, None).as_bytes(), JSON),
+            Err((true, e)) => send(&mut s, 404, error_body(&e).as_bytes(), JSON),
+            Err((false, e)) => send(&mut s, 500, error_body(&e).as_bytes(), JSON),
+        },
         _ => {
             if let Some(name) = p.strip_prefix("/reports/") {
                 let stem = name.strip_suffix(".png").unwrap_or("");
