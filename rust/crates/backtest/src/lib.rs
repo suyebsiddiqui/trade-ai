@@ -10,6 +10,10 @@
 //! dtype object, and numpy then sums them one by one (left to right) instead of pairwise. `Pool.object` carries that
 //! so the sums match to the bit. (Series.mean() converts to float64 first, so means stay pairwise; to_csv writes the
 //! object date columns as "YYYY-MM-DD 00:00:00".)
+pub mod account;
+pub mod engine;
+pub mod portfolio;
+
 use chrono::NaiveDate;
 use serde_json::{json, Map, Value};
 use signals::num::{np_sum, NAN};

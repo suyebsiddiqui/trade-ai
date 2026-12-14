@@ -1,0 +1,10 @@
+[package]
+name = "bots"
+edition.workspace = true
+version.workspace = true
+description = "Bots that never touch the broker (phase 6): registry + scheduler decisions (src/tick.py), retire verdicts"
+
+[dependencies]
+tradecore = { path = "../tradecore" }
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
+chrono = { version = "0.4", default-features = false, features = ["std"] }

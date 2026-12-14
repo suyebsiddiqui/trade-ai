@@ -4,11 +4,36 @@ Each work session (interactive or the scheduled "rust-port-continue" task) reads
 the next unchecked step, and appends what it did + what is next before it ends. Plan and status: `docs/RUST_PORT.md`.
 
 ## Where things stand
-- Phase 1 done (50007dc). Phase 2 done. Phase 3 sleeve part done (simulate/stats/funnel/history gate/locked test).
-  Both committed 2026-12-14 in 25b450a.
-- Next: rest of phase 3 = `src/backtest.py run()` (core engine: weights -> equity, `_trades`, `metrics`) and
-  `src/run_core.py` core locked test (results/lock/core_trend_MA200.json format; refuses repeats; temp folder only).
-  Then phase 4 (`src/portfolio.py`, and `src/account.py` which the history core test uses).
+- Phases 1-5 done and committed (see Log): tradecore, signals, backtest (sleeves, core engine, run_core lock,
+  account, portfolio, history core test), decide.
+- Phase 6 started (committed): `rust/crates/bots` = registry, scheduler decisions (`tick::due`, `market_open`,
+  `acts_now`, `downtime` with Amsterdam DST), retire `results_for` / `verdict` / dry-run lines; `tc tick | retire`;
+  14 parity tests green. Still to do in phase 6: the scheduler's runner loop (status files, timeouts, alerts), the
+  scanner's watchlist,
+  review digest, scout/lab (these write logs/ and config/auto_books.toml: Rust must write to a temp root in tests,
+  never the real logs/ or config/ while the Python bot runs). The data bot downloads from Yahoo: port last in phase 6.
+
+## Cut-over (user decisions 2026-12-14, relayed by session local_ba434ad5)
+- First: "when the rust version is ready. shut down this current version and start the new rust version."
+- Then: "no need to run the current version. i can take that risk now." -> the Python bot is STOPPED (task
+  "Trading-new bot tick" disabled); the Python dashboard task still runs read-only until the Rust one replaces it.
+  The week of shadowing is waived.
+Switch as soon as: phases 1-8 pass parity AND the full Python suite is green. Then, with no downtime:
+0. FIRST send session local_ba434ad5 (SendMessage) a one-line summary of what will change and wait for its
+   confirmation of the timing. Never switch without it. The scheduled "rust-port-continue" task never switches:
+   the cut-over is done in an interactive session.
+1. Outside market hours only (never 09:00-22:00 NL on a weekday).
+2. Start the Rust bot + Rust dashboard first; check they answer (every dashboard `/api/*`, `tick --list`).
+3. Then disable the Python tasks; repoint "Trading-new bot tick" and "Trading-new dashboard" to the Rust binaries
+   (or create Rust tasks and disable the Python ones).
+4. Keep all Python code; a one-step rollback (re-enable the Python tasks) goes into docs/RUST_PORT.md.
+5. The five live locks stay exactly as they are (paper only).
+Phase 7 must serve `dashboard/bot.html` unchanged (rebuilt in its own session) with identical `/api/*`.
+**Phase 8 must handle "fills happened while the bot was off":** orders sent on Fri 2026-12-11 evening (11 of them)
+filled at the Mon 2026-12-14 09:00 / 15:30 opens with no bot running, so logs/state.json still lists them as pending.
+On its first run the Rust guard/trader must pick those executions up from IBKR; IBKR may only report today's
+executions, so fall back to reconciling pending orders from IBKR positions (position delta = filled qty), else the
+positions check blocks every run. Needs an offline test (FakeBroker) for this case.
 
 ## For the user (Python quirks found; not fixed, Rust copies them for parity)
 - `src/signals.py` defines `_rsi` twice; the later intraday one (no `min_periods`) wins, so `rsi2` and
@@ -37,8 +62,8 @@ the next unchecked step, and appends what it did + what is next before it ends. 
 - **Python quirk to replicate (and report, not fix silently):** `src/signals.py` defines `_rsi` twice; the second
   (intraday) definition, without `min_periods`, overrides the first, so `rsi2` and `combo(trig="rsi")` use EWM with
   min_periods=1. Rust must match the active definition. Tell the user; fixing it is a rule change (their call).
-- toml crate sorts keys unless the `preserve_order` feature is on; `books()` order is priority, so enable it
-  before phase 5 (phase 1 parity compares sorted JSON, so it is unaffected).
+- toml `preserve_order` is on (books() order = priority). serde_json `float_roundtrip` is on: without it, JSON
+  floats can parse 1 ulp off (seen on an fx rate).
 - Look-ahead guard: Python picks days with numpy `default_rng(7).choice`. Rust takes explicit picks (the parity test
   passes numpy's picks) and otherwise uses its own deterministic picks; the guard's verdict is what must match.
 - `config/lab_ideas.json` does not exist yet (LAB_IDEAS empty), but port `combo` fully: the lab may create it.
@@ -48,3 +73,6 @@ the next unchecked step, and appends what it did + what is next before it ends. 
 - 2026-12-14: phase 2 finished (lib.rs, tc moved to crates/parity, `tc signals|core|guard`, 13 parity tests).
   Phase 3 sleeve part: crates/backtest + `tc trades|funnel|lock|history-gate`, 11 parity tests. All 28 parity tests
   and the full Python suite pass. Committed 25b450a. Next step: `src/backtest.py run()` + run_core locked test in Rust.
+- 2026-12-14 (interactive): phase 3 finished (backtest::engine: run, metrics, run_core study/table/lock; 9 tests),
+  phase 4 (backtest::account incl. history core_test, backtest::portfolio; 20 tests), phase 5 (crates/decide; 3
+  tests: 250 days of plans, tight caps, bad-data guard). toml keeps file order now; serde_json float_roundtrip on.

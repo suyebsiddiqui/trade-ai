@@ -259,3 +259,410 @@ def test_phase3_history_gate_identical(idea, basket):
         pytest.skip(f"no long history for {basket}")
     rs = tc("history-gate", str(ROOT), idea, basket)
     _same(rs, json.loads(json.dumps(py)))
+
+
+# ---------------------------------------------------------------- phase 3: core engine (src/backtest.py run) + run_core
+from src import run_core                                            # noqa: E402
+
+
+def _core_variants(s):
+    c = s["core"]
+    keys = list(dict.fromkeys([c["risk_asset"], c["safe_asset"], "CSPX"]))
+    return c, keys, load_panel(keys)
+
+
+@pytest.mark.parametrize("variant", ["ma", "hold"])
+@pytest.mark.parametrize("window", ["train", "lock", "all"])
+def test_phase3_core_run_identical(variant, window):
+    s = load_settings()
+    c, keys, panel = _core_variants(s)
+    w = s["windows"]
+    start, end = {"train": (w["train_start"], w["train_end"]), "lock": (w["lock_start"], None), "all": (None, None)}[window]
+    cost = s["costs"]["cost_per_side"]
+    for v in (c["neighbors"] if variant == "ma" else keys):
+        if variant == "ma":
+            wts = signals.trend_switch(panel, c["risk_asset"], c["safe_asset"], v)
+            arg = str(v)
+        else:
+            wts, arg = signals.buy_and_hold(panel, v), f"hold:{v}"
+        py = backtest.run(panel, wts, cost, start, end)
+        rs = tc("core-run", str(ROOT), arg, start or "-", end or "-")
+        assert rs["dates"] == [d.strftime("%Y-%m-%d") for d in py.equity.index], v
+        assert rs["daily"] == py.daily.tolist(), v                   # bit-identical
+        assert rs["equity"] == py.equity.tolist(), v
+        assert rs["trades"] == [{"asset": r.asset, "entry": r.entry.strftime("%Y-%m-%d"), "exit": r.exit.strftime("%Y-%m-%d"),
+                                 "days": int(r.days), "ret": float(r.ret), "closed": bool(r.closed)}
+                                for r in py.trades.itertuples()], v
+        for k, x in py.metrics.items():
+            y = rs["metrics"][k]
+            y = {"NaN": math.nan, "Infinity": math.inf, "-Infinity": -math.inf}.get(y, y) if isinstance(y, str) else y
+            assert _num(y, float(x)), (v, k, y, x)
+
+
+@pytest.mark.parametrize("window", ["train", "lock"])
+def test_phase3_core_study_table_identical(window):
+    s = load_settings()
+    w = s["windows"]
+    start, end = (w["train_start"], w["train_end"]) if window == "train" else (w["lock_start"], None)
+    table, _ = run_core.study(s, start, end)
+    rs = tc("core-study", str(ROOT), start, end or "-")
+    assert [r[0] for r in rs["rows"]] == list(table.index)
+    assert rs["string"] == table.to_string()                        # what the locked test stores
+    assert rs["csv"] == table.to_csv(lineterminator="\n")            # results/core_train.csv
+
+
+def test_phase3_core_locked_test_runs_once_into_temp(tmp_path):
+    s = load_settings()
+    w = s["windows"]
+    lock_before = {f.name: f.stat().st_mtime_ns for f in (ROOT / "results" / "lock").iterdir()}
+    first = tc("core-lock", str(ROOT), str(tmp_path), "2026-12-14T00:00:00")
+    table, _ = run_core.study(s, w["lock_start"], None)
+    chosen = table.loc[[i for i in table.index if "chosen" in i or "buy & hold" in i]]
+    assert first["ran"] and first["table"] == chosen.to_string()
+    f = tmp_path / "lock" / f"core_trend_MA{s['core']['ma_days']}.json"
+    assert f.read_text() == json.dumps({"run_at": "2026-12-14T00:00:00", "table": chosen.to_string()}, indent=2)
+    again = tc("core-lock", str(ROOT), str(tmp_path), "2026-12-15T00:00:00")
+    assert not again["ran"] and again["table"] == chosen.to_string()                    # refuses to repeat
+    assert json.loads(f.read_text())["run_at"] == "2026-12-14T00:00:00"
+    assert tc("core-lock", str(ROOT), str(tmp_path), "2026-12-15T00:00:00", "--force")["ran"]
+    with pytest.raises(subprocess.CalledProcessError):             # never into the real results/
+        tc("core-lock", str(ROOT), str(ROOT / "results"), "2026-12-15T00:00:00")
+    assert {f.name: f.stat().st_mtime_ns for f in (ROOT / "results" / "lock").iterdir()} == lock_before
+
+
+# ---------------------------------------------------------------- phase 4: whole account (src/account.py, src/portfolio.py)
+from src import account, portfolio                                  # noqa: E402
+
+
+def _unstr(v):
+    """tc writes NaN / inf as strings in JSON; turn them back into floats."""
+    if isinstance(v, dict):
+        return {k: _unstr(x) for k, x in v.items()}
+    if isinstance(v, list):
+        return [_unstr(x) for x in v]
+    return {"NaN": math.nan, "Infinity": math.inf, "-Infinity": -math.inf}.get(v, v) if isinstance(v, str) else v
+
+
+def _same_metrics(rs: dict, py: dict, where=""):
+    rs = _unstr(rs)
+    assert rs.keys() == py.keys(), where
+    for k, v in py.items():
+        a, b = rs[k], float(v)
+        assert (a == b) or (math.isnan(a) and math.isnan(b)) or _num(a, b), (where, k, a, b)
+
+
+@pytest.fixture(scope="module")
+def etf_account():
+    s = load_settings()
+    panel, tks = account.load_account_panel(s, "etf")
+    return s, panel, account.precompute(panel, s, tks=tks)
+
+
+@pytest.mark.parametrize("window", ["train", "lock", "all"])
+@pytest.mark.parametrize("variant", [(None, None, "momentum"), (None, None, "alpha"), (1.0, 0, "momentum"), (None, 0, "momentum")])
+def test_phase4_account_identical(etf_account, window, variant):
+    s, panel, pre = etf_account
+    w = s["windows"]
+    start, end = {"train": (w["train_start"], w["train_end"]), "lock": (w["lock_start"], None),
+                  "all": (w["train_start"], None)}[window]
+    cw, slots, pick = variant
+    py = account.simulate(panel, s, start, end, core_weight=cw, slots=slots, pick=pick, pre=pre)
+    rs = tc("account", str(ROOT), start, end or "-", str(cw) if cw is not None else "-",
+            str(slots) if slots is not None else "-", pick)
+    assert rs["dates"] == [d.strftime("%Y-%m-%d") for d in py.equity.index]
+    assert rs["equity"] == py.equity.tolist()                       # bit-identical, every day
+    assert rs["gross"] == py.gross.tolist() and rs["slots_used"] == py.slots_used.tolist()
+    assert rs["trades"] == [{"ticker": r.ticker, "entry": r.entry.strftime("%Y-%m-%d"), "exit": r.exit.strftime("%Y-%m-%d"),
+                             "days": int(r.days), "ret": float(r.ret), "why": r.why} for r in py.trades.itertuples()]
+    _same_metrics(rs["metrics"], py.metrics, (window, variant))
+
+
+def test_phase4_history_core_test_identical():
+    s = load_settings()
+    assert tc("core-test", str(ROOT)) == json.loads(json.dumps(history.core_test(s)))
+
+
+@pytest.fixture(scope="module")
+def live_mix():
+    s = load_settings()
+    live = portfolio.live_books(s)
+    panel = portfolio.load(s, live)
+    pre = portfolio.precompute(panel, s, live)
+    return s, live, panel, pre, portfolio.to_usd(panel, s)
+
+
+@pytest.mark.parametrize("window,cw,realistic", [("train", None, True), ("full", None, True), ("lock", None, True),
+                                                 ("full", None, False), ("full", 0.0, True), ("history", 0.7, True)])
+def test_phase4_portfolio_identical(live_mix, window, cw, realistic):
+    s, live, panel, pre, usd = live_mix
+    a, b = {"train": "training 2022-24", "full": "full 2015+", "lock": "locked 2025+",
+            "history": "history 2015-21"}[window], None
+    start, end = portfolio.periods(s)[a]
+    py = portfolio.simulate(usd, s, pre, start, end, cw, realistic)
+    rs = tc("portfolio", str(ROOT), start, end or "-", str(cw) if cw is not None else "-", "1" if realistic else "0")
+    assert rs["dates"] == [d.strftime("%Y-%m-%d") for d in py["equity"].index]
+    assert rs["equity"] == py["equity"].tolist()                     # the expected path, bit-identical
+    assert rs["gross"] == py["gross"].tolist() and rs["skipped"] == py["skipped"]
+    assert rs["trades"] == [{"book": r.book, "ticker": r.ticker, "entry": r.entry.strftime("%Y-%m-%d"),
+                             "exit": r.exit.strftime("%Y-%m-%d"), "ret": float(r.ret), "weight": float(r.weight), "why": r.why}
+                            for r in py["trades"].itertuples()]
+    _same_metrics(rs["metrics"], portfolio.metrics(py), window)
+    assert rs["by_book"] == json.loads(json.dumps(portfolio.by_book(py)))
+
+
+def test_phase4_portfolio_run_identical(live_mix):
+    s, live, panel, _, _ = live_mix
+    res, bb, _ = portfolio.run(s, live, panel=panel)
+    rs = tc("portfolio-run", str(ROOT))
+    assert rs["books"] == list(live)                                 # same books, same priority order
+    for name, m in res.items():
+        _same_metrics(rs["live"][name], m, name)
+    assert rs["by_book"] == json.loads(json.dumps(bb))
+
+
+# ---------------------------------------------------------------- phase 5: tonight's plan (src/decide.py)
+import copy                                                         # noqa: E402
+import dataclasses                                                  # noqa: E402
+import random                                                       # noqa: E402
+
+from src import decide as dec                                       # noqa: E402
+from src.data import load as load_bars                              # noqa: E402
+
+
+def _trimmed_settings(n: int = 25) -> dict:
+    """The real settings with each book cut to its first n candidates that have data/long prices (speed only;
+    the logic under test is the same)."""
+    s = copy.deepcopy(load_settings())
+    have = lambda k: (ROOT / "data" / "long" / f"{k}.csv").exists()          # noqa: E731
+    s["sleeves"]["candidates"] = [k for k in s["sleeves"]["candidates"] if have(k)]
+    for e in s.get("equity", {}).values():
+        e["candidates"] = [k for k in e["candidates"] if have(k)][:n]
+    return s
+
+
+def _plan_json(p) -> dict:
+    d = dataclasses.asdict(p)
+    d["date"] = p.date.strftime("%Y-%m-%d")
+    d["gross_after"] = float(d["gross_after"])
+    for o in d["orders"]:
+        o["qty"], o["ref_px"], o["fx"] = int(o["qty"]), float(o["ref_px"]), float(o["fx"])
+    return d
+
+
+def _cases(s, panel, days, seed, tight=False):
+    bk = dec.books(s)
+    close = panel["close"]
+    c = s["core"]
+    cases = []
+    for n, day in enumerate(days):
+        r = random.Random(seed * 100003 + n)
+        pos = close.index.get_loc(day)
+        live = [t for t in close.columns if close[t].iloc[:pos + 1].notna().sum() > 60]
+        sleeves = []
+        for b, cfg in bk.items():
+            if r.random() < 0.55:
+                pool = [t for t in cfg["candidates"] if t in live]
+                for t in r.sample(pool, min(len(pool), r.choice([1, 1, 2]))):
+                    back = r.choice([1, 3, 9, 30, 70, 120, 260])
+                    sleeves.append({"ticker": t, "book": b, "shares": r.choice([1, 5, 12, 40, 150, 900]),
+                                    "entry_date": close.index[max(0, pos - back)].strftime("%Y-%m-%d")})
+        if sleeves and sleeves[0]["book"] == "sleeve" and r.random() < 0.5:
+            sleeves[0].pop("book")                                   # legacy rows without a book = "sleeve"
+        pending = []
+        if r.random() < 0.35:
+            t = r.choice(live)
+            p = {"ref": f"R{n}", "ticker": t, "action": r.choice(["BUY", "SELL"]), "qty": r.choice([3, 10, 50]),
+                 "filled": r.choice([0, 0, 2])}
+            if r.random() < 0.6:
+                p["ref_px"], p["fx"] = float(close[t].iloc[:pos + 1].dropna().iloc[-1]), r.choice([1.0, 1.08])
+            pending.append(p)
+        equity = r.choice([2500.0, 40000.0, 100000.0, 350000.0]) * (0.9 + 0.2 * r.random())
+        core_tk = r.choice([c["risk_asset"], c["safe_asset"], ""])
+        state = {"cash": equity / 3, "core": {"ticker": core_tk, "shares": r.choice([0, 3, 60, 400]) if core_tk else 0},
+                 "sleeves": sleeves, "pending": pending,
+                 "peak_equity": r.choice([None, equity * 1.02, equity * 1.25])}
+        cases.append({"state": state, "equity": equity,
+                      "prev_equity": r.choice([None, equity / 1.001, equity / 0.96, equity / 0.94]),
+                      "paused": r.random() < 0.1, "day": day.strftime("%Y-%m-%d"),
+                      "run": r.choice(["evening", "evening", "us_evening"]), "fx": {"EUR": 1.02 + 0.12 * r.random()}})
+    return cases
+
+
+def _decide_both(s, folder, keys, panel, cases, root=ROOT):
+    with tempfile.TemporaryDirectory() as d:
+        f = f"{d}/in.json"
+        with open(f, "w") as fh:
+            json.dump({"folder": folder, "keys": keys, "settings": s, "cases": cases}, fh, default=str)
+        rs = tc("decide", str(root), f)
+    for case, got in zip(cases, rs, strict=True):
+        try:
+            plan = dec.decide(panel, s, case["state"], case["equity"], case["prev_equity"], case["paused"],
+                              pd.Timestamp(case["day"]), case["run"], case["fx"])
+        except KeyError as e:                                        # an impossible state: both refuse it
+            assert "error" in got and str(e).strip("'") in got["error"], (case, got)
+            continue
+        want = json.loads(json.dumps({"plan": _plan_json(plan), "problems": dec.risk_check(plan, s, case["equity"], case["state"])}))
+        if got != want:
+            diff = {k: (got.get("plan", got).get(k), v) for k, v in want["plan"].items() if got.get("plan", got).get(k) != v}
+            raise AssertionError(f"{case['day']} {case['run']}: {diff or (got, want)}")
+    return rs
+
+
+@pytest.fixture(scope="module")
+def decide_panel():
+    s = _trimmed_settings()
+    keys = list(dict.fromkeys([s["core"]["risk_asset"], s["core"]["safe_asset"]] +
+                              [k for b in dec.books(s).values() for k in b["candidates"]]))
+    return s, keys, load_panel(keys, how="outer", folder="long")
+
+
+def test_phase5_plans_identical_last_250_days(decide_panel):
+    s, keys, panel = decide_panel
+    days = list(panel["close"].index[-250:])
+    rs = _decide_both(s, "long", keys, panel, _cases(s, panel, days, seed=1))
+    assert sum(len(r["plan"]["orders"]) for r in rs) > 100           # the cases do exercise orders ...
+    notes = " ".join(n for r in rs for n in r["plan"]["notes"])
+    for bit in ("slots full", "skipped entries", "costs more than a slot"):
+        assert bit in notes, bit                                     # ... and the notes' branches
+    assert any("below its peak" in r["plan"]["entries_blocked"] for r in rs)
+    assert any(r["plan"]["pause_now"] for r in rs)
+
+
+def test_phase5_tight_limits_identical(decide_panel):
+    s, keys, panel = decide_panel
+    s = copy.deepcopy(s)
+    s["risk"]["max_order_weight"], s["bot"]["max_gross"] = 0.012, 0.45    # caps bite: buy cuts, exposure trims
+    days = list(panel["close"].index[-80:])
+    rs = _decide_both(s, "long", keys, panel, _cases(s, panel, days, seed=2))
+    notes = " ".join(n for r in rs for n in r["plan"]["notes"])
+    for bit in ("buy cut from", "no idle cash", "order limit"):
+        assert bit in notes, bit
+    assert any(r["problems"] for r in rs)                            # risk_check finds problems too
+
+
+def test_phase5_bad_data_guard_identical(tmp_path):
+    """Broken last bars (zero close, high below low, a +150% jump) in a copy of the prices: no decision on them."""
+    s = _trimmed_settings(5)
+    c = s["core"]
+    keys = list(dict.fromkeys([c["risk_asset"], c["safe_asset"]] + s["sleeves"]["candidates"][:6]))
+    (tmp_path / "data" / "x").mkdir(parents=True)
+    frames = {k: load_bars(k, "long") for k in keys}
+    last = max(df.index[-1] for df in frames.values())
+    bad = {keys[0]: "zero", keys[2]: "hilo", keys[3]: "jump"}
+    for k, df in frames.items():
+        df = df.copy()
+        if df.index[-1] == last and k in bad:
+            if bad[k] == "zero":
+                df.iloc[-1, df.columns.get_loc("Close")] = 0.0
+            elif bad[k] == "hilo":
+                df.iloc[-1, df.columns.get_loc("High")] = df["Low"].iloc[-1] * 0.9
+            else:
+                df.iloc[-1, df.columns.get_loc("Close")] = df["Close"].iloc[-2] * 2.5
+        frames[k] = df
+        df.to_csv(tmp_path / "data" / "x" / f"{k}.csv")
+    panel = {f.lower(): pd.DataFrame({k: frames[k][f] for k in keys}).sort_index() for f in ("Open", "High", "Low", "Close", "Volume")}
+    sl = [{"ticker": keys[2], "book": "sleeve", "shares": 10, "entry_date": "2025-06-02"}]
+    cases = [{"state": {"core": {"ticker": c["risk_asset"], "shares": 50}, "sleeves": sl, "pending": [], "peak_equity": None},
+              "equity": 100000.0, "prev_equity": None, "paused": False, "day": last.strftime("%Y-%m-%d"), "run": "evening",
+              "fx": {"EUR": 1.08}}]
+    rs = _decide_both(s, "x", keys, panel, cases, root=tmp_path)
+    notes = rs[0]["plan"]["notes"]
+    assert sum("data check:" in n for n in notes) >= 2, notes
+
+
+# ---------------------------------------------------------------- phase 6: bots without the broker (scheduler, retire)
+from datetime import datetime as _dt, timedelta as _td               # noqa: E402
+from zoneinfo import ZoneInfo                                       # noqa: E402
+
+from src import tick as tick_py                                     # noqa: E402
+from src.bots import retire as retire_py                            # noqa: E402
+from src.bots.registry import BOTS as PY_BOTS                       # noqa: E402
+
+
+def _status_variants(day: str) -> list[dict]:
+    names = [b.name for b in PY_BOTS]
+    out = [{}]
+    r = random.Random(day)
+    for _ in range(4):
+        st = {n: {"date": day if r.random() < 0.6 else "2026-01-01", "done": r.random() < 0.7} for n in names if r.random() < 0.7}
+        if r.random() < 0.5:
+            st["missed_alerted"] = {n: day for n in names if r.random() < 0.3}
+        out.append(st)
+    return out
+
+
+def test_phase6_scheduler_due_identical(tmp_path):
+    s = load_settings()
+    tz = ZoneInfo(s["bot"]["timezone"])
+    t0 = _dt(2026, 3, 27, 0, 0, tzinfo=tz)                          # a week across the spring DST change
+    for step in range(0, 7 * 24 * 4, 3):                            # every 45 min for a week
+        now = (t0 + _td(minutes=15 * step)).astimezone(tz)
+        for k, st in enumerate(_status_variants(now.strftime("%Y-%m-%d"))):
+            f = tmp_path / f"st{k}.json"
+            f.write_text(json.dumps(st))
+            rs = tc("tick", str(ROOT), now.isoformat(), str(f), "-")
+            jobs, missed = tick_py.due(now, st, s)
+            assert (rs["due"], rs["missed"]) == (jobs, missed), (now, st)
+            assert rs["market_open"] == tick_py.market_open(now, s) and rs["acts_now"] == tick_py.acts_now(now, s), now
+
+
+@pytest.mark.parametrize("last,now", [
+    ("2026-12-11T17:00:00+01:00", "2026-12-14T10:00:00+01:00"),     # weekend + Monday morning
+    ("2026-12-14T08:00:00+01:00", "2026-12-14T08:30:00+01:00"),     # short gap: nothing
+    ("2026-10-23T12:00:00+02:00", "2026-10-27T23:50:00+01:00"),     # across the autumn DST change
+    ("2026-03-27T20:00:00+01:00", "2026-03-30T16:00:00+02:00"),     # across the spring DST change
+    ("2026-12-14T07:00:00+01:00", "2026-12-15T23:59:00+01:00"),
+    ("not a time", "2026-12-14T10:00:00+01:00"),
+])
+def test_phase6_scheduler_downtime_identical(last, now):
+    s = load_settings()
+    tz = ZoneInfo(s["bot"]["timezone"])
+    n = _dt.fromisoformat(now).astimezone(tz)
+    rs = tc("tick", str(ROOT), n.isoformat(), "-", last)
+    assert rs["downtime"] == tick_py.downtime(last, n, s)
+
+
+def test_phase6_retire_verdicts_identical():
+    s = load_settings()
+    rs = tc("retire", str(ROOT))
+    lines = []
+    retired_now = {r.get("book") for r in s.get("retired", [])}
+    for k, b in dec.books(s).items():
+        r = retire_py.results_for(s, k, b)
+        keep, why = retire_py.verdict(s, r)
+        got = rs["books"][k]
+        assert _unstr(got["results"]) == r or json.loads(json.dumps(r)) == got["results"], (k, got["results"], r)
+        assert (got["keep"], got["why"]) == (keep, why), k
+        if k not in retired_now:
+            lines.append(f"{k:12s} {'KEEP' if keep else 'RETIRE' if keep is False else 'WAIT'}: {why}")
+    assert rs["lines"] == lines
+
+
+@pytest.mark.parametrize("r", [
+    {"train": None, "history": {"pass": False, "pf": 0.8, "why": "only 3 trades"}, "lock": None},
+    {"train": 0.9, "history": None, "lock": None},
+    {"train": 1.4, "history": None, "lock": 1.2},
+    {"train": 1.4, "history": {"pass": False, "pf": 0.95, "why": ""}, "lock": 0.7},
+    {"train": 1.4, "history": {"pass": True, "pf": 1.3, "why": ""}, "lock": 1.6},
+    {"train": float("inf"), "history": {"pass": True, "pf": None, "why": ""}, "lock": 1.0},
+])
+def test_phase6_retire_verdict_branches(r, tmp_path):
+    """Every verdict branch, through a temp root whose results/ hold exactly these numbers."""
+    s = load_settings()
+    keep, why = retire_py.verdict(s, r)
+    root = tmp_path
+    (root / "config").mkdir()
+    for f in ("settings.toml", "universe.toml", "auto_books.toml"):
+        if (ROOT / "config" / f).exists():
+            (root / "config" / f).write_bytes((ROOT / "config" / f).read_bytes())
+    (root / "results" / "lock").mkdir(parents=True)
+    (root / "results" / "history").mkdir()
+    k, b = next(iter(dec.books(s).items()))                          # the ETF sleeve: results/sleeves.json etc.
+    if r["train"] is not None:
+        (root / "results" / "sleeves_train.csv").write_text(f"idea,trades,profit_factor\n{b['idea']},40,{r['train']}\n")
+    if r["lock"] is not None:
+        (root / "results" / "lock" / "sleeves.json").write_text(json.dumps({"rows": [{"idea": b["idea"], "profit_factor": r["lock"]}]}))
+    if r["history"] is not None:
+        (root / "results" / "history" / "summary.json").write_text(json.dumps({"rows": [{"book": k, **r["history"]}]}))
+    got = tc("retire", str(root))["books"][k]
+    assert (got["keep"], got["why"]) == (keep, why)

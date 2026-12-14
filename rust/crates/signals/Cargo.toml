@@ -6,7 +6,7 @@ description = "Every rule in src/signals.py (bit-for-bit pandas numerics) and th
 
 [dependencies]
 tradecore = { path = "../tradecore" }
-serde_json = { version = "1", features = ["preserve_order"] }
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 
 [dev-dependencies]
 chrono = { version = "0.4", default-features = false, features = ["std"] }

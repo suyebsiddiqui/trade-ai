@@ -5,7 +5,7 @@ version.workspace = true
 description = "Settings (three-file merge) and daily price panels: the Rust port of src/config.py and src/data.py"
 
 [dependencies]
-toml = "0.8"
-serde_json = { version = "1", features = ["preserve_order"] }
+toml = { version = "0.8", features = ["preserve_order"] }   # file order matters: books() order is priority
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 chrono = { version = "0.4", default-features = false, features = ["std"] }   # dates only: no clock, so no Windows-only linker tools needed
 

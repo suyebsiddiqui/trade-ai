@@ -118,3 +118,88 @@ pub fn load_settings(root: &Path) -> Result<Value, ConfigError> {
     }
     Ok(s)
 }
+
+/// Python round() of a float to an integer (half to even).
+pub fn py_round(x: f64) -> i64 {
+    x.round_ties_even() as i64
+}
+
+/// src/decide.py books(): every sleeve book -> its settings, in priority order (the ETF sleeve, then [equity.*] in
+/// file order). trade = false: watch only. Each value: name, idea, candidates, slots, slot_weight, run, trade, basket.
+pub fn books(s: &Value) -> Vec<(String, Value)> {
+    let sl = &s["sleeves"];
+    let tw = sl["total_weight"].as_f64().unwrap_or(0.0);
+    let sw = sl["slot_weight"].as_f64().unwrap_or(1.0);
+    let mut out = vec![(
+        "sleeve".to_string(),
+        serde_json::json!({"name": "ETF breakout", "idea": "breakout", "candidates": sl["candidates"].clone(),
+                           "slots": py_round(tw / sw), "slot_weight": sl["slot_weight"].clone(), "run": "evening", "trade": true}),
+    )];
+    if let Some(eq) = s.get("equity").and_then(Value::as_object) {
+        for (k, e) in eq {
+            if e.get("enabled").and_then(Value::as_bool).unwrap_or(true) {
+                out.push((k.clone(), serde_json::json!({
+                    "name": e["name"].clone(), "idea": e["idea"].clone(), "candidates": e["candidates"].clone(),
+                    "slots": e["slots"].clone(), "slot_weight": e["slot_weight"].clone(), "run": e["run"].clone(),
+                    "trade": e.get("trade").cloned().unwrap_or(Value::Bool(true)),
+                    "basket": e.get("basket").cloned().unwrap_or(Value::Null)})));
+            }
+        }
+    }
+    out
+}
+
+/// Parse JSON written by Python's json.dumps, which may hold bare NaN / Infinity / -Infinity: those become the
+/// strings "NaN" / "Infinity" / "-Infinity" (read them back with `py_float`).
+pub fn parse_py_json(text: &str) -> Result<Value, String> {
+    let mut out = String::with_capacity(text.len() + 16);
+    let b = text.as_bytes();
+    let (mut i, mut in_str) = (0, false);
+    while i < b.len() {
+        let c = b[i] as char;
+        if in_str {
+            out.push(c);
+            if c == '\\' && i + 1 < b.len() {
+                out.push(b[i + 1] as char);
+                i += 2;
+                continue;
+            }
+            if c == '"' {
+                in_str = false;
+            }
+            i += 1;
+            continue;
+        }
+        let rest = &text[i..];
+        if c == '"' {
+            in_str = true;
+            out.push(c);
+            i += 1;
+        } else if rest.starts_with("-Infinity") {
+            out.push_str("\"-Infinity\"");
+            i += 9;
+        } else if rest.starts_with("Infinity") {
+            out.push_str("\"Infinity\"");
+            i += 8;
+        } else if rest.starts_with("NaN") {
+            out.push_str("\"NaN\"");
+            i += 3;
+        } else {
+            // copy one UTF-8 character
+            let ch = rest.chars().next().unwrap();
+            out.push(ch);
+            i += ch.len_utf8();
+        }
+    }
+    serde_json::from_str(&out).map_err(|e| e.to_string())
+}
+
+/// A JSON number, or one of the strings parse_py_json makes for NaN / Infinity.
+pub fn py_float(v: &Value) -> Option<f64> {
+    match v {
+        Value::String(s) if s == "NaN" => Some(f64::NAN),
+        Value::String(s) if s == "Infinity" => Some(f64::INFINITY),
+        Value::String(s) if s == "-Infinity" => Some(f64::NEG_INFINITY),
+        _ => v.as_f64(),
+    }
+}

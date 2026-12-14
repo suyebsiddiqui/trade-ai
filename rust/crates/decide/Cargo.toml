@@ -1,0 +1,11 @@
+[package]
+name = "decide"
+edition.workspace = true
+version.workspace = true
+description = "Tonight's plan (src/decide.py): books, core switch, exits, entries, caps, risk_check, bad-data guard, drawdown brake"
+
+[dependencies]
+tradecore = { path = "../tradecore" }
+signals = { path = "../signals" }
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
+chrono = { version = "0.4", default-features = false, features = ["std"] }

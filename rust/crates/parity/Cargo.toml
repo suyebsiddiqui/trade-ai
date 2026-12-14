@@ -8,7 +8,10 @@ description = "tc: the inspection tool the Python parity tests (tests/test_rust_
 tradecore = { path = "../tradecore" }
 signals = { path = "../signals" }
 backtest = { path = "../backtest" }
-serde_json = { version = "1", features = ["preserve_order"] }
+decide = { path = "../decide" }
+bots = { path = "../bots" }
+chrono = { version = "0.4", default-features = false, features = ["std"] }
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 
 [[bin]]
 name = "tc"

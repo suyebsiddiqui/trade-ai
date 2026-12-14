@@ -7,5 +7,5 @@ description = "Sleeve simulator, stats, funnel, history gate and the run-once lo
 [dependencies]
 tradecore = { path = "../tradecore" }
 signals = { path = "../signals" }
-serde_json = { version = "1", features = ["preserve_order"] }
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 chrono = { version = "0.4", default-features = false, features = ["std"] }

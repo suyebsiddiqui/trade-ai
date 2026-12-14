@@ -46,7 +46,7 @@ crate, unofficial: to be evaluated against the paper account before it can place
 | 5 | decide: tonight's plan, risk_check, guards | `plan_*.json` identical on the last 250 days |
 | 6 | bots without the broker: data, scanner, review, retire, scout, lab, scheduler | same files written, same summaries |
 | 7 | dashboard server | every `/api/*` response identical |
-| 8 | broker: IBKR paper client, guard, trader, live executor, watchdog | one week shadowing the Python bot on paper; then switch |
+| 8 | broker: IBKR paper client, guard, trader, live executor, watchdog | parity vs the Python broker code on FakeBroker; fills-while-off reconcile test; then switch |
 
 ## Status
 
@@ -69,5 +69,34 @@ crate, unofficial: to be evaluated against the paper account before it can place
   history gate identical; locked test into a temp folder runs once, refuses the repeat, `--force` re-runs, real
   results/lock untouched. Pandas details reproduced: object-dtype pools sum left to right, mean stays pairwise, CSV
   dates of object pools carry " 00:00:00". Python's same-day tie order is SIMD-sort noise (see HANDOVER, For the user).
-  Still in phase 3: `src/backtest.py run` (core engine) + the core locked test of `src/run_core.py`. The history
-  core test needs `src/account.py`, so it comes with phase 4.
+- **Phase 3 done (2026-12-14):** + `backtest::engine` (src/backtest.py `run` / `_trades` / `metrics`; run_core study
+  table incl. pandas `to_string` / `to_csv`; the core's run-once locked test). `tc core-run | core-study | core-lock`.
+  Parity: daily returns, equity and trades bit-identical for every MA neighbor and buy & hold, on training, locked
+  and full windows; study table text identical to `DataFrame.to_string()`; core locked test into a temp folder runs
+  once, refuses the repeat, `--force` re-runs, never writes into results/ (real results/lock untouched).
+- **Phase 4 done (2026-12-14):** `backtest::account` (src/account.py simulate + metrics, momentum/alphabetical pick;
+  the random pick is research only, not ported) and `history.core_test`; `backtest::portfolio` (src/portfolio.py:
+  live books, data/long panel, USD valuation via EURUSD, precompute per book on its own basket, realistic fills,
+  daily-loss block + drawdown brake, metrics, by_book, run over the 5 periods). `tc account | core-test | portfolio |
+  portfolio-run`. Settings now keep file order (toml `preserve_order`), so `books()` priority matches Python.
+  Parity: equity curve, gross, slots, trade lists bit-identical (account: 3 windows x 4 variants; portfolio: 6
+  window/weight/fill variants incl. 2015 -> today), metrics identical, history core test identical, portfolio.run
+  identical per period and per book. Rust is ~5x faster on the full 2015+ live-mix run (2.4 s vs 13.7 s).
+- **Phase 5 done (2026-12-14):** `rust/crates/decide` (src/decide.py `decide` + `risk_check`, `bad_bars` data guard,
+  drawdown brake, daily-loss block, PAUSE, `golive.sizing_equity`, exposure cap, core top-up, watch-only exits;
+  notes reproduce Python's `.1%`, `+.0%`, `,.0f` and list repr). `tc decide` (cases in, plan + risk_check out).
+  Parity: whole plans (orders, notes, blocks, pause, gross) and risk_check problems identical for generated states
+  on each of the last 250 days (all books, both runs, pending orders, legacy rows, retired books still holding),
+  with tight caps (buy cuts, order-limit skips, exposure trims, risk_check failures), and on corrupted bars (zero
+  close, high below low, +150% jump) in a temp copy of the prices. serde_json now parses floats exactly
+  (`float_roundtrip`): its default parser can be 1 ulp off.
+- **Phase 6 in progress (2026-12-14):** `rust/crates/bots`: registry, scheduler decisions (src/tick.py `due`,
+  `market_open`, `acts_now`, `downtime` incl. Europe/Amsterdam DST) and the retire bot's read-only verdicts. Parity:
+  due/missed lists every 45 min over a week across the spring DST change with random status files, downtime messages
+  (weekends, both DST changes, bad input), retire verdicts on the real results and on every verdict branch.
+  Remaining: scheduler runner, scanner, review, scout, lab, watchdog, radar, data bot.
+- **Cut-over rules changed (user, 2026-12-14):** the Python bot is stopped ("no need to run the current version. i can
+  take that risk now"); the week of shadowing is waived. Switch as soon as phases 1-8 pass parity and the full Python
+  suite is green: outside market hours, Rust bot + dashboard started and answering before the Python tasks are
+  disabled, Python code kept with a one-step rollback (re-enable the Python tasks), the five live locks untouched.
+  The Rust broker's first run must reconcile fills that happened while no bot ran (see rust/HANDOVER.md).

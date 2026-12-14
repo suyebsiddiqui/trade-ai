@@ -10,6 +10,18 @@
 //!   tc funnel <project-dir> <basket>                      training funnel {"rows", "per_ticker"}
 //!   tc lock <project-dir> <basket> <out-dir> <now> [ideas,comma|-] [--force]   run-once locked test into <out-dir>/lock/
 //!   tc history-gate <project-dir> <idea> <basket>         history verdict (data/long)
+//!   tc core-run <project-dir> <ma|hold:ASSET> <start|-> <end|->   backtest.run of one core variant (equity, trades, metrics)
+//!   tc core-study <project-dir> <start> <end|->           run_core.study table {"rows", "raw", "string", "csv"}
+//!   tc core-lock <project-dir> <out-dir> <now> [--force]  run_core --lock into <out-dir>/lock/ (never results/)
+//!   tc account <project-dir> <start|-> <end|-> <core_weight|-> <slots|-> <pick>   account.simulate, ETF sleeve (data/raw)
+//!   tc core-test <project-dir>                            history.core_test (data/long)
+//!   tc portfolio <project-dir> <start|-> <end|-> <core_weight|-> <realistic 0|1>  portfolio.simulate of the live mix
+//!   tc decide <root> <input.json>   input {"folder", "keys", "settings", "cases": [{state, equity, prev_equity, paused,
+//!        day, run, fx}]}: per case {"plan", "problems"} (decide + risk_check); prices from <root>/data/<folder>/
+//!   tc tick <root> <now: YYYY-MM-DDTHH:MM:SS+HH:MM> <status.json|-> <last_tick|->   scheduler decisions:
+//!        {"due", "missed", "market_open", "acts_now", "downtime"}
+//!   tc retire <root>                                       every book's stored results + verdict, and the dry-run lines
+//!   tc portfolio-run <project-dir> [core_weight|-] [realistic 0|1]   portfolio.run: metrics per period + by book
 use serde_json::{json, Value};
 use std::path::PathBuf;
 
@@ -40,6 +52,19 @@ fn main() {
             })
         }
         Some("signals") => signals_cmd(&args),
+        Some("account") => account_cmd(&args),
+        Some("decide") => decide_cmd(&args),
+        Some("tick") => tick_cmd(&args),
+        Some("retire") => retire_cmd(&args),
+        Some("core-test") => {
+            let root = PathBuf::from(&args[2]);
+            tradecore::config::load_settings(&root).map_err(|e| e.to_string()).and_then(|s| backtest::account::core_test(&root, &s))
+        }
+        Some("portfolio") => portfolio_cmd(&args),
+        Some("portfolio-run") => portfolio_run_cmd(&args),
+        Some("core-run") => core_run_cmd(&args),
+        Some("core-study") => core_study_cmd(&args),
+        Some("core-lock") => core_lock_cmd(&args),
         Some("core") => core_cmd(&args),
         Some("guard") => guard_cmd(&args),
         Some("trades") => trades_cmd(&args),
@@ -149,21 +174,173 @@ fn funnel_cmd(args: &[String]) -> Result<Value, String> {
     Ok(json!({"rows": rows, "per_ticker": per}))
 }
 
+/// The parity tool never writes into the real results/ folder (house rule 6: locked tests run once).
+fn not_results(root: &PathBuf, out: &PathBuf) -> Result<(), String> {
+    let real = root.join("results");
+    let norm = |p: &PathBuf| std::path::absolute(p).map(|x| x.to_string_lossy().to_lowercase().replace('/', "\\")).unwrap_or_default();
+    let canon_in = out.canonicalize().ok().zip(real.canonicalize().ok()).map_or(false, |(a, b)| a.starts_with(&b));
+    if canon_in || norm(out).starts_with(&norm(&real)) {
+        return Err("tc never writes into the real results/ folder (house rule 6)".into());
+    }
+    Ok(())
+}
+
+fn opt_date(a: &str) -> Result<Option<chrono::NaiveDate>, String> {
+    if a == "-" { Ok(None) } else { backtest::date(a).map(Some) }
+}
+
+fn core_run_cmd(args: &[String]) -> Result<Value, String> {
+    let root = PathBuf::from(&args[2]);
+    let s = tradecore::config::load_settings(&root).map_err(|e| e.to_string())?;
+    let c = &s["core"];
+    let (risk, safe) = (c["risk_asset"].as_str().unwrap_or(""), c["safe_asset"].as_str().unwrap_or(""));
+    let mut ks: Vec<String> = vec![];
+    for k in [risk, safe, "CSPX"] {
+        if !ks.iter().any(|x| x == k) { ks.push(k.into()); }
+    }
+    let panel = tradecore::bars::load_panel(&root, &ks, false, "raw")?;
+    let n = panel.dates.len();
+    let w: Vec<Vec<f64>> = if let Some(asset) = args[3].strip_prefix("hold:") {
+        panel.keys.iter().map(|k| vec![if k == asset { 1.0 } else { 0.0 }; n]).collect()
+    } else {
+        let t = signals::trend_switch(&signals::Ctx::new(&panel), risk, safe, args[3].parse().map_err(|_| "ma")?)?;
+        panel.keys.iter().map(|k| t.iter().map(|&x| if (x == 1 && k == risk) || (x == 2 && k == safe) { 1.0 } else { 0.0 }).collect()).collect()
+    };
+    let cost = s["costs"]["cost_per_side"].as_f64().ok_or("cost")?;
+    let r = backtest::engine::run(&panel, &w, cost, opt_date(&args[4])?, opt_date(&args[5])?)?;
+    Ok(json!({"dates": r.dates.iter().map(|d| d.to_string()).collect::<Vec<_>>(), "equity": r.equity, "daily": r.daily,
+              "trades": r.trades.iter().map(|t| json!({"asset": t.asset, "entry": t.entry.to_string(), "exit": t.exit.to_string(),
+                                                         "days": t.days, "ret": t.ret, "closed": t.closed})).collect::<Vec<_>>(),
+              "metrics": r.metrics}))
+}
+
+fn core_study_cmd(args: &[String]) -> Result<Value, String> {
+    let root = PathBuf::from(&args[2]);
+    let s = tradecore::config::load_settings(&root).map_err(|e| e.to_string())?;
+    let (rows, raw) = backtest::engine::core_study(&root, &s, backtest::date(&args[3])?, opt_date(&args[4])?)?;
+    let cols = backtest::engine::CORE_COLS;
+    Ok(json!({"rows": rows.iter().map(|r| json!([r.0, r.1])).collect::<Vec<_>>(), "raw": raw,
+              "string": backtest::engine::df_to_string(&cols, &rows), "csv": backtest::engine::df_to_csv(&cols, &rows)}))
+}
+
+fn core_lock_cmd(args: &[String]) -> Result<Value, String> {
+    let root = PathBuf::from(&args[2]);
+    let out = PathBuf::from(&args[3]);
+    not_results(&root, &out)?;
+    let s = tradecore::config::load_settings(&root).map_err(|e| e.to_string())?;
+    let (ran, table) = backtest::engine::core_lock(&root, &s, &out, &args[4], args.iter().any(|a| a == "--force"))?;
+    Ok(json!({"ran": ran, "table": table}))
+}
+
 fn lock_cmd(args: &[String]) -> Result<Value, String> {
     let root = PathBuf::from(&args[2]);
     let s = tradecore::config::load_settings(&root).map_err(|e| e.to_string())?;
     let (tks, panel, sfx) = basket_panel(&root, &s, &args[3])?;
     let out = PathBuf::from(&args[4]);
-    let real = root.join("results");
-    let norm = |p: &PathBuf| std::path::absolute(p).map(|x| x.to_string_lossy().to_lowercase().replace('/', "\\")).unwrap_or_default();
-    let canon_in = out.canonicalize().ok().zip(real.canonicalize().ok()).map_or(false, |(a, b)| a.starts_with(&b));
-    if canon_in || norm(&out).starts_with(&norm(&real)) {
-        return Err("tc lock never writes into the real results/ folder (house rule 6)".into());
-    }
+    not_results(&root, &out)?;
     let surv_text = std::fs::read_to_string(root.join("results").join(format!("sleeves{sfx}_survivors.json"))).map_err(|e| e.to_string())?;
     let surv: Vec<String> = serde_json::from_str(&surv_text).map_err(|e| e.to_string())?;
     let want: Vec<String> = args.get(6).filter(|x| *x != "-" && *x != "--force").map(|x| keys(x)).unwrap_or_default();
     let force = args.iter().any(|a| a == "--force");
     let (msg, rows) = backtest::locked_test(&root, &s, &panel, &tks, sfx, &surv, &want, force, &out, &args[5])?;
     Ok(json!({"message": msg, "rows": rows}))
+}
+
+fn opt_f(a: Option<&String>) -> Result<Option<f64>, String> {
+    match a.map(String::as_str) {
+        None | Some("-") => Ok(None),
+        Some(x) => x.parse().map(Some).map_err(|_| format!("bad number {x}")),
+    }
+}
+
+fn account_cmd(args: &[String]) -> Result<Value, String> {
+    let root = PathBuf::from(&args[2]);
+    let s = tradecore::config::load_settings(&root).map_err(|e| e.to_string())?;
+    // account.load_account_panel(s, "etf"): core + CSPX + the ETF candidates, data/raw, outer join
+    let mut ks: Vec<String> = vec![];
+    let c = &s["core"];
+    let cands: Vec<String> = s["sleeves"]["candidates"].as_array().ok_or("candidates")?.iter().filter_map(|x| x.as_str().map(String::from)).collect();
+    for k in [vec![c["risk_asset"].as_str().unwrap_or("").to_string(), c["safe_asset"].as_str().unwrap_or("").to_string(), "CSPX".into()], cands].concat() {
+        if !ks.contains(&k) { ks.push(k); }
+    }
+    let panel = tradecore::bars::load_panel(&root, &ks, true, "raw")?;
+    let pre = backtest::account::precompute(&root, &panel, &s, "breakout", None)?;
+    let slots = match args[6].as_str() { "-" => None, x => Some(x.parse().map_err(|_| "slots")?) };
+    let r = backtest::account::simulate(&panel, &s, opt_date(&args[3])?, opt_date(&args[4])?, opt_f(args.get(5))?, slots, None, &args[7], &pre)?;
+    Ok(json!({"dates": r.dates.iter().map(|d| d.to_string()).collect::<Vec<_>>(), "equity": r.equity, "gross": r.gross,
+              "slots_used": r.slots_used,
+              "trades": r.trades.iter().map(|t| json!({"ticker": t.ticker, "entry": t.entry.to_string(), "exit": t.exit.to_string(),
+                                                         "days": t.days, "ret": t.ret, "why": t.why})).collect::<Vec<_>>(),
+              "metrics": r.metrics}))
+}
+
+fn portfolio_cmd(args: &[String]) -> Result<Value, String> {
+    let root = PathBuf::from(&args[2]);
+    let s = tradecore::config::load_settings(&root).map_err(|e| e.to_string())?;
+    let books = backtest::portfolio::live_books(&s);
+    let panel = backtest::portfolio::load(&root, &s, &books)?;
+    let pre = backtest::portfolio::precompute(&root, &panel, &s, &books)?;
+    let usd = backtest::portfolio::to_usd(&root, &panel, &s)?;
+    let r = backtest::portfolio::simulate(&usd, &s, &pre, opt_date(&args[3])?, opt_date(&args[4])?, opt_f(args.get(5))?, args[6] == "1")?;
+    Ok(json!({"dates": r.dates.iter().map(|d| d.to_string()).collect::<Vec<_>>(), "equity": r.equity, "gross": r.gross,
+              "skipped": r.skipped, "metrics": backtest::portfolio::metrics(&r), "by_book": backtest::portfolio::by_book(&r),
+              "trades": r.trades.iter().map(|t| json!({"book": t.book, "ticker": t.ticker, "entry": t.entry.to_string(),
+                                                         "exit": t.exit.to_string(), "ret": t.ret, "weight": t.weight, "why": t.why})).collect::<Vec<_>>()}))
+}
+
+fn portfolio_run_cmd(args: &[String]) -> Result<Value, String> {
+    let root = PathBuf::from(&args[2]);
+    let s = tradecore::config::load_settings(&root).map_err(|e| e.to_string())?;
+    let books = backtest::portfolio::live_books(&s);
+    let realistic = args.get(4).map_or(true, |x| x != "0");
+    let (res, bb) = backtest::portfolio::run(&root, &s, &books, opt_f(args.get(3))?, realistic)?;
+    Ok(json!({"live": res, "by_book": bb, "books": books.iter().map(|b| b.0.clone()).collect::<Vec<_>>()}))
+}
+
+fn decide_cmd(args: &[String]) -> Result<Value, String> {
+    let root = PathBuf::from(&args[2]);
+    let inp: Value = serde_json::from_str(&std::fs::read_to_string(&args[3]).map_err(|e| e.to_string())?).map_err(|e| e.to_string())?;
+    let ks: Vec<String> = inp["keys"].as_array().ok_or("keys")?.iter().filter_map(|x| x.as_str().map(String::from)).collect();
+    let panel = tradecore::bars::load_panel(&root, &ks, true, inp["folder"].as_str().ok_or("folder")?)?;
+    let s = &inp["settings"];
+    let mut out = vec![];
+    for c in inp["cases"].as_array().ok_or("cases")? {
+        let fx: std::collections::HashMap<String, f64> = c["fx"].as_object().map(|m| m.iter().filter_map(|(k, v)| v.as_f64().map(|x| (k.clone(), x))).collect()).unwrap_or_default();
+        let day = match c["day"].as_str() { Some(d) => Some(backtest::date(d)?), None => None };
+        let equity = c["equity"].as_f64().ok_or("equity")?;
+        let r = decide::decide(&decide::Input { root: &root, panel: &panel, s, state: &c["state"], equity,
+            prev_equity: c["prev_equity"].as_f64(), paused: c["paused"].as_bool().unwrap_or(false), day,
+            run: c["run"].as_str().unwrap_or("evening"), fx: &fx });
+        out.push(match r {
+            Ok(plan) => json!({"plan": plan.to_json(), "problems": decide::risk_check(&plan, s, equity, &c["state"])}),
+            Err(e) => json!({"error": e}),
+        });
+    }
+    Ok(json!(out))
+}
+
+fn tick_cmd(args: &[String]) -> Result<Value, String> {
+    let root = PathBuf::from(&args[2]);
+    let s = tradecore::config::load_settings(&root).map_err(|e| e.to_string())?;
+    let now = chrono::DateTime::parse_from_rfc3339(&args[3]).map_err(|e| e.to_string())?;
+    let st: Value = if args[4] == "-" { json!({}) } else {
+        serde_json::from_str(&std::fs::read_to_string(&args[4]).map_err(|e| e.to_string())?).map_err(|e| e.to_string())?
+    };
+    let local = now.naive_local();
+    let (jobs, missed) = bots::tick::due(local, &st, &s)?;
+    let last = if args[5] == "-" { None } else { Some(args[5].as_str()) };
+    Ok(json!({"due": jobs, "missed": missed, "market_open": bots::tick::market_open(local, &s)?,
+              "acts_now": bots::tick::acts_now(local, &s)?, "downtime": bots::tick::downtime(last, now, &s, 75)?}))
+}
+
+fn retire_cmd(args: &[String]) -> Result<Value, String> {
+    let root = PathBuf::from(&args[2]);
+    let s = tradecore::config::load_settings(&root).map_err(|e| e.to_string())?;
+    let mut books = serde_json::Map::new();
+    for (k, b) in tradecore::config::books(&s) {
+        let r = bots::retire::results_for(&root, &k, &b);
+        let (keep, why) = bots::retire::verdict(&s, &r);
+        books.insert(k, json!({"results": r, "keep": keep, "why": why}));
+    }
+    Ok(json!({"books": books, "lines": bots::retire::dry_run(&root, &s)}))
 }
