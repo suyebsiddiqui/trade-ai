@@ -521,6 +521,82 @@
     input[type="search"], input.search { min-width: 0; flex: 1 1 140px; }
   }
 }
+
+/* ================================================================ theme 2026-12 ("trading terminal"): deep navy + glass + cyan/violet */
+@layer tokens {
+  :root {
+    --page:      light-dark(#eef1f7, #070b16);
+    --surface:   light-dark(rgb(255 255 255 / .86), rgb(17 23 41 / .78));
+    --surface-2: light-dark(#e6ebf4, #151c33);
+    --ink:       light-dark(#0b1020, #eef2ff);
+    --ink-2:     light-dark(#2f3a55, #c9d2ea);
+    --muted:     light-dark(#525d78, #9ba7c6);
+    --line:      light-dark(#dbe1ec, #222b46);
+    --axis:      light-dark(#a9b2c6, #48527a);
+    --ring:      light-dark(rgb(20 30 60 / .11), rgb(140 170 255 / .15));
+    --wash:      light-dark(rgb(37 99 235 / .06), rgb(120 160 255 / .08));
+    --accent:    light-dark(#2563eb, #4f9dff);
+    --accent-2:  light-dark(#7c3aed, #a78bfa);
+    --accent-ink: light-dark(#1d4ed8, #93c1ff);
+    --glow:      light-dark(rgb(37 99 235 / .16), rgb(79 157 255 / .30));
+    --shadow-1:  0 1px 2px rgb(0 0 0 / .06), 0 4px 16px light-dark(rgb(20 30 60 / .05), rgb(0 0 0 / .35));
+    --shadow-2:  0 12px 32px light-dark(rgb(20 30 60 / .14), rgb(0 0 0 / .6));
+    --r-m: 14px; --r-l: 18px;
+  }
+}
+@layer views {
+  body { background:
+    radial-gradient(1200px 600px at 12% -10%, light-dark(rgb(37 99 235 / .10), rgb(79 157 255 / .16)), transparent 60%),
+    radial-gradient(900px 500px at 95% 0%, light-dark(rgb(124 58 237 / .08), rgb(167 139 250 / .14)), transparent 60%),
+    var(--page); background-attachment: fixed; }
+  h1 { background: linear-gradient(90deg, var(--accent), var(--accent-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .h1-sub { -webkit-text-fill-color: var(--muted); }
+  .tabbar { background: color-mix(in srgb, var(--page) 72%, transparent); backdrop-filter: blur(14px) saturate(1.4); }
+  .tabbar [role="tab"][aria-selected="true"] { box-shadow: inset 0 -2px 0 var(--accent); }
+  .card { backdrop-filter: blur(10px) saturate(1.2); transition: box-shadow var(--dur-1) var(--ease), transform var(--dur-1) var(--ease), border-color var(--dur-1); }
+  .card:hover { border-color: color-mix(in srgb, var(--accent) 35%, var(--ring)); box-shadow: var(--shadow-1), 0 0 0 1px var(--glow); }
+  a.card.tile:hover { transform: translateY(-2px); }
+  .card > h2 { position: relative; padding-left: 10px; }
+  .card > h2::before { content: ""; position: absolute; left: 0; top: .2em; bottom: .2em; width: 3px; border-radius: 3px;
+                       background: linear-gradient(var(--accent), var(--accent-2)); }
+
+  /* ---- hero: the account at a glance ---- */
+  .hero { position: relative; overflow: hidden; border-radius: var(--r-l); margin-bottom: var(--sp-4); padding: var(--sp-5);
+          border: 1px solid var(--ring); box-shadow: var(--shadow-2);
+          background: linear-gradient(135deg, light-dark(rgb(255 255 255 / .92), rgb(20 28 52 / .92)), light-dark(rgb(238 242 255 / .92), rgb(12 17 34 / .92)));
+          display: grid; gap: var(--sp-4) var(--sp-5); grid-template-columns: minmax(220px, 1.1fr) minmax(240px, 1.6fr) minmax(200px, 1fr); align-items: center; }
+  .hero::after { content: ""; position: absolute; inset: -40% -10% auto auto; width: 420px; height: 420px; pointer-events: none;
+                 background: radial-gradient(circle, var(--glow), transparent 65%); }
+  .hero-skel { grid-column: 1 / -1; height: 150px; border-radius: var(--r-m); }
+  .hero .k { font-size: var(--fs-s); color: var(--muted); letter-spacing: .02em; }
+  .hero .big { font-size: clamp(2rem, 4.2vw, 3rem); font-weight: 750; line-height: 1.05; font-variant-numeric: tabular-nums; margin: 2px 0 6px; }
+  .hero .big small { font-size: .45em; font-weight: 600; color: var(--muted); margin-left: 6px; }
+  .hero .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .hero .chip { font-size: var(--fs-s); font-weight: 650; padding: 3px 10px; border-radius: var(--r-pill); background: var(--wash); color: var(--ink-2); }
+  .hero .chip.up { color: var(--good-ink); background: color-mix(in srgb, var(--good) 14%, transparent); }
+  .hero .chip.down { color: var(--bad-ink); background: color-mix(in srgb, var(--bad) 14%, transparent); }
+  .hero .curve svg { display: block; width: 100%; height: 120px; }
+  .hero .curve .cap { font-size: var(--fs-xs); color: var(--muted); margin-top: 4px; }
+  .hero .side { display: grid; gap: var(--sp-3); }
+  .hero .side .row { display: flex; align-items: center; gap: var(--sp-3); }
+  .hero .side b { font-size: var(--fs-l); }
+  .hero .mix { grid-column: 1 / -1; }
+  .hero .mixbar { display: flex; height: 12px; border-radius: var(--r-pill); overflow: hidden; background: var(--wash); gap: 2px; }
+  .hero .mixbar > span { min-width: 3px; transition: flex-grow var(--dur-2) var(--ease); }
+  .hero .mixkey { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px; font-size: var(--fs-xs); color: var(--ink-2); }
+  .hero .mixkey i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  @media (max-width: 900px) { .hero { grid-template-columns: 1fr; } }
+
+  /* ---- positions heat strip ---- */
+  .heat { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--sp-3); }
+  .heat .hcell { flex: 1 1 calc(var(--w) * 1%); min-width: 96px; min-height: 76px; border-radius: var(--r-m); padding: 10px 12px; text-align: left;
+                 border: 1px solid var(--ring); background: color-mix(in srgb, var(--tone) var(--amt), var(--surface)); color: var(--ink);
+                 display: flex; flex-direction: column; justify-content: space-between; transition: transform var(--dur-1) var(--ease), box-shadow var(--dur-1); }
+  .heat .hcell:hover, .heat .hcell:focus-visible { transform: translateY(-2px); box-shadow: var(--shadow-2); }
+  .heat .hcell .t { font-weight: 750; font-size: var(--fs-l); }
+  .heat .hcell .p { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .heat .hcell .m { font-size: var(--fs-xs); color: var(--ink-2); }
+}
 </style>
 </head>
 <body>
@@ -574,12 +650,15 @@
 
   <!-- ============================================================ OVERVIEW -->
   <section role="tabpanel" id="panel-overview" aria-labelledby="tab-overview" tabindex="0">
+    <section class="hero" id="hero" aria-label="Account at a glance"><div class="hero-skel skel"></div></section>
     <h2 class="sr-only">Key figures</h2>
     <div class="grid tiles" id="tiles">
       <div class="card tile skel"></div><div class="card tile skel"></div><div class="card tile skel"></div><div class="card tile skel"></div>
-      <div class="card tile skel"></div><div class="card tile skel"></div><div class="card tile skel"></div>
     </div>
     <div class="stack">
+      <section class="card heat-card" data-fold="heat"><h2>Positions at a glance</h2>
+        <p class="sub">Each tile is a holding: wider = more money in it, colour = profit (green) or loss (red) since it was bought. Select one for its chart.</p>
+        <div class="heat" id="heat" role="list"></div></section>
       <section class="card" data-fold="ready"><h2>Ready for real money? Paper vs backtest</h2><div id="ready"></div></section>
       <section class="card" data-fold="today"><h2>Today</h2>
         <p class="sub" id="tl-note">&nbsp;</p>
@@ -1163,6 +1242,81 @@ function drawBadges(d) {
   if ($("lv-tabdot").classList.contains("on") !== !!d.running) $("lv-tabdot").classList.toggle("on", !!d.running);
 }
 
+
+// ================================================================ overview: hero (the account at a glance) + positions heat
+function heroCurve(vals, label) {                // area chart with a gradient fill, last point marked
+  const W = 520, H = 120, lo = Math.min(...vals), hi = Math.max(...vals), span = (hi - lo) || 1;
+  const X = i => 4 + i / Math.max(1, vals.length - 1) * (W - 8), Y = v => 10 + (1 - (v - lo) / span) * (H - 22);
+  const line = vals.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(" ");
+  const up = vals.at(-1) >= vals[0], col = up ? "var(--accent)" : "var(--bad)";
+  return s("svg", {viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: "none", role: "img", "aria-label": label},
+    s("defs", {}, s("linearGradient", {id: "heroFill", x1: 0, y1: 0, x2: 0, y2: 1},
+      s("stop", {offset: "0%", "stop-color": up ? "#4f9dff" : "#e5534b", "stop-opacity": .35}),
+      s("stop", {offset: "100%", "stop-color": up ? "#4f9dff" : "#e5534b", "stop-opacity": 0}))),
+    s("polygon", {points: `${X(0)},${H} ${line} ${X(vals.length - 1)},${H}`, fill: "url(#heroFill)"}),
+    s("polyline", {points: line, fill: "none", stroke: col, "stroke-width": 2.5, "stroke-linejoin": "round", "vector-effect": "non-scaling-stroke"}),
+    s("circle", {cx: X(vals.length - 1).toFixed(1), cy: Y(vals.at(-1)).toFixed(1), r: 4.5, fill: col, stroke: "var(--surface)", "stroke-width": 2}));
+}
+const tone = x => Math.abs(x) < 0.0005 ? "" : x > 0 ? "up" : "down";   // under 0.05%: neutral, not a red "-0.0%"
+function drawHero(d) {
+  const st = d.state, v = d.value, eq = d.equity || [], r = d.readiness || {};
+  const since = v != null ? v / d.start_cash - 1 : null;
+  const today = eq.length >= 2 ? eq.at(-1)[1] / eq.at(-2)[1] - 1 : null;
+  const invested = v && st ? 1 - st.cash / v : null;
+  const ev = d.market ? nextEvent(d, nlNow()) : null;
+  const paper = eq.length >= 2, bt = (d.backtest || {}).points || [];
+  const vals = paper ? eq.map(e => e[1]) : bt.slice(-260).map(p => p[1]);
+  const by = {}; for (const p of d.positions) by[p.book] = (by[p.book] || 0) + p.value;
+  const segs = [...BOOKS.filter(([k]) => by[k] > 0).map(([k, name, col]) => ({name, col, v: by[k]})),
+                ...(st ? [{name: "Cash", col: "var(--cash)", v: Math.max(0, st.cash)}] : [])];
+  const tot = segs.reduce((a, x) => a + x.v, 0) || 1;
+  const changed = paint("hero", [v, since, today, invested, vals.length, vals.at(-1), r.passed, r.days, ev && ev.label, segs.map(x => [x.name, Math.round(x.v)])], () => [
+    h("div", {},
+      h("p", {class: "k"}, "Book value · USD"),
+      h("p", {class: "big", "data-num": "hero"}, usd(v), d.eur_per_usd && v != null ? h("small", {}, "≈ € " + usd(v * d.eur_per_usd)) : null),
+      h("div", {class: "chips"},
+        since == null ? null : h("span", {class: "chip " + tone(since)}, `${pct(since)} since start`),
+        today == null ? null : h("span", {class: "chip " + tone(today)}, `${pct(today)} last session`),
+        invested == null ? null : h("span", {class: "chip"}, `${Math.round(invested * 100)}% invested`))),
+    h("div", {class: "curve"},
+      vals.length >= 2 ? heroCurve(vals, paper ? "Paper book value over time" : "Expected path of the live mix (backtest)") : h("p", {class: "sub"}, "The value curve appears after a few evening runs."),
+      h("p", {class: "cap"}, paper ? `Paper record · ${eq.length} evening runs` : "Expected path of the live mix (backtest, last year) · paper record starts with the first fills")),
+    h("div", {class: "side"},
+      h("div", {class: "row"}, (() => {
+        const R = 22, C = 2 * Math.PI * R, f = (r.passed || 0) / (r.total || 7);
+        return s("svg", {width: 56, height: 56, "aria-hidden": "true"},
+          s("circle", {cx: 28, cy: 28, r: R, fill: "none", stroke: "var(--line)", "stroke-width": 6}),
+          s("circle", {cx: 28, cy: 28, r: R, fill: "none", stroke: r.ready ? "var(--good)" : "var(--accent)", "stroke-width": 6, "stroke-linecap": "round",
+                       "stroke-dasharray": `${(C * f).toFixed(1)} ${C.toFixed(1)}`, transform: "rotate(-90 28 28)"}),
+          s("text", {x: 28, y: 32, "text-anchor": "middle", style: "font-size:12px;font-weight:700;fill:var(--ink)"}, `${r.passed || 0}/${r.total || 7}`));
+      })(), h("div", {}, h("b", {}, r.ready ? "Ready for real money" : "Building the paper record"),
+                       h("p", {class: "sub"}, `day ${r.days || 0} · `, h("a", {href: "#overview"}, "scorecard below")))),
+      ev ? h("div", {class: "row"}, h("span", {class: "chip"}, "next"), h("div", {}, h("b", {}, ev.label), h("p", {class: "sub"}, `${ev.t} NL · ${ev.when}`))) : null),
+    h("div", {class: "mix"},
+      h("div", {class: "mixbar", role: "img", "aria-label": "Where the money is: " + segs.map(x => `${x.name} ${(x.v / tot * 100).toFixed(1)}%`).join(", ")},
+        segs.map(x => h("span", {style: `flex-grow:${x.v / tot};background:${x.col}`, title: `${x.name}: ${usd(x.v)} USD (${(x.v / tot * 100).toFixed(1)}%)`}))),
+      h("div", {class: "mixkey"}, segs.map(x => h("span", {}, h("i", {style: "background:" + x.col}), `${x.name} ${(x.v / tot * 100).toFixed(1)}%`))))]);
+  if (changed && v != null) {
+    const el = $("hero").querySelector('[data-num="hero"]');
+    if (el && el.firstChild) { const tn = el.firstChild; const from = prevVals.hero ?? v * 0.97;
+      if (!RM.matches && from !== v) { const t0 = performance.now(); const step = now => { const k = Math.min(1, (now - t0) / 800), e = 1 - Math.pow(1 - k, 3);
+        tn.textContent = usd(from + (v - from) * e); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); } }
+    prevVals.hero = v;
+  }
+}
+function drawHeat(d) {
+  const ps = [...d.positions].sort((a, b) => b.value - a.value), tot = ps.reduce((a, p) => a + p.value, 0) || 1;
+  paint("heat", [ps.map(p => [p.ticker, Math.round(p.value), p.pnl && +p.pnl.toFixed(4)])], () => ps.length ? ps.map(p => {
+    const r = p.pnl || 0, amt = Math.min(60, 12 + Math.abs(r) * 400);          // 0% -> faint, 12%+ -> strong
+    const name = BOOK_NAMES[p.book] || p.book;
+    return h("button", {type: "button", class: "hcell", role: "listitem", ...chartAct(p.ticker, {entry_date: p.since, open: true}),
+                        style: `--w:${Math.max(6, p.value / tot * 100).toFixed(1)};--tone:${r >= 0 ? "var(--good)" : "var(--bad)"};--amt:${amt.toFixed(0)}%`,
+                        "aria-label": `${p.ticker}, ${name}: ${usd(p.value)} USD, ${pct(r)} since bought. Open its chart.`},
+      h("span", {class: "t"}, p.ticker), h("span", {class: "p " + (r >= 0 ? "up" : "down")}, pct(r)),
+      h("span", {class: "m"}, `${usd(p.value)} USD · ${name}`));
+  }) : [h("p", {class: "sub"}, "No positions yet: the orders waiting at IBKR fill at the next open.")]);
+}
+
 // ================================================================ overview: tiles (count-up, flash, sparkline)
 const prevVals = {};
 function countUp(valEl, from, to, fmt) {
@@ -1188,11 +1342,11 @@ function drawTiles(d) {
   const etf = sl.filter(t => (t.book || "sleeve") === "sleeve"), stocks = sl.filter(t => (t.book || "sleeve") !== "sleeve");
   const change = d.value != null ? d.value / d.start_cash - 1 : null, pl = planned(d);
   const stockSlots = Object.entries(d.watchlist).filter(([k]) => k !== "sleeve").reduce((a, [, w]) => a + (w.slots || 0), 0);
-  const T = [
-    {k: "book", label: "Book value (USD)", num: d.value, fmt: usd, href: "#portfolio", spark: d.equity.length >= 2 ? d.equity.map(e => e[1]) : null,
+  const T = [                                   // book value, since start and invested now live in the hero above
+    {k: "book", hide: true, label: "Book value (USD)", num: d.value, fmt: usd, href: "#portfolio", spark: d.equity.length >= 2 ? d.equity.map(e => e[1]) : null,
      note: (d.value != null && d.eur_per_usd ? "≈ € " + usd(d.value * d.eur_per_usd) + " · " : "") + (st && st.last_run ? "at last close" : "bot hasn't traded yet")},
-    {k: "since", label: "Since start", num: change, fmt: pct, cls: change == null ? "" : change >= 0 ? "up" : "down", note: "start " + usd(d.start_cash) + " USD", href: "#portfolio"},
-    {k: "inv", label: "Invested", num: d.value && st ? 1 - st.cash / d.value : null, fmt: v => Math.round(v * 100) + "%", note: "of the book · rest is cash", href: "#portfolio"},
+    {k: "since", hide: true, label: "Since start", num: change, fmt: pct, cls: change == null ? "" : change >= 0 ? "up" : "down", note: "start " + usd(d.start_cash) + " USD", href: "#portfolio"},
+    {k: "inv", hide: true, label: "Invested", num: d.value && st ? 1 - st.cash / d.value : null, fmt: v => Math.round(v * 100) + "%", note: "of the book · rest is cash", href: "#portfolio"},
     {k: "core", label: "Core holds", text: st && st.core.ticker || "–", note: st && st.core.ticker ? st.core.shares + " shares" : "nothing yet",
      act: st && st.core.ticker ? chartAct(st.core.ticker, {entry_date: st.core.entry_date, open: true}) : null, href: "#charts"},
     {k: "etf", label: "ETF slots", text: etf.length + " / " + slots, note: etf.length ? etf.map(t => t.ticker).join(", ") : "all free", href: "#portfolio"},
@@ -1201,14 +1355,15 @@ function drawTiles(d) {
      note: d.pending.length ? "fill at the next open (EU 09:00, US 15:30 NL)"
          : pl.length ? `none yet · ${pl.length} planned for tonight (${[...new Set(pl.map(o => o.at))].join(" & ")})` : "none queued, none planned"},
   ];
-  const changed = paint("tiles", T.map(t => [t.k, t.num, t.text, t.note, t.cls, t.spark]), () => T.map(t =>
+  const shown = T.filter(t => !t.hide);
+  const changed = paint("tiles", shown.map(t => [t.k, t.num, t.text, t.note, t.cls, t.spark]), () => shown.map(t =>
     h("a", {class: "card tile", href: t.href, "data-key": t.k, ...(t.act || {})},
       h("span", {class: "label"}, t.label),
       h("div", {class: "val " + (t.cls || ""), "data-num": t.num != null ? t.k : null}, t.num != null ? t.fmt(t.num) : t.text ?? "–"),
       t.spark ? sparkline(t.spark) : null,
       h("div", {class: "note"}, t.note))));
   if (!changed) return;
-  for (const t of T) {                          // numbers count up; a changed number flashes green / red
+  for (const t of shown) {                      // numbers count up; a changed number flashes green / red
     if (t.num == null) continue;
     const valEl = $("tiles").querySelector(`[data-num="${t.k}"]`), prev = prevVals[t.k];
     countUp(valEl, prev ?? (t.k === "book" ? t.num * 0.97 : 0), t.num, t.fmt);
@@ -3076,7 +3231,7 @@ $("pal-list").addEventListener("pointermove", e => { const li = e.target.closest
 $("palette").addEventListener("close", () => { if (!PAL.ran && PAL.opener && PAL.opener.isConnected) PAL.opener.focus({preventScroll: true}); });
 
 // ================================================================ render, load, refresh, keyboard, theme
-const SECTIONS = [drawHealth, drawBadges, drawTiles, drawReady, drawTimeline, drawAlloc, drawFeed, drawPositions, drawBookChart, drawReview,
+const SECTIONS = [drawHealth, drawBadges, drawHero, drawHeat, drawTiles, drawReady, drawTimeline, drawAlloc, drawFeed, drawPositions, drawBookChart, drawReview,
                   drawPortfolio, drawOrders, drawTrades, drawRadar, drawPlans, drawWatchlist, drawProposals, drawBots, drawGuide];
 function render(d) {
   for (const f of SECTIONS) {
