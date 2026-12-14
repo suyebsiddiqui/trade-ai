@@ -2069,6 +2069,34 @@ def test_phase6_lab_tick_identical(tmp_path, case):
     assert out["rs"] == out["py"]
 
 
+
+@pytest.mark.skipif(not TB.exists(), reason="tb not built")
+def test_detached_job_does_not_hold_the_schedulers_pipes(tmp_path):
+    """A bot that starts a long job (live executor, scout / lab jobs) must return at once when the scheduler captures
+    its output: the job may not inherit the capture pipes (Python: close_fds=True). Found at the cut-over: the tick
+    waited for the always-on live executor."""
+    import os
+    import shutil
+    import sys
+    import time
+    h = tmp_path / "h"
+    shutil.copytree(ROOT / "config", h / "config", ignore=shutil.ignore_patterns("*.lock", "*.tmp"))
+    (h / "logs" / "bots").mkdir(parents=True)
+    (h / "src" / "bots").mkdir(parents=True)
+    (h / "src" / "__init__.py").write_text("")
+    (h / "src" / "bots" / "__init__.py").write_text("")
+    (h / "src" / "bots" / "lab.py").write_text("import time\ntime.sleep(40)\n")
+    t0 = time.time()
+    p = subprocess.run([str(TB), "lab", "tick"], cwd=h, capture_output=True, text=True, encoding="utf-8", timeout=30,
+                       env=dict(os.environ, TB_ROOT=str(h), TB_PYTHON=sys.executable))
+    took = time.time() - t0
+    job = json.loads((h / "logs" / "bots" / "lab_job.json").read_text())
+    subprocess.run(["taskkill", "/F", "/PID", str(job["pid"])], capture_output=True)
+    assert p.returncode == 0, p.stderr
+    assert "started a lab run" in p.stdout
+    assert took < 15, f"tb lab tick took {took:.0f} s: the job held the capture pipes"
+
+
 # ---------------------------------------------------------------- phase 7: the dashboard server
 
 _DASH_PY = r'''

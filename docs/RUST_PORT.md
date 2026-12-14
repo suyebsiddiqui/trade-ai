@@ -158,7 +158,7 @@ crate, unofficial: to be evaluated against the paper account before it can place
   reproduced; yfinance's fast_info.last_price for EUR/USD. Parity: both servers on temp copies of the project (3
   cases: full logs, paused, no logs): every answer byte-identical (the order of the core price table aside: Python
   takes it from a set), and the proposal writes leave the same file.
-- **Ready to switch.** `rust/cutover.ps1`: `-Check` (read-only: `tb tick --list`, the Rust dashboard on port 8767
+- **Switched to Rust 2026-12-14 11:50** (user's call, `-Switch -Force` in market hours). `rust/cutover.ps1`: `-Check` (read-only: `tb tick --list`, the Rust dashboard on port 8767
   answers every /api/*), `-Switch` (refuses 09:00-22:00 on weekdays; runs the checks, disables the Python tasks,
   registers "Trading-new bot tick (Rust)" = `tbw.exe tick` and "Trading-new dashboard (Rust)" = `tbdashw.exe 8766`
   with the Python tasks' triggers and settings, starts the dashboard and checks it on 8766).

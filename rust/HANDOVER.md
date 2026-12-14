@@ -182,3 +182,10 @@ positions check blocks every run. Needs an offline test (FakeBroker) for this ca
   local_ba434ad5 confirms the timing (step 0 above): `powershell -ExecutionPolicy Bypass -File rust\cutover.ps1
   -Switch`. Note the Python tick task is already disabled (user's choice): switching turns the bot ON again, in
   Rust. Its first guard run books the Friday fills from IBKR's executions (7-day window).
+- 2026-12-14 11:50 SWITCHED TO RUST (user: "do the switch right now", during market hours: `cutover.ps1 -Switch
+  -Force`). Tasks "Trading-new bot tick (Rust)" (tbw tick) and "Trading-new dashboard (Rust)" (tbdashw 8766) on;
+  the Python tasks disabled (kept). Bug found on the first real tick: the detached live executor inherited the tick's
+  capture pipes, so the tick hung (Python avoids it with close_fds=True). Fixed in `common::spawn_detached`
+  (clears the inherit flag of the std handles) + test_detached_job_does_not_hold_the_schedulers_pipes. After the fix:
+  tick in 5 s, all bots exit 0, watchdog "10 ok"; Friday's 4 EU fills booked at the 09:00 prices; 7 US orders open
+  for the 15:30 open. Rollback: `powershell -ExecutionPolicy Bypass -File rust\cutover.ps1 -Rollback`.

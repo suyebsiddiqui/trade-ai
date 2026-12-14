@@ -5,11 +5,11 @@
 #   powershell -ExecutionPolicy Bypass -File rust\cutover.ps1 -Switch     the checks, then Python tasks off, Rust tasks on
 #   powershell -ExecutionPolicy Bypass -File rust\cutover.ps1 -Rollback   Rust tasks off, Python tasks back on
 #
-# -Switch refuses during market hours (09:00-22:00 NL on a weekday). Python code and tasks are kept (disabled), so the
+# -Switch refuses during market hours (09:00-22:00 NL on a weekday) unless -Force (the user's explicit call). Python code and tasks are kept (disabled), so the
 # rollback is one step. The Rust tasks copy the triggers and settings of the Python ones:
 #   "Trading-new bot tick (Rust)"   rust\target\release\tbw.exe tick       every 15 min (no window, like pythonw)
 #   "Trading-new dashboard (Rust)"  rust\target\release\tbdashw.exe 8766   at logon + every minute (kept alive)
-param([switch]$Check, [switch]$Switch, [switch]$Rollback)
+param([switch]$Check, [switch]$Switch, [switch]$Rollback, [switch]$Force)
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 $rel = Join-Path $root "rust\target\release"
@@ -59,7 +59,7 @@ if ($Check) { Invoke-Checks; "checks passed"; exit 0 }
 if ($Switch) {
     $now = Get-Date
     $hm = $now.ToString("HH:mm")
-    if ($now.DayOfWeek -notin "Saturday", "Sunday" -and $hm -ge "09:00" -and $hm -lt "22:00") {
+    if (-not $Force -and $now.DayOfWeek -notin "Saturday", "Sunday" -and $hm -ge "09:00" -and $hm -lt "22:00") {
         throw "market hours ($hm on a weekday): switch after 22:00 or before 09:00"
     }
     Invoke-Checks

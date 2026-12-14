@@ -256,6 +256,9 @@ pub fn spawn_detached(args: &[String], cwd: &Path, out: &Path, append_out: bool)
     const DETACHED: u32 = 0x0000_0008;
     const NEW_GROUP: u32 = 0x0000_0200;
     const BREAKAWAY: u32 = 0x0100_0000;
+    // Like Python's close_fds=True: the job must not inherit this process's own stdout / stderr, which are the
+    // scheduler's capture pipes when a bot started it; the scheduler would otherwise wait for the job to end.
+    no_inherit_std_handles();
     let open = || {
         std::fs::OpenOptions::new().create(true).write(true).append(append_out).truncate(!append_out).open(out)
     };
@@ -271,6 +274,25 @@ pub fn spawn_detached(args: &[String], cwd: &Path, out: &Path, append_out: bool)
         }
     }
     Err("could not start".into())
+}
+
+/// Clear the inherit flag of this process's stdin / stdout / stderr handles (they are re-opened for a child
+/// explicitly when it needs them, so normal child processes are not affected).
+fn no_inherit_std_handles() {
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn GetStdHandle(n: u32) -> isize;
+        fn SetHandleInformation(h: isize, mask: u32, flags: u32) -> i32;
+    }
+    const HANDLE_FLAG_INHERIT: u32 = 1;
+    for n in [-10i32 as u32, -11i32 as u32, -12i32 as u32] {
+        unsafe {
+            let h = GetStdHandle(n);
+            if h != 0 && h != -1 {
+                SetHandleInformation(h, HANDLE_FLAG_INHERIT, 0);
+            }
+        }
+    }
 }
 
 /// This program, for detached jobs and child bots.
