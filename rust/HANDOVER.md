@@ -9,7 +9,7 @@ the next unchecked step, and appends what it did + what is next before it ends. 
 - Phase 6 in progress: registry, scheduler decisions, retire verdicts (committed d81923a); the trader
   `bots::bot` (sync_fills, run_evening, run_morning, run_trim, write_watchlist, needed/broker keys, session_day,
   + Rust-only `missed_fills`) with parity tests `test_phase6_trader_*` and `test_phase6_watchlist_identical`
-  (committed 2026-12-14, scheduled run). `rust/crates/broker` (FakeBroker, protobuf codec, untested IBKR client)
+  (committed dfb89b9, 2026-12-14 scheduled run). `rust/crates/broker` (FakeBroker, protobuf codec, untested IBKR client)
   is committed too; only FakeBroker is used so far.
 - Next in phase 6: the `tb` program (src/bot.py main(): evening / us-evening / now / morning / trim-core / watch /
   status / pause / resume, RunLock on logs/bot.lock, runs.jsonl line, phone message, EXIT codes, live_panel /
@@ -109,3 +109,16 @@ positions check blocks every run. Needs an offline test (FakeBroker) for this ca
   executor, tick runner, `tb` binary, dashboard (std TcpListener; /api/* via pyjson), parity tests, cut-over.
   Design facts: no TLS crates (windows-gnu, no C toolchain): HTTP = C:\Windows\System32\curl.exe with config on stdin.
   IBKR client id = the same .env IBKR_CLIENT_ID, so Rust can modify/cancel the Python bot's resting orders.
+- 2026-12-14 ~06:20-08:00 (scheduled run): finished and committed the interrupted WIP (dfb89b9): pyjson round
+  fixed (and its wrong test expectation: Python escapes "é"), all Python-style formatting moved to
+  `tradecore::pyfmt` (half-even on exact ties; Rust's own formatter broke ties the other way, seen on a repr of
+  131.720001220703125 and on `.2f` of 88.125). New `bots::bot` (trader, fill check, trim, watchlist, needed/broker
+  keys, session_day, missed_fills) + `tc bot-sim | bot-call | watchlist`; 3 new parity tests. 77 parity tests and
+  the full Python suite (188 passed, 4 skipped) green.
+  Exact next step: `tb` binary in crates/bots (src/bot.py main(): cmd parsing, time gates with EXIT_NOT_YET,
+  RunLock on logs/bot.lock (1 h stale, 180 s wait), live_panel / fx_rates(cached) from data/live, connect():
+  offline FakeBroker built from state exactly like Python + paper/live gate (live -> refuse; Rust never opens
+  live), runs.jsonl line, phone message texts, save_state via .tmp). Parity: run `python -m src.bot <cmd>
+  --dry-run --offline --cached --asof <day>` vs `tb` the same way in a temp copy of the project root (config +
+  data/live copied; never the real logs/), compare SUMMARY line and runs.jsonl (minus "at"). Call missed_fills
+  only with the IBKR broker (phase 8), never offline.
