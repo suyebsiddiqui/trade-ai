@@ -423,53 +423,142 @@
   .rules { margin: 8px 0 0; padding-left: 20px; line-height: 1.55; }
   .shots img { width: 100%; height: auto; border-radius: var(--r-s); margin-top: 10px; border: 1px solid var(--ring); background: #fff; }
 
-  /* ---- live mission control (always a dark stage, whatever the theme) */
-  .lv-stage { position: relative; border-radius: var(--r-l); overflow: hidden; background: #060a14; border: 1px solid #1b2540; color: #cfe3ff;
-              box-shadow: 0 10px 40px rgb(0 30 80 / .35), inset 0 0 80px rgb(40 120 255 / .07); }
-  #lv { display: block; width: 100%; height: clamp(420px, 64vh, 580px); }
-  .lv-top { position: absolute; inset: 14px 14px auto 18px; display: flex; justify-content: space-between; gap: var(--sp-3); pointer-events: none; }
-  .lv-hud { max-width: 46%; font-family: var(--mono); }
-  .lv-mode { display: inline-block; font-size: 11px; letter-spacing: .15em; padding: 2px 8px; border-radius: 4px;
-             background: rgb(0 229 255 / .12); color: #00e5ff; border: 1px solid rgb(0 229 255 / .35); }
-  .lv-mode.replay { color: #ffb020; background: rgb(255 176 32 / .12); border-color: rgb(255 176 32 / .4); }
-  .lv-title { font-size: 17px; font-weight: 700; margin-top: 6px; color: #fff; text-shadow: 0 0 12px rgb(0 229 255 / .5); }
-  .lv-say { font-size: 13px; margin-top: 4px; color: #a9bfdf; min-height: 40px; }
-  .lv-say::after { content: "▌"; color: #00e5ff; animation: pulse 1s steps(2) infinite; }
-  .lv-ctrl { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; align-content: flex-start; max-width: 52%; pointer-events: auto; }
-  .lv-ctrl button { font: 12px var(--mono); color: #d8e8ff; background: rgb(20 40 80 / .7); border: 1px solid #3a5a90; border-radius: var(--r-s);
-                    min-height: 32px; padding: 0 10px; }
-  .lv-ctrl button:hover { background: rgb(40 90 180 / .7); color: #fff; box-shadow: 0 0 12px rgb(0 229 255 / .35); }
-  .lv-stage :focus-visible { outline: 2px solid #9ccbff; outline-offset: 2px; }
-  .lv-feed { position: absolute; right: 14px; bottom: 12px; width: min(440px, 46%); max-height: 128px; overflow: hidden; margin: 0; padding: 0; list-style: none;
-             font: 11px/1.5 var(--mono); color: #8ca3c8; pointer-events: none; mask-image: linear-gradient(to top, #000 60%, transparent); }
-  .lv-feed li.new { color: #e6f6ff; animation: slideIn .5s ease-out; }
-  .lv-feed .bad { color: #ff7088; }
-  .lv-panel { position: absolute; right: 14px; top: 60px; bottom: 14px; width: min(400px, 46%); overflow: auto;
-              background: rgb(8 16 34 / .92); backdrop-filter: blur(6px); border: 1px solid #2a4a80; border-radius: 12px;
-              padding: 14px 16px; color: #cfe3ff; font: 12.5px/1.5 var(--mono); box-shadow: 0 0 30px rgb(0 229 255 / .15); animation: panelIn var(--dur-2) ease-out; }
-  @keyframes panelIn { from { transform: translateX(24px); opacity: 0; } }
-  .lv-panel h3 { margin: 0 0 2px; font-size: 16px; color: #fff; text-shadow: 0 0 10px rgb(0 229 255 / .45); }
-  .lv-panel h4 { margin: 12px 0 4px; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #00e5ff; }
-  .lv-panel .what { color: #a9bfdf; margin: 4px 0 6px; }
-  .lv-panel .row { display: flex; justify-content: space-between; gap: 10px; padding: 2px 0; border-bottom: 1px solid rgb(60 90 150 / .3); }
-  .lv-panel .row span:first-child { color: #8ca3c8; } .lv-panel .row span:last-child { text-align: right; }
-  .lv-panel .ok { color: #39ff9e; } .lv-panel .bad { color: #ff7088; } .lv-panel .warn { color: #ffb020; }
-  .lv-panel ul { margin: 2px 0; padding-left: 16px; } .lv-panel li { margin: 2px 0; }
-  .lv-panel .go, .lv-panel .lnk { all: unset; cursor: pointer; color: #00e5ff; text-decoration: underline; border-radius: 3px; }
-  .lv-panel .go { display: inline-block; margin-top: 10px; }
-  .lv-panel .pill2 { display: inline-block; padding: 0 6px; border-radius: 4px; border: 1px solid currentColor; font-size: 11px; margin-left: 6px; vertical-align: 2px; }
-  .lv-x { position: sticky; top: 0; float: right; margin: -6px -8px 0 8px; z-index: 1; width: 32px; height: 32px; font: 20px/1 sans-serif; color: #a9bfdf; background: none; border: 0; border-radius: 6px; }
-  .lv-x:hover { color: #fff; background: rgb(255 255 255 / .08); }
-  .lv-keys { margin-top: var(--sp-3); }
-  .lv-keys button { font-family: var(--mono); font-size: 12px; }
-  .lv-keys button[aria-pressed="true"] { border-color: #00b8d4; box-shadow: 0 0 0 1px #00b8d4; }
-  @media (max-width: 760px) {
-    .lv-top { position: static; flex-direction: column; padding: 14px 14px 0; }
-    .lv-hud, .lv-ctrl { max-width: none; } .lv-ctrl { justify-content: flex-start; }
-    #lv { height: 400px; }
-    .lv-feed { position: static; width: auto; max-height: 96px; padding: 0 14px 12px; }
-    .lv-panel { inset: 8px; width: auto; top: 8px; }
-  }
+  /* ---- live: today's bots (hero · timeline · trading chain with replay · details · run feed); every colour follows the theme */
+  .lx { display: grid; gap: var(--sp-4); }
+  .lx h2, .lx-h { font-size: var(--fs-l); margin: 0; }
+  .lx-hero { display: grid; grid-template-columns: minmax(150px, .8fr) minmax(220px, 1.4fr) minmax(190px, 1.1fr) minmax(200px, 1.3fr); gap: var(--sp-5); align-items: start; }
+  @media (max-width: 980px) { .lx-hero { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 520px) { .lx-hero { grid-template-columns: 1fr; } }
+  .lx-mode { display: inline-flex; align-items: center; gap: 6px; font: 600 11px var(--mono); letter-spacing: .14em; padding: 2px 9px; border-radius: var(--r-pill);
+             background: color-mix(in srgb, var(--good) 14%, transparent); color: var(--good-ink); }
+  .lx-mode::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: pulse 1.2s infinite; }
+  .lx-mode.warn { background: color-mix(in srgb, var(--warn) 18%, transparent); color: var(--warn-ink); }
+  .lx-mode.bad { background: color-mix(in srgb, var(--bad) 14%, transparent); color: var(--bad-ink); }
+  .lx-clock { font: 700 2.1rem/1.1 var(--mono); font-variant-numeric: tabular-nums; margin: 6px 0 2px; }
+  .lx-k { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; }
+  .lx-big { font-size: var(--fs-l); font-weight: 650; margin: 4px 0 2px; display: flex; align-items: center; gap: 8px; }
+  .lx-mono { font-family: var(--mono); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+  .lx-mkts { display: grid; gap: 10px; }
+  .lx-mkt-top { display: flex; align-items: center; gap: 8px; font-size: var(--fs-s); } .lx-mkt-top .lx-mono { margin-left: auto; color: var(--muted); }
+  .lx-prog { height: 6px; border-radius: 3px; background: var(--wash); overflow: hidden; margin: 5px 0 3px; }
+  .lx-prog i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2, var(--accent))); border-radius: inherit; transition: width 1s linear; }
+  .lx-spin { width: 12px; height: 12px; flex: none; border-radius: 50%; border: 2px solid var(--accent); border-right-color: transparent; animation: spin .8s linear infinite; }
+  .lx-beat { width: 10px; height: 10px; flex: none; border-radius: 50%; background: var(--axis); position: relative; }
+  .lx-beat.on { background: var(--good); }
+  .lx-beat.ping::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--good); animation: ping 1s ease-out forwards; }
+  .lx-last { margin-top: 4px; overflow-wrap: anywhere; }
+
+  .lx-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); margin-bottom: var(--sp-2); }
+  .lx-bar h2 { margin-right: auto; }
+  .lx-day { font-family: var(--mono) !important; min-width: 8.5em; }
+  .lx-tlw { position: relative; }
+  .lx-tl { display: block; width: 100%; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+  .lx-tl.drag { cursor: grabbing; }
+  .lx-tl:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--r-s); }
+  .lx-tl .band { fill: var(--wash); } .lx-tl .band.us { fill: color-mix(in srgb, var(--accent-2, var(--accent)) 10%, transparent); }
+  .lx-tl .bandl { fill: var(--muted); font: 600 10px var(--font); letter-spacing: .05em; }
+  .lx-tl .grid { stroke: var(--line); } .lx-tl .tick { fill: var(--muted); font: 10px var(--mono); }
+  .lx-tl .lane { fill: var(--ink-2); font: 600 11px var(--font); }
+  .lx-tl .lane.hi { fill: var(--accent-ink); }
+  .lx-tl .row-bg { fill: var(--wash); opacity: .55; }
+  .lx-tl .win { fill: color-mix(in srgb, var(--accent) 15%, transparent); }
+  .lx-tl .dot { stroke: var(--surface); stroke-width: 1.5; } .lx-tl .dot.ok { fill: var(--good); } .lx-tl .dot.bad { fill: var(--bad); }
+  .lx-tl .dot.new { animation: dotIn .9s ease-out; transform-box: fill-box; transform-origin: center; }
+  @keyframes dotIn { from { transform: scale(2.6); opacity: .2; } }
+  .lx-tl .due { fill: none; stroke: var(--muted); stroke-dasharray: 2 2; stroke-width: 1.5; }
+  .lx-tl .now { stroke: var(--bad); stroke-width: 1.5; } .lx-tl .nowl { fill: var(--bad-ink); font: 600 10px var(--mono); }
+  .lx-tl .selr { fill: none; stroke: var(--ink); stroke-width: 2; }
+  .lx-tl .hov { fill: none; stroke: var(--accent); stroke-width: 2; }
+  .lx-tip { position: absolute; z-index: 5; pointer-events: none; max-width: 320px; background: var(--surface); border: 1px solid var(--ring); box-shadow: var(--shadow-2);
+            border-radius: var(--r-s); padding: 6px 9px; font-size: var(--fs-xs); line-height: 1.45; backdrop-filter: blur(8px); }
+  .lx-tip b { display: block; font-size: var(--fs-s); }
+  .lx-tip .bad { color: var(--bad-ink); } .lx-tip .ok { color: var(--good-ink); }
+
+  .lx-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(280px, 1fr); gap: var(--sp-4); align-items: start; }
+  @media (max-width: 980px) { .lx-grid { grid-template-columns: 1fr; } }
+  .lx-flowcard { container-type: inline-size; }
+  .lx-flow { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px 22px; margin: var(--sp-3) 0 var(--sp-3); }
+  .lx-around-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: var(--sp-3); }
+  .lx-around { display: flex; flex-wrap: wrap; gap: 8px; }
+  .lx-node { position: relative; display: grid; grid-template-columns: auto 1fr; column-gap: 8px; align-items: center; text-align: left;
+             min-width: 120px; padding: 8px 10px; border-radius: var(--r-m); border: 1px solid var(--ring); background: var(--surface-2); color: var(--ink); font: inherit; cursor: pointer;
+             transition: transform var(--dur-1) var(--ease), box-shadow var(--dur-1), border-color var(--dur-1); }
+  .lx-node:hover { transform: translateY(-2px); box-shadow: var(--shadow-2); }
+  .lx-node:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .lx-ico { grid-row: span 2; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; font-size: 16px; background: var(--wash); border: 2px solid var(--axis); }
+  .lx-nl { font-weight: 650; font-size: var(--fs-s); } .lx-ns { font: var(--fs-xs) var(--mono); color: var(--muted); white-space: nowrap; }
+  .lx-node.ok .lx-ico { border-color: var(--good); } .lx-node.bad .lx-ico { border-color: var(--bad); } .lx-node.bad .lx-ns { color: var(--bad-ink); }
+  .lx-node.run .lx-ico, .lx-node.hot .lx-ico { border-color: var(--accent); animation: glow 1.2s ease-in-out infinite; }
+  .lx-node.run .lx-ns, .lx-node.hot .lx-ns { color: var(--accent-ink); }
+  @keyframes glow { 0%, 100% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); } 50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent) 6%, transparent); } }
+  .lx-node[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .lx-flow > .lx-node { grid-template-columns: 1fr; justify-items: center; text-align: center; min-width: 0; padding: 10px 6px; row-gap: 4px; }
+  .lx-flow > .lx-node .lx-ico { grid-row: auto; } .lx-flow .lx-ns { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  .lx-flow > .lx-node:not(:first-child)::before { content: ""; position: absolute; right: calc(100% + 1px); top: 50%; width: 21px; height: 2px; background: var(--line); }
+  .lx-flow > .lx-node:not(:first-child)::after { content: ""; position: absolute; right: calc(100% + 1px); top: calc(50% - 4px); border: 5px solid transparent; border-left-color: var(--axis); border-right: 0; }
+  .lx-flow > .lx-node.hot::before, .lx-flow > .lx-node.run::before { background: linear-gradient(90deg, var(--line) 0 30%, var(--accent) 50%, var(--line) 70%); background-size: 300% 100%; animation: flowx .9s linear infinite; }
+  @keyframes flowx { from { background-position: 100% 0; } to { background-position: 0 0; } }
+  .lx-around .lx-node { min-width: 0; padding: 5px 9px 5px 6px; } .lx-around .lx-ico { width: 26px; height: 26px; font-size: 13px; }
+  @container (max-width: 600px) { .lx-flow { grid-template-columns: repeat(3, minmax(0, 1fr)); } .lx-flow > .lx-node:nth-child(3n+1)::before, .lx-flow > .lx-node:nth-child(3n+1)::after { display: none; } }
+  @container (max-width: 330px) { .lx-flow { grid-template-columns: 1fr 1fr; gap: 8px; } .lx-flow > .lx-node::before, .lx-flow > .lx-node::after { display: none; } }
+
+  .lx-stage { border-top: 1px solid var(--line); padding-top: var(--sp-3); }
+  .lx-intro { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; }
+  .lx-rp-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .lx-rp-bar strong { margin-right: auto; font-size: var(--fs-m); }
+  .lx-rp-bar input[type=range] { flex: 1 1 100%; accent-color: var(--accent); order: 9; margin: 4px 0 0; }
+  .lx-steps { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; list-style: none; padding: 0; margin: 6px 0 4px; }
+  .lx-steps button { width: 100%; font-size: var(--fs-xs); padding: 4px 2px; border-radius: var(--r-s); border: 1px solid var(--ring); background: none; color: var(--muted); cursor: pointer;
+                     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  @media (max-width: 520px) { .lx-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .lx-steps button.done { color: var(--good-ink); } .lx-steps button.cur { color: var(--ink); border-color: var(--accent); background: var(--wash); font-weight: 650; }
+  .lx-say { min-height: 3em; margin: 6px 0 10px; font-size: var(--fs-m); }
+  .lx-cells { display: flex; flex-wrap: wrap; gap: 4px; }
+  .lx-cell { font: 600 11px var(--mono); padding: 3px 7px; border-radius: 5px; border: 1px solid var(--ring); background: var(--surface-2); color: var(--ink-2); cursor: pointer; animation: fadeIn .25s ease-out; }
+  .lx-cell:hover { border-color: var(--accent); }
+  .lx-cell.sig { background: color-mix(in srgb, var(--good) 18%, transparent); border-color: var(--good); color: var(--good-ink); }
+  .lx-cell.held { background: color-mix(in srgb, var(--warn) 16%, transparent); border-color: var(--warn); color: var(--warn-ink); }
+  .lx-cell.dim { opacity: .4; animation: none; }
+  .lx-stat { display: flex; flex-wrap: wrap; gap: var(--sp-5); margin-bottom: 10px; }
+  .lx-count { font: 700 1.5rem var(--mono); font-variant-numeric: tabular-nums; display: block; }
+  .lx-checks { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; font-size: var(--fs-s); }
+  .lx-checks li { animation: fadeIn .3s ease-out; } .lx-checks li::before { content: "✓ "; color: var(--good-ink); font-weight: 700; }
+  .lx-checks li.todo { opacity: .35; animation: none; } .lx-checks li.todo::before { content: "○ "; color: var(--muted); }
+  .lx-tickets { display: flex; flex-wrap: wrap; gap: 6px; }
+  .lx-ticket { display: inline-flex; gap: 6px; align-items: center; font: 600 12px var(--mono); padding: 6px 10px; border-radius: var(--r-s); border: 1px solid var(--warn);
+               background: color-mix(in srgb, var(--warn) 12%, transparent); color: var(--ink); cursor: pointer; animation: ticketIn .45s var(--ease); }
+  .lx-ticket.sell { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 10%, transparent); }
+  @keyframes ticketIn { from { transform: translateX(-30px) scale(.92); opacity: 0; } }
+
+  .lx-side { position: sticky; top: 64px; max-height: calc(100vh - 80px); overflow: auto; }
+  .lx-side h3 { font-size: var(--fs-l); margin: 0 0 4px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .lx-side h4 { margin: 14px 0 4px; font-size: var(--fs-xs); letter-spacing: .08em; text-transform: uppercase; color: var(--accent-ink); }
+  .lx-side .what { color: var(--ink-2); margin: 4px 0 6px; font-size: var(--fs-s); }
+  .lx-side .row { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; border-bottom: 1px solid var(--line); font-size: var(--fs-s); }
+  .lx-side .row span:first-child { color: var(--muted); } .lx-side .row span:last-child { text-align: right; }
+  .lx-side .ok { color: var(--good-ink); } .lx-side .bad { color: var(--bad-ink); } .lx-side .warn { color: var(--warn-ink); }
+  .lx-side ul { margin: 2px 0; padding-left: 18px; font-size: var(--fs-s); } .lx-side li { margin: 2px 0; }
+  .lx-side .go, .lx-side .lnk { all: unset; cursor: pointer; color: var(--accent-ink); text-decoration: underline; border-radius: 3px; }
+  .lx-side .go { display: inline-block; margin-top: 10px; } .lx-side :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .lx-side .pill2 { display: inline-block; padding: 0 7px; border-radius: var(--r-pill); border: 1px solid currentColor; font-size: 11px; font-weight: 600; }
+  .lx-x { margin-left: auto; }
+  .lx-runcard { background: var(--wash); border-radius: var(--r-s); padding: 8px 10px; margin: 6px 0 2px; font-size: var(--fs-s); }
+  .lx-runcard.bad { box-shadow: inset 3px 0 0 var(--bad); } .lx-runcard.ok { box-shadow: inset 3px 0 0 var(--good); }
+  .lx-mini { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0; }
+  .lx-mini > div { background: var(--wash); border-radius: var(--r-s); padding: 8px; }
+
+  .lx-feed { list-style: none; margin: 4px 0 8px; padding: 0; display: grid; gap: 2px; }
+  .lx-fr { all: unset; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: 5.2em minmax(9em, 14em) minmax(0, 1fr) auto; gap: 10px; align-items: baseline;
+           padding: 5px 8px; border-radius: var(--r-s); cursor: pointer; font-size: var(--fs-s); }
+  .lx-fr:hover { background: var(--wash); } .lx-fr[aria-pressed="true"] { background: var(--wash); box-shadow: inset 3px 0 0 var(--accent); }
+  .lx-fr:focus-visible { outline: 2px solid var(--focus); }
+  .lx-fe { color: var(--good-ink); } .lx-fr.bad .lx-fe { color: var(--bad-ink); font-weight: 600; }
+  .lx-fs { color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lx-fr.new { animation: slideIn .7s ease-out; }
+  #lx-q { flex: 0 1 240px; min-height: 30px; padding: 0 10px; border: 1px solid var(--ring); border-radius: var(--r-s); background: var(--surface); color: var(--ink); font: inherit; font-size: var(--fs-s); }
+  @media (max-width: 640px) { .lx-fr { grid-template-columns: 4.6em 1fr auto; } .lx-fs { grid-column: 1 / -1; white-space: normal; } }
+  .lx-count.ok { color: var(--good-ink); } .lx-count.bad, .lx-big.bad, .lx .sub.bad { color: var(--bad-ink); }
+  @media (prefers-reduced-motion: reduce) { .lx *, .lx *::before, .lx *::after { animation: none !important; transition: none !important; } }
 
   /* ---- connection: header pill, banner, stale look */
   .conn { display: inline-flex; align-items: center; gap: 7px; min-height: 28px; padding: 0 10px; border-radius: var(--r-pill); border: 1px solid var(--ring);
@@ -729,26 +818,77 @@
 
   <!-- ============================================================ LIVE -->
   <section role="tabpanel" id="panel-live" aria-labelledby="tab-live" tabindex="0" hidden>
-    <section class="lv-stage" id="lv-stage" aria-label="Live mission control">
-      <div class="lv-top">
-        <div class="lv-hud"><div class="lv-mode" id="lv-mode">LIVE</div>
-          <h2 class="lv-title" id="lv-title" aria-live="polite">Watching the bots</h2>
-          <p class="lv-say" id="lv-say"></p></div>
-        <div class="lv-ctrl">
-          <button type="button" id="lv-us">▶ Replay US evening run</button>
-          <button type="button" id="lv-eu">▶ Replay EU/UK evening run</button>
-          <button type="button" id="lv-stop" hidden>■ Back to live</button></div>
+    <div class="lx">
+      <section class="card lx-hero" aria-label="Right now">
+        <div><span class="lx-mode" id="lx-mode">LIVE</span>
+          <div class="lx-clock" id="lx-clock">--:--:--</div>
+          <div class="sub">Netherlands time · checks the bots every 5 s</div></div>
+        <div class="lx-mkts" id="lx-mkts" aria-label="Markets"></div>
+        <div id="lx-run" aria-live="polite"></div>
+        <div id="lx-heart"></div>
+      </section>
+
+      <section class="card" aria-labelledby="lx-tl-h">
+        <div class="lx-bar">
+          <h2 id="lx-tl-h">Bot runs, hour by hour</h2>
+          <div class="seg" role="group" aria-label="Day">
+            <button type="button" id="lx-dprev" aria-label="Previous day">◀</button>
+            <button type="button" id="lx-dtoday" class="lx-day" aria-label="Back to today"><span id="lx-day">today</span></button>
+            <button type="button" id="lx-dnext" aria-label="Next day">▶</button></div>
+          <div class="seg" role="group" aria-label="Zoom" id="lx-zoom">
+            <button type="button" data-z="now" aria-pressed="false">Last 3 h</button>
+            <button type="button" data-z="trade" aria-pressed="true">08:00–24:00</button>
+            <button type="button" data-z="day" aria-pressed="false">24 h</button></div>
+        </div>
+        <div class="lx-tlw" id="lx-tlw">
+          <svg class="lx-tl" id="lx-tl" tabindex="0" role="application" aria-roledescription="timeline"
+               aria-label="Bot runs of the day. Left and right arrows step through the runs, up and down change the row, plus and minus zoom, 0 resets."
+               aria-describedby="lx-tl-say"></svg>
+          <div class="lx-tip" id="lx-tip" hidden></div>
+        </div>
+        <p class="sub" id="lx-tl-say" aria-live="polite">Drag to pan, scroll to zoom, double-click to reset. Hover a dot to read the run, click it for the details.
+          Green = done, red = failed, dashed ring = due later today, shaded bars = when each bot may run.</p>
+      </section>
+
+      <div class="lx-grid">
+        <section class="card lx-flowcard" aria-labelledby="lx-flow-h">
+          <h2 class="lx-h" id="lx-flow-h">How a trading run flows</h2>
+          <div class="lx-flow" id="lx-flow" role="group" aria-label="The trading chain: pick a bot for its details"></div>
+          <div class="lx-around-row"><span class="lx-k">Around the clock</span>
+            <div class="lx-around" id="lx-around" role="group" aria-label="Helper bots: pick one for its details"></div></div>
+          <div class="lx-stage" id="lx-stage">
+            <div class="lx-intro" id="lx-rp-intro">
+              <button type="button" class="btn btn-primary" data-rp="evening">▶ Replay the EU/UK evening run</button>
+              <button type="button" class="btn btn-primary" data-rp="us_evening">▶ Replay the US evening run</button>
+              <span class="sub">Step through tonight's run with the real watchlist, plan and safety checks. Pause, scrub or click a step.</span></div>
+            <div id="lx-rp" hidden>
+              <div class="lx-rp-bar">
+                <strong id="lx-rp-title"></strong>
+                <button type="button" class="btn btn-icon" id="lx-rp-back" aria-label="Previous step">⏮</button>
+                <button type="button" class="btn btn-icon" id="lx-rp-play" aria-label="Pause">❚❚</button>
+                <button type="button" class="btn btn-icon" id="lx-rp-fwd" aria-label="Next step">⏭</button>
+                <div class="seg" role="group" aria-label="Replay speed" id="lx-rp-speed">
+                  <button type="button" data-s="0.5" aria-pressed="false">½×</button><button type="button" data-s="1" aria-pressed="true">1×</button><button type="button" data-s="2" aria-pressed="false">2×</button></div>
+                <input type="range" id="lx-rp-scrub" min="0" max="1000" step="1" value="0" aria-label="Replay position">
+                <button type="button" class="btn" id="lx-rp-stop">✕ Back to live</button></div>
+              <ol class="lx-steps" id="lx-rp-steps" aria-label="Steps"></ol>
+              <p class="lx-say" id="lx-rp-say" aria-live="polite"></p>
+              <div id="lx-rp-body"></div>
+            </div>
+          </div>
+        </section>
+        <aside class="card lx-side" id="lx-side" aria-labelledby="lx-panel-h" tabindex="-1">
+          <div id="lx-panel-body"></div></aside>
       </div>
-      <canvas id="lv" role="img" aria-label="Animated map of the bots: which one runs now and how a run flows to IBKR. Use the bot buttons below the map for details."></canvas>
-      <ol class="lv-feed" id="lv-feed" aria-hidden="true"></ol>
-      <aside class="lv-panel" id="lv-panel" hidden aria-labelledby="lv-panel-h" tabindex="-1">
-        <button type="button" class="lv-x" id="lv-x" aria-label="Close details (Esc)">×</button>
-        <div id="lv-panel-body"></div></aside>
-    </section>
-    <div class="chips lv-keys" id="lv-keys" role="group" aria-label="Open a bot's details"></div>
-    <p class="sub mt-s">Live: the glowing node is the bot running right now (checked every 5 s); green = done today, red = failed,
-      grey = not due yet. Particles show data flowing. Replay acts out tonight's run step by step with the real plan and watchlist.
-      Click a node or use the buttons above for its details.</p>
+
+      <section class="card" aria-labelledby="lx-feed-h">
+        <div class="lx-bar"><h2 id="lx-feed-h">Every run, newest first</h2>
+          <div class="seg" role="group" aria-label="Show" id="lx-ff"></div>
+          <input type="search" id="lx-q" placeholder="Search bot or message…" aria-label="Search the runs"></div>
+        <ol class="lx-feed" id="lx-feed"></ol>
+        <button type="button" class="btn" id="lx-more" hidden>Show more</button>
+      </section>
+    </div>
   </section>
 
   <!-- ============================================================ PORTFOLIO -->
@@ -2879,37 +3019,38 @@ const rerender = () => { if (!rr) rr = setTimeout(() => { rr = 0; if (lastData) 
 $("wl-search").addEventListener("input", rerender);
 $("wl-only").addEventListener("change", rerender);
 
-// ================================================================ LIVE: animated mission control
-const LV = {active: false, live: null, parts: [], texts: [], packets: [], replay: null, seen: new Set(), t0: performance.now(), W: 0, H: 0, k: 1,
-            raf: 0, poll: 0, sel: null, hover: null, opener: null};
-const LV_NODES = {   // id: [x, y (0..1 of the stage), icon, label]
-  sched: [.08, .52, "⏱", "Scheduler"], data: [.25, .52, "⬇", "Data bot"], scan: [.42, .52, "⌕", "Scanner"],
-  trader: [.59, .52, "⚖", "Trader"], ibkr: [.80, .52, "⌂", "IBKR paper"], guard: [.80, .22, "⛨", "Guard"],
-  live: [.59, .22, "ϟ", "Live executor"], watchdog: [.25, .22, "◉", "Watchdog"], radar: [.30, .86, "◎", "Radar"],
-  review: [.44, .86, "✎", "Review"], scout: [.16, .86, "✧", "Scout"]};
-const LV_EDGES = [["sched", "data"], ["data", "scan"], ["scan", "trader"], ["trader", "ibkr"], ["ibkr", "guard"], ["live", "ibkr"],
-                  ["sched", "watchdog"], ["watchdog", "ibkr"], ["sched", "scout"], ["sched", "radar"], ["sched", "review"], ["ibkr", "live"]];
-const LV_SIDE = new Set(["scout", "radar", "review", "live", "watchdog"]);
-const BOT2NODE = n => n.startsWith("data") ? "data" : n.startsWith("scan") ? "scan" : n.startsWith("trader") ? "trader"
-  : n.startsWith("guard") ? "guard" : n === "radar_us" ? "radar" : n === "research" ? "scout" : LV_NODES[n] ? n : null;
-const NEON = {run: "#00e5ff", ok: "#39ff9e", bad: "#ff4d6d", idle: "#5b6b8c", replay: "#ffb020"};
+// ================================================================ LIVE: right now · the day's runs on a timeline · the trading chain with a step-through replay · details · run feed
+const LV = {active: false, live: null, day: null, dayKey: "", dayAt: 0, view: [480, 1440], zoom: "trade", sel: null, run: null, opener: null,
+            poll: 0, clock: 0, seen: new Set(), fresh: new Set(), filter: "all", q: "", feedN: 40, rp: null, raf: 0, lastCycle: "", hover: null};
+const LV_NODES = {   // id: [icon, label]
+  sched: ["⏱", "Scheduler"], data: ["⬇", "Data bot"], scan: ["⌕", "Scanner"], trader: ["⚖", "Trader"], ibkr: ["⌂", "IBKR paper"], guard: ["⛨", "Guard"],
+  live: ["ϟ", "Live executor"], watchdog: ["◉", "Watchdog"], radar: ["◎", "Radar"], scout: ["✧", "Scout · lab"], review: ["✎", "Review · retire"]};
+const LV_FLOW = ["sched", "data", "scan", "trader", "ibkr", "guard"], LV_AROUND = ["live", "watchdog", "radar", "scout", "review"];
+const BOT2NODE = n => n.startsWith("data") ? "data" : n.startsWith("scan") ? "scan" : n.startsWith("trader") ? "trader" : n.startsWith("guard") ? "guard"
+  : n === "radar_us" ? "radar" : ["research", "lab", "scout"].includes(n) ? "scout" : n === "retire" ? "review" : LV_NODES[n] ? n : null;
+const LV_LANES = [
+  {id: "eu", label: "EU/UK run", bots: ["data_eu", "scan_eu", "trader_eu"], node: "trader"}, {id: "us", label: "US run", bots: ["data_us", "scan_us", "trader_us"], node: "trader"},
+  {id: "guard", label: "Guard", bots: ["guard_am", "guard_pm"], node: "guard"}, {id: "live", label: "Live executor", bots: ["live"], node: "live"},
+  {id: "radar", label: "Radar", bots: ["radar_us"], node: "radar"}, {id: "watchdog", label: "Watchdog", bots: ["watchdog"], node: "watchdog"},
+  {id: "research", label: "Scout · lab", bots: ["scout", "research", "lab"], node: "scout"}, {id: "review", label: "Review · retire", bots: ["review", "retire"], node: "review"}];
+const laneIx = bot => LV_LANES.findIndex(l => l.bots.includes(bot));
+const LV_TRADING = new Set(["data", "scan", "trader", "guard", "live", "ibkr"]);
+const LV_CHECKS = ["Paper account only (DU…)", "IBKR positions = the books", "Today's prices, not old ones", "No buy above 75% of the book",
+                   "Never more than 100% invested", "No daily-loss stop today", "Every sleeve buy carries its stop"];
+const runMin = x => { const [hh, mm, ss] = x.at.slice(11, 19).split(":").map(Number); return hh * 60 + mm + (ss || 0) / 60; };
+const runKey = x => x.bot + "|" + x.at;
+const secsSince = iso => Math.max(0, Math.round((Date.now() - new Date(iso)) / 1000));
+const botInfo = name => ((LV.live || {}).bots || (lastData || {}).bots || []).find(b => b.name === name);
+const botTitle = name => (botInfo(name) || {}).title || name;
 
-$("lv-keys").replaceChildren(...Object.entries(LV_NODES).map(([id, n]) =>
-  h("button", {type: "button", "aria-pressed": "false", "data-act": "lvsel", "data-id": id}, h("span", {"aria-hidden": "true"}, n[2] + " "), n[3])));
-function lvSize() {
-  const cv = $("lv"), dpr = devicePixelRatio || 1, r = cv.getBoundingClientRect();
-  if (!r.width) return;
-  LV.W = r.width; LV.H = r.height; LV.k = Math.max(.58, Math.min(1, r.width / 900));
-  cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
-  cv.getContext("2d").setTransform(dpr, 0, 0, dpr, 0, 0);
-}
+// ---- start / stop (showTab, visibility and resize call these)
 function lvStart() {
-  lvSize();
-  if (!LV.raf) LV.raf = requestAnimationFrame(lvFrame);
   if (!LV.poll) { lvPoll(); LV.poll = setInterval(lvPoll, 5000); }
+  if (!LV.clock) LV.clock = setInterval(lvTick, 1000);
+  lvPaint();
 }
-function lvStopPoll() { clearInterval(LV.poll); LV.poll = 0; }
-const lvXY = id => [LV_NODES[id][0] * LV.W, LV_NODES[id][1] * LV.H];
+function lvStopPoll() { clearInterval(LV.poll); LV.poll = 0; clearInterval(LV.clock); LV.clock = 0; if (LV.rp) lvPlay(false); }
+function lvSize() { lvTimeline(); }
 
 async function lvPoll() {
   if (document.hidden || lvPoll.busy) return;
@@ -2918,259 +3059,469 @@ async function lvPoll() {
   try {
     const d = await api("/api/live", {timeout: 8000});
     if (!d || !Array.isArray(d.history) || !Array.isArray(d.bots)) throw new ApiError("parse", "the live answer is missing parts");
-    if (lvPoll.fails) { lvPoll.fails = 0; if (!LV.replay) $("lv-mode").textContent = "LIVE"; }
-    const fresh = d.history.filter(x => !LV.seen.has(x.bot + x.at));
-    if (LV.live) for (const x of fresh.slice(0, 4)) { const n = BOT2NODE(x.bot); if (n) lvBurst(n, okCode(x.code) ? NEON.ok : NEON.bad, 26); }   // a bot just finished
-    for (const x of d.history) LV.seen.add(x.bot + x.at);
+    lvPoll.fails = 0; lvPoll.err = null;
+    const fresh = LV.live ? d.history.filter(x => !LV.seen.has(runKey(x))) : [];
+    for (const x of d.history) LV.seen.add(runKey(x));
+    LV.fresh = new Set(fresh.map(runKey));
+    for (const x of fresh) if (!okCode(x.code)) toast(`${botTitle(x.bot)} failed (exit ${x.code}) at ${x.at.slice(11, 16)}`, "bad", "live");
     LV.live = d;
-    if (LV.sel) lvPanel();
     $("lv-tabdot").classList.toggle("on", !!d.running);
-    if (!LV.replay) {
-      lvFeed(d.history.slice(0, 8).map(x => ({t: `${x.at.slice(11, 19)} ${x.bot.padEnd(9)} ${okCode(x.code) ? "✓" : "✕"} ${x.summary || ""}`, cls: okCode(x.code) ? "" : "bad", fresh: fresh.includes(x)})));
-      const r = d.running;
-      $("lv-mode").textContent = "LIVE"; $("lv-mode").className = "lv-mode";
-      const title = r ? `${r.title} is running` : "All quiet: no bot running right now";
-      if ($("lv-title").textContent !== title) $("lv-title").textContent = title;
-      lvSay(r ? `Started ${r.since.slice(11, 19)} NL. Watch the particles flow into it.` : lvNextText());
-    }
-  } catch (e) {                                 // the stage keeps animating; say it lost contact and back off (5 s, 10 s, … 60 s)
-    lvPoll.fails = (lvPoll.fails || 0) + 1; lvPoll.next = Date.now() + Math.min(60000, 5000 * 2 ** (lvPoll.fails - 1));
-    if (!LV.replay) {
-      $("lv-mode").textContent = "NO SIGNAL"; $("lv-mode").className = "lv-mode replay";
-      const title = "Lost contact with the dashboard server";
-      if ($("lv-title").textContent !== title) $("lv-title").textContent = title;
-      lvSay(`${e.message}. Showing the last known state; trying again in ${Math.round(Math.min(60000, 5000 * 2 ** (lvPoll.fails - 1)) / 1000)} s.`);
-    }
+    const today = d.now.slice(0, 10);
+    if (!LV.dayKey) LV.dayKey = today;
+    if (!LV.day || (fresh.length && LV.dayKey === today) || Date.now() - LV.dayAt > 60000) await lvLoadDay(LV.dayKey, false);
+  } catch (e) {
+    lvPoll.fails = (lvPoll.fails || 0) + 1; lvPoll.err = e.message || String(e);
+    lvPoll.next = Date.now() + Math.min(60000, 5000 * 2 ** (lvPoll.fails - 1));
   } finally { lvPoll.busy = false; }
+  lvPaint();
 }
-function lvNextText() {
-  if (!lastData) return "";
-  const e = nextEvent(lastData, nlNow());
-  return `Next up: ${e.label} at ${e.t} (${e.when}). Press a Replay button to see what a run does.`;
+async function lvLoadDay(day, paint = true) {
+  try {
+    const r = await api("/api/live/day?d=" + encodeURIComponent(day), {timeout: 10000});
+    if (r && Array.isArray(r.history)) { LV.day = r; LV.dayKey = r.day; LV.dayAt = Date.now(); LV.dayErr = null; }
+  } catch (e) { LV.dayErr = e.message || String(e); }
+  if (paint) lvPaint();
 }
-let lvSayTimer = null;
-function lvSay(text) {                          // typewriter narration (instant with reduced motion)
-  const box = $("lv-say"); if (box.dataset.full === text) return;
-  box.dataset.full = text; clearInterval(lvSayTimer);
-  if (RM.matches) { box.textContent = text; return; }
-  let i = 0;
-  lvSayTimer = setInterval(() => { box.textContent = text.slice(0, ++i); if (i >= text.length) clearInterval(lvSayTimer); }, 14);
+function lvRuns() {                             // the shown day's runs, oldest first
+  if (LV.day && LV.day.day === LV.dayKey) return LV.day.history;
+  return LV.live && LV.live.now.slice(0, 10) === LV.dayKey ? LV.live.history.slice().reverse() : [];
 }
-function lvFeed(lines) { $("lv-feed").replaceChildren(...lines.map(l => h("li", {class: [l.cls, l.fresh ? "new" : ""].join(" ").trim() || null}, l.t))); }
-function lvBurst(id, color, n = 18) {
-  if (RM.matches || !LV.W) return;
-  const [x, y] = lvXY(id);
-  for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = 1 + Math.random() * 3; LV.parts.push({x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, color, free: true}); }
+const lvIsToday = () => LV.live ? LV.dayKey === LV.live.now.slice(0, 10) : true;
+function lvPaint() {
+  if (!LV.active) return;
+  for (const f of [lvHero, lvTimeline, lvFlow, lvStage, lvFeed, lvPanel]) { try { f(); } catch (err) { console.error("live: " + f.name + " failed", err); } }
 }
-function lvState(id) {                          // colour of a node from today's bot results (live mode)
-  if (LV.replay) return LV.replay.hot === id ? "replay" : LV.replay.done.has(id) ? "ok" : "idle";
+function lvTick() {                             // every second: clock, market bars, countdowns, heartbeat, the timeline's "now" line
+  if (!LV.active) return;
+  try { lvHero(); lvNowLine(); } catch (err) { console.error(err); }
+}
+
+// ---- hero: clock, markets, running / next, the live executor's heartbeat
+function lvMarkets(n) {
+  const mk = lastData && lastData.market; if (!mk) return [];
+  return [["EU/UK", mk.hours], ["US", mk.us_hours]].map(([name, hrs]) => {
+    const [o, c] = span2(hrs).map(hm2m), wk = isWeekday(n.wd), open = wk && n.min >= o && n.min < c;
+    let p = 0, txt;
+    if (open) { p = (n.sec - o * 60) / ((c - o) * 60); txt = "closes in " + dur(c * 60 - n.sec); }
+    else {
+      let add = wk && n.min < o ? 0 : 1; while (!isWeekday((n.wd + add) % 7)) add++;
+      const secs = add * 86400 + o * 60 - n.sec;
+      txt = secs < 86400 ? "opens in " + dur(secs) : "opens " + (add === 1 ? "tomorrow" : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][(n.wd + add) % 7]) + " " + span2(hrs)[0];
+      if (!wk || n.min >= c) p = 1;
+    }
+    return h("div", {"data-key": name},
+      h("div", {class: "lx-mkt-top"}, h("b", {}, name), h("span", {class: "chip" + (open ? " pass" : "")}, open ? "open" : "closed"), h("span", {class: "lx-mono"}, hrs)),
+      h("div", {class: "lx-prog", role: "progressbar", "aria-label": name + " trading session", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(Math.round(p * 100))},
+        h("i", {style: `width:${(p * 100).toFixed(2)}%`})),
+      h("div", {class: "lx-mono sub"}, txt));
+  });
+}
+function lvHero() {
+  const n = nlNow(), L = LV.live, r = L && L.running;
+  setText($("lx-clock"), n.text);
+  const mode = lvPoll.fails ? ["NO SIGNAL", "bad"] : LV.rp ? ["REPLAY", "warn"] : ["LIVE", ""];
+  setText($("lx-mode"), mode[0]); $("lx-mode").className = "lx-mode" + (mode[1] ? " " + mode[1] : "");
+  morphInto($("lx-mkts"), lvMarkets(n));
+  const e = lastData ? nextEvent(lastData, n) : null;
+  morphInto($("lx-run"), lvPoll.fails
+    ? [h("div", {class: "lx-k"}, "Connection"), h("div", {class: "lx-big bad"}, "Lost contact"), h("div", {class: "sub"}, `${lvPoll.err}. Trying again in ${Math.max(1, Math.round((lvPoll.next - Date.now()) / 1000))} s.`)]
+    : r ? [h("div", {class: "lx-k"}, "Running now"), h("div", {class: "lx-big"}, h("span", {class: "lx-spin", "aria-hidden": "true"}), r.title),
+           h("div", {class: "sub lx-mono"}, `since ${r.since.slice(11, 19)} · ${dur(secsSince(r.since))}`)]
+    : [h("div", {class: "lx-k"}, "Next on the clock"), h("div", {class: "lx-big"}, e ? e.label : "–"),
+       h("div", {class: "sub lx-mono"}, e ? `${e.t} ${e.when} · in ${dur(Math.max(0, Math.round(e.secs)))}` : "")]);
+  const hb = (L && L.heart) || {}, age = hb.last_cycle ? secsSince(hb.last_cycle) : null, alive = hb.running && age != null && age < 180;
+  const win = ((botInfo("live") || {}).when || "09:00–22:00"), [wo, wc] = span2(win).map(hm2m), inWin = isWeekday(n.wd) && n.min >= wo && n.min < wc;
+  morphInto($("lx-heart"), [h("div", {class: "lx-k"}, "Live executor"),
+    h("div", {class: "lx-big"}, h("span", {class: "lx-beat" + (alive ? " on" : ""), id: "lx-beat", "aria-hidden": "true"}),
+      alive ? "watching IBKR" : inWin ? "no heartbeat" : "asleep until " + span2(win)[0]),
+    h("div", {class: "sub lx-mono" + (inWin && !alive ? " bad" : "")}, hb.last_cycle ? `last check ${dur(age)} ago · ${hb.cycles || 0} checks · ${hb.events || 0} events` : "no heartbeat yet"),
+    hb.last ? h("div", {class: "sub lx-last"}, "Last action: " + hb.last) : null]);
+  if (hb.last_cycle && hb.last_cycle !== LV.lastCycle) {   // a new check: one ping
+    const first = !LV.lastCycle; LV.lastCycle = hb.last_cycle;
+    const b = $("lx-beat"); if (b && !first && !RM.matches) { b.classList.remove("ping"); void b.offsetWidth; b.classList.add("ping"); }
+  }
+}
+
+// ---- the timeline: one row per bot family, a dot per run, drag to pan, scroll to zoom, arrows to step
+const LXT = {L0: 120, R: 14, top: 30, rowH: 30, W: 0};
+const lxX = m => LXT.L0 + (m - LV.view[0]) / (LV.view[1] - LV.view[0]) * (LXT.W - LXT.L0 - LXT.R);
+const lxM = x => LV.view[0] + (x - LXT.L0) / (LXT.W - LXT.L0 - LXT.R) * (LV.view[1] - LV.view[0]);
+const lxY = i => LXT.top + i * LXT.rowH + LXT.rowH / 2;
+const lxBY = bot => { const i = laneIx(bot), l = LV_LANES[i], k = l.bots.indexOf(bot); return lxY(i) + (l.bots.length > 1 ? (k - (l.bots.length - 1) / 2) * 7 : 0); };   // a family's bots fan out a little
+function lvPreset(z) {
+  const n = nlNow(), c = lvIsToday() ? n.min : 22 * 60;
+  return z === "day" ? [0, 1440] : z === "now" ? [Math.max(0, Math.min(1260, c - 160)), Math.max(180, Math.min(1440, c + 20))] : [480, 1440];
+}
+function lvSetView(v, zoom = null) {
+  const span = Math.max(20, Math.min(1440, v[1] - v[0])), a = Math.max(0, Math.min(1440 - span, v[0]));
+  LV.view = [a, a + span]; LV.zoom = zoom;
+  for (const b of $("lx-zoom").children) b.setAttribute("aria-pressed", String(b.dataset.z === zoom));
+  lvTimeline();
+}
+function lvTimeline() {
+  const svg = $("lx-tl"); if (!svg || !LV.active) return;
+  const W = svg.clientWidth || svg.parentNode.clientWidth; if (!W) return;
+  LXT.W = W; LXT.L0 = W < 560 ? 92 : 120;
+  const H = LXT.top + LV_LANES.length * LXT.rowH + 16, [v0, v1] = LV.view, x0 = LXT.L0, x1 = W - LXT.R;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("height", H);
+  const out = [s("defs", {}, s("clipPath", {id: "lx-clip"}, s("rect", {x: x0, y: 0, width: x1 - x0, height: H})))];
+  const plot = [], mk = lastData && lastData.market;
+  LV_LANES.forEach((l, i) => { if (i % 2 === 0) out.push(s("rect", {class: "row-bg", x: 0, y: LXT.top + i * LXT.rowH, width: W, height: LXT.rowH})); });
+  if (mk) for (const [cls, hrs, name] of [["eu", mk.hours, "EU/UK MARKET"], ["us", mk.us_hours, "US MARKET"]]) {
+    const [o, c] = span2(hrs).map(hm2m);
+    plot.push(s("rect", {class: "band " + cls, x: lxX(o), y: LXT.top - 12, width: Math.max(0, lxX(c) - lxX(o)), height: H - LXT.top + 4}));
+    if (lxX(c) - lxX(o) > name.length * 6.4 + 8) plot.push(s("text", {class: "bandl", x: lxX(o) + 4, y: LXT.top - 3}, name));
+  }
+  const step = [10, 15, 30, 60, 120, 180, 240].find(m => (x1 - x0) / ((v1 - v0) / m) >= 64) || 360;
+  for (let m = Math.ceil(v0 / step) * step; m <= v1; m += step) {
+    const x = lxX(m);
+    plot.push(s("line", {class: "grid", x1: x, x2: x, y1: LXT.top, y2: H - 4}));
+    out.push(s("text", {class: "tick", x, y: 11, "text-anchor": "middle"}, String(Math.floor(m / 60) % 24).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0")));
+  }
+  const today = lvIsToday(), n = nlNow(), runs = lvRuns(), selKey = LV.run && runKey(LV.run), hiLane = LV.run ? laneIx(LV.run.bot) : -1;
+  LV_LANES.forEach((l, i) => {
+    out.push(s("text", {class: "lane" + (i === hiLane ? " hi" : ""), x: 8, y: lxY(i) + 4}, l.label));
+    for (const b of l.bots) {                   // when each bot may run (its window), and a dashed ring where a once-a-day bot is still due
+      const info = botInfo(b); if (!info || !info.when || !/[–-]/.test(info.when)) continue;
+      const [o, c] = span2(info.when).map(hm2m);
+      plot.push(s("rect", {class: "win", x: lxX(o), y: lxY(i) - 4, width: Math.max(2, lxX(Math.max(c, o + 1)) - lxX(o)), height: 8, rx: 4},
+        s("title", {}, `${info.title}: ${info.when}${info.repeat ? " (every tick)" : ""}`)));
+      if (today && !info.repeat && !info.today && isWeekday(n.wd) && o > n.min)
+        plot.push(s("circle", {class: "due", cx: lxX(o), cy: lxY(i), r: 6}, s("title", {}, `${info.title}: due ${span2(info.when)[0]}`)));
+    }
+  });
+  for (const x of runs) {
+    const i = laneIx(x.bot); if (i < 0) continue;
+    const m = runMin(x); if (m < v0 - 5 || m > v1 + 5) continue;
+    const big = /^(data|scan|trader|guard)/.test(x.bot);
+    plot.push(s("circle", {class: "dot " + (okCode(x.code) ? "ok" : "bad") + (LV.fresh.has(runKey(x)) ? " new" : ""), cx: lxX(m), cy: lxBY(x.bot), r: big ? 5 : 3.6}));
+    if (runKey(x) === selKey) plot.push(s("circle", {class: "selr", cx: lxX(m), cy: lxBY(x.bot), r: big ? 8.5 : 7}));
+  }
+  if (LV.hover) plot.push(s("circle", {class: "hov", cx: lxX(runMin(LV.hover)), cy: lxBY(LV.hover.bot), r: 7.5}));
+  if (today) plot.push(s("g", {id: "lx-now"}, s("line", {class: "now", x1: 0, x2: 0, y1: LXT.top - 12, y2: H - 12}), s("text", {class: "nowl", x: 0, y: H - 2, "text-anchor": "middle"}, "now")));
+  out.push(s("g", {"clip-path": "url(#lx-clip)"}, plot));
+  svg.replaceChildren(...out);
+  lvNowLine();
+  const lbl = LV.day && LV.dayKey !== (LV.live || {}).now?.slice(0, 10) ? LV.dayKey : "today";
+  setText($("lx-day"), lbl === "today" ? "today · " + LV.dayKey.slice(5) : lbl);
+  const days = (LV.day && LV.day.days) || [], di = days.indexOf(LV.dayKey);
+  $("lx-dprev").disabled = di <= 0; $("lx-dnext").disabled = today || di < 0 || di >= days.length - 1; $("lx-dtoday").disabled = today;
+}
+function lvNowLine() {
+  const g = $("lx-now"); if (!g || !LXT.W) return;
+  const m = nlNow().sec / 60, x = lxX(m), on = m >= LV.view[0] && m <= LV.view[1];
+  g.setAttribute("transform", `translate(${x.toFixed(1)},0)`); g.style.display = on ? "" : "none";
+}
+function lvHit(e) {                             // the run under the pointer (same row, within 9 px)
+  const svg = $("lx-tl"), r = svg.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+  const i = Math.floor((my - LXT.top) / LXT.rowH); if (i < 0 || i >= LV_LANES.length || mx < LXT.L0) return null;
+  let best = null, bd = 9;
+  for (const x of lvRuns()) if (laneIx(x.bot) === i) { const d = Math.hypot(lxX(runMin(x)) - mx, (lxBY(x.bot) - my) * 1.5); if (d < bd) { bd = d; best = x; } }
+  return best;
+}
+function lvTip(x, e) {
+  const tip = $("lx-tip");
+  if (!x) { tip.hidden = true; return; }
+  const ok = okCode(x.code);
+  tip.replaceChildren(h("b", {}, botTitle(x.bot)), h("div", {class: "lx-mono"}, `${x.at.slice(11, 19)} · ${x.secs != null ? x.secs + " s" : ""} · `, h("span", {class: ok ? "ok" : "bad"}, ok ? "done" : "failed, exit " + x.code)),
+    x.summary ? h("div", {}, x.summary) : null);
+  tip.hidden = false;
+  const w = $("lx-tlw").getBoundingClientRect(), tx = e.clientX - w.left, ty = e.clientY - w.top;
+  tip.style.left = Math.max(0, Math.min(w.width - tip.offsetWidth, tx + 14)) + "px";
+  tip.style.top = (ty + 16 + tip.offsetHeight > w.height + 40 ? ty - tip.offsetHeight - 12 : ty + 16) + "px";
+}
+{
+  const svg = $("lx-tl"); let drag = null;
+  svg.addEventListener("pointerdown", e => { if (e.button) return; drag = {x: e.clientX, v: LV.view.slice(), moved: false}; svg.setPointerCapture(e.pointerId); });
+  svg.addEventListener("pointermove", e => {
+    if (drag) {
+      const dx = e.clientX - drag.x; if (Math.abs(dx) > 3) { drag.moved = true; svg.classList.add("drag"); lvTip(null); }
+      if (drag.moved) { const per = (drag.v[1] - drag.v[0]) / (LXT.W - LXT.L0 - LXT.R); lvSetView([drag.v[0] - dx * per, drag.v[1] - dx * per]); }
+      return;
+    }
+    const x = lvHit(e);
+    if ((x && runKey(x)) !== (LV.hover && runKey(LV.hover))) { LV.hover = x; lvTimeline(); }
+    svg.style.cursor = x ? "pointer" : "";
+    lvTip(x, e);
+  });
+  svg.addEventListener("pointerup", e => {
+    const d = drag; drag = null; svg.classList.remove("drag");
+    if (d && !d.moved) { const x = lvHit(e); lvPickRun(x, false); }
+  });
+  svg.addEventListener("pointerleave", () => { if (!drag) { LV.hover = null; lvTip(null); lvTimeline(); } });
+  svg.addEventListener("wheel", e => {
+    e.preventDefault();
+    const r = svg.getBoundingClientRect(), m = lxM(Math.max(LXT.L0, e.clientX - r.left)), f = Math.exp((e.deltaY || e.deltaX) * 0.0016);
+    lvSetView([m - (m - LV.view[0]) * f, m + (LV.view[1] - m) * f]);
+  }, {passive: false});
+  svg.addEventListener("dblclick", () => lvSetView(lvPreset("trade"), "trade"));
+  svg.addEventListener("keydown", e => {
+    const runs = lvRuns(); if (!runs.length && !/^[-+=0]$/.test(e.key)) return;
+    const cur = LV.run ? runs.findIndex(x => runKey(x) === runKey(LV.run)) : -1;
+    let next = null;
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") next = runs[cur < 0 ? (e.key === "ArrowRight" ? 0 : runs.length - 1) : Math.max(0, Math.min(runs.length - 1, cur + (e.key === "ArrowRight" ? 1 : -1)))];
+    else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+      const li = cur < 0 ? 0 : laneIx(runs[cur].bot), m = cur < 0 ? (LV.view[0] + LV.view[1]) / 2 : runMin(runs[cur]), dir = e.key === "ArrowDown" ? 1 : -1;
+      for (let i = li + dir; i >= 0 && i < LV_LANES.length && !next; i += dir) {
+        const c = runs.filter(x => laneIx(x.bot) === i); if (c.length) next = c.reduce((a, b) => Math.abs(runMin(a) - m) <= Math.abs(runMin(b) - m) ? a : b);
+      }
+      if (!next) { e.preventDefault(); return; }
+    } else if (e.key === "+" || e.key === "=" || e.key === "-") {
+      const m = LV.run ? runMin(LV.run) : (LV.view[0] + LV.view[1]) / 2, f = e.key === "-" ? 1.5 : 1 / 1.5;
+      lvSetView([m - (m - LV.view[0]) * f, m + (LV.view[1] - m) * f]); e.preventDefault(); return;
+    } else if (e.key === "0") { lvSetView(lvPreset("trade"), "trade"); e.preventDefault(); return; }
+    else return;
+    e.preventDefault(); lvPickRun(next, false, true);
+  });
+}
+function lvPickRun(x, scroll = false, keyboard = false) {
+  LV.run = x || null;
+  if (x) {
+    LV.sel = BOT2NODE(x.bot) || LV_LANES[laneIx(x.bot)]?.node || null;
+    const m = runMin(x), span = LV.view[1] - LV.view[0];
+    if (m < LV.view[0] || m > LV.view[1]) lvSetView([m - span / 2, m + span / 2]);
+    setText($("lx-tl-say"), `${x.at.slice(11, 19)} ${botTitle(x.bot)}: ${okCode(x.code) ? "done" : "failed, exit " + x.code}. ${x.summary || ""}`);
+  } else LV.sel = null;
+  lvPaint();
+  if (scroll && x) $("lx-tl").scrollIntoView({block: "nearest", behavior: RM.matches ? "auto" : "smooth"});
+  if (!keyboard && x && matchMedia("(max-width: 980px)").matches) $("lx-side").scrollIntoView({block: "nearest", behavior: RM.matches ? "auto" : "smooth"});
+}
+$("lx-zoom").addEventListener("click", e => { const b = e.target.closest("[data-z]"); if (b) lvSetView(lvPreset(b.dataset.z), b.dataset.z); });
+async function lvStepDay(dir) {
+  const days = (LV.day && LV.day.days) || [], i = days.indexOf(LV.dayKey), d = dir === 0 ? (LV.live || {}).now?.slice(0, 10) : days[i + dir];
+  if (!d) return;
+  LV.dayKey = d; LV.run = null; LV.fresh = new Set();
+  await lvLoadDay(d);
+}
+$("lx-dprev").addEventListener("click", () => lvStepDay(-1));
+$("lx-dnext").addEventListener("click", () => lvStepDay(1));
+$("lx-dtoday").addEventListener("click", () => lvStepDay(0));
+
+// ---- the trading chain (buttons) and the helpers around it
+function lvState(id, live = false) {
+  if (LV.rp && !live && LV_FLOW.includes(id)) { const i = lvStepIx(); return LV_FLOW[i] === id ? "hot" : LV_FLOW.indexOf(id) < i ? "ok" : "idle"; }
   const d = LV.live; if (!d) return "idle";
   if (d.running && BOT2NODE(d.running.bot) === id) return "run";
-  if (id === "sched") return "ok";
-  if (id === "ibkr") return lastData && lastData.health.gateway ? "ok" : "bad";
+  if (id === "sched") return lastData && lastData.health && lastData.health.scheduler && /Ready|Running/.test(lastData.health.scheduler.state || "") ? "ok" : "bad";
+  if (id === "ibkr") return lastData && lastData.health && lastData.health.gateway ? "ok" : "bad";
   const bs = d.bots.filter(b => BOT2NODE(b.name) === id), day = d.now.slice(0, 10);
   if (!bs.length) return "idle";
   if (bs.some(b => (b.last || "").startsWith(day) && !b.ok)) return "bad";
-  if (id === "live" && d.heart && d.heart.last_cycle && (Date.now() - new Date(d.heart.last_cycle)) < 180000) return "run";
+  if (id === "live" && d.heart && d.heart.last_cycle && secsSince(d.heart.last_cycle) < 180) return "run";
   return bs.some(b => (b.last || "").startsWith(day)) ? "ok" : "idle";
 }
-function lvFrame(now) {
-  LV.raf = 0;
-  if (!LV.active || document.hidden) return;   // stops itself off-tab; showTab / visibilitychange restart it
-  LV.raf = requestAnimationFrame(lvFrame);
-  if (!LV.W) { lvSize(); if (!LV.W) return; }
-  const c = $("lv").getContext("2d"), W = LV.W, H = LV.H, k = LV.k, t = (now - LV.t0) / 1000, tm = RM.matches ? 0 : t;
-  const g = c.createRadialGradient(W * .5, H * .45, 40, W * .5, H * .5, W * .75);      // background: deep space, drifting grid
-  g.addColorStop(0, "#0d1730"); g.addColorStop(1, "#04070f"); c.fillStyle = g; c.fillRect(0, 0, W, H);
-  c.strokeStyle = "rgba(60,110,200,0.07)"; c.lineWidth = 1;
-  const off = (tm * 12) % 40;
-  for (let x = -40 + off; x < W; x += 40) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke(); }
-  for (let y = 0; y < H; y += 40) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
-  if (LV.replay) lvReplayTick(t);
-  const hidden = id => LV.replay && LV_SIDE.has(id);   // the replay uses the bottom of the stage for its grid
-  for (const [a, b] of LV_EDGES) {               // edges + flowing particles
-    if (hidden(a) || hidden(b)) continue;
-    const [x1, y1] = lvXY(a), [x2, y2] = lvXY(b), hot = ["run", "replay"].includes(lvState(b)) || ["run", "replay"].includes(lvState(a));
-    c.strokeStyle = hot ? "rgba(0,229,255,0.45)" : "rgba(90,120,180,0.22)"; c.lineWidth = hot ? 2 : 1;
-    c.setLineDash(a === "watchdog" || b === "watchdog" ? [4, 6] : []); c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); c.setLineDash([]);
-    if (!RM.matches && Math.random() < (hot ? 0.5 : 0.03)) LV.parts.push({a, b, k: 0, sp: hot ? 0.018 : 0.006, color: hot ? (LV.replay ? NEON.replay : NEON.run) : "#4d74c8", life: 1});
-  }
-  c.globalCompositeOperation = "lighter";
-  LV.parts = LV.parts.filter(p => p.life > 0);
-  for (const p of LV.parts) {
-    let x, y;
-    if (p.free) { p.x += p.vx; p.y += p.vy; p.vx *= .96; p.vy *= .96; p.life -= .02; x = p.x; y = p.y; }
-    else { p.k += p.sp; if (p.k >= 1) { p.life = 0; continue; } const [x1, y1] = lvXY(p.a), [x2, y2] = lvXY(p.b); x = x1 + (x2 - x1) * p.k; y = y1 + (y2 - y1) * p.k; }
-    c.fillStyle = p.color; c.globalAlpha = Math.max(0, p.life) * .9; c.beginPath(); c.arc(x, y, p.free ? 2 : 2.4, 0, 6.283); c.fill();
-  }
-  c.globalAlpha = 1; c.globalCompositeOperation = "source-over";
-  for (const id of Object.keys(LV_NODES)) {      // nodes
-    if (hidden(id)) continue;
-    const [x, y] = lvXY(id), st = lvState(id), col = NEON[st], R = 26 * k, pulse = st === "run" || st === "replay";
-    c.shadowColor = col; c.shadowBlur = pulse ? 28 + 10 * Math.sin(tm * 5) : st === "idle" ? 0 : 14;
-    c.fillStyle = "#0b1326"; c.beginPath(); c.arc(x, y, R, 0, 6.283); c.fill();
-    c.strokeStyle = col; c.lineWidth = 2.5; c.beginPath(); c.arc(x, y, R, 0, 6.283); c.stroke();
-    if (pulse) { c.lineWidth = 3; c.beginPath(); c.arc(x, y, R + 7, tm * 3, tm * 3 + 1.8); c.stroke(); c.beginPath(); c.arc(x, y, R + 7, tm * 3 + 3.14, tm * 3 + 4.9); c.stroke(); }
-    if (LV.sel === id || LV.hover === id) {      // hovered / selected: a white rotating dashed ring
-      c.shadowColor = "#ffffff"; c.shadowBlur = 12; c.strokeStyle = LV.sel === id ? "#ffffff" : "rgba(255,255,255,.55)";
-      c.lineWidth = 1.5; c.setLineDash([5, 5]); c.lineDashOffset = -tm * 20;
-      c.beginPath(); c.arc(x, y, R + 14 * k, 0, 6.283); c.stroke(); c.setLineDash([]); c.lineDashOffset = 0;
-    }
-    c.shadowBlur = 0;
-    c.fillStyle = "#e8f3ff"; c.font = `${Math.round(20 * k)}px "Segoe UI Symbol", sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(LV_NODES[id][2], x, y + 1);
-    c.font = `600 ${Math.round(12 * Math.max(k, .85))}px ui-monospace, Consolas, monospace`; c.fillStyle = st === "idle" ? "#8a9aba" : "#e8f3ff";
-    const half = c.measureText(LV_NODES[id][3]).width / 2 + 3, lx = Math.max(half, Math.min(W - half, x));   // keep labels inside the stage
-    c.fillText(LV_NODES[id][3], lx, y + R + 15);
-    const sub = lvSub(id, st); if (sub) { c.font = `${Math.round(11 * Math.max(k, .85))}px ui-monospace, Consolas, monospace`; c.fillStyle = col === NEON.idle ? "#8a9aba" : col;
-                const sh = c.measureText(sub).width / 2 + 3; c.fillText(sub, Math.max(sh, Math.min(W - sh, x)), y + R + 29); }
-  }
-  lvDrawReplayLayer(c);
-}
 function lvSub(id, st) {
-  if (LV.replay) return LV.replay.subs[id] || "";
+  const R = LV.rp;
+  if (R && LV_FLOW.includes(id)) return R.subs[id] || (st === "ok" ? "done" : "waiting");
   const d = LV.live; if (!d) return "";
-  if (st === "run" && d.running && BOT2NODE(d.running.bot) === id) return "running " + Math.max(0, Math.round((Date.now() - new Date(d.running.since)) / 1000)) + "s";
+  if (st === "run" && d.running && BOT2NODE(d.running.bot) === id) return "running " + dur(secsSince(d.running.since));
   if (id === "ibkr") return st === "ok" ? "gateway up" : "gateway down";
+  if (id === "sched") { const sc = ((lastData || {}).health || {}).scheduler || {}; return sc.next ? "next tick " + sc.next.slice(11, 16) : sc.state || ""; }
   const b = d.bots.filter(x => BOT2NODE(x.name) === id && x.last).sort((a, b) => b.last.localeCompare(a.last))[0];
-  return b ? (st === "bad" ? "failed " : "last ") + b.last.slice(11, 16) : "";
+  return b ? (st === "bad" ? "failed " : "last ") + b.last.slice(11, 16) : "not run yet";
+}
+function lvNodeBtn(id) {
+  const st = lvState(id);
+  return h("button", {type: "button", class: "lx-node " + st, "data-act": "lvsel", "data-id": id, "data-key": id, "aria-pressed": String(LV.sel === id),
+                      "aria-label": `${LV_NODES[id][1]}: ${lvSub(id, st)}. Show details`},
+    h("span", {class: "lx-ico", "aria-hidden": "true"}, LV_NODES[id][0]), h("span", {class: "lx-nl"}, LV_NODES[id][1]), h("span", {class: "lx-ns"}, lvSub(id, st) || " "));
+}
+function lvFlow() {
+  morphInto($("lx-flow"), LV_FLOW.map(lvNodeBtn));
+  morphInto($("lx-around"), LV_AROUND.map(lvNodeBtn));
 }
 
-// ---- replay: tonight's run acted out with the real plan / watchlist
+// ---- replay: tonight's run, step by step, with the real watchlist and plan (play / pause / step / scrub / speed)
+const RP_STEP = 5;                               // seconds per step at 1×
+const RP_STEPS = [
+  {node: "sched", name: "Start", say: R => `${R.time} NL: Windows wakes the scheduler. It starts the chain data → scanner → trader, each bot in its own process with a time limit.`},
+  {node: "data", name: "Prices", say: R => `The data bot downloads today's closing bars for ${R.total} tickers and checks every file is from today.`},
+  {node: "scan", name: "Signals", say: R => `The scanner runs the tested rules on every ticker. Green = a buy signal at today's close (${R.sigs} tonight), amber = already held. Click any ticker for its chart.`},
+  {node: "trader", name: "Checks", say: R => `Before anything is sent, the trader runs its safety checks. One failure and nothing goes out.`},
+  {node: "ibkr", name: "Orders", say: R => R.orders.length ? `${R.orders.length} order(s) go to the IBKR paper account. Buys carry their stop-loss and wait for the next open (signal at the close, trade at the next open).`
+                                                        : `No orders tonight: nothing passed the rules, or every slot is full.`},
+  {node: "guard", name: "Next open", say: R => `At the next open the live executor records the fills within a minute and the guard moves each stop to just under the real fill price.`}];
+const lvStepIx = () => LV.rp ? Math.max(0, Math.min(RP_STEPS.length - 1, Math.floor(LV.rp.t / RP_STEP))) : -1;
 function lvReplay(run) {
-  const d = lastData; if (!d) return;
+  const d = lastData; if (!d) { toast("No data yet: wait for the first refresh."); return; }
   const plan = (d.plans || {})[run] || {orders: [], notes: []};
-  const bk = Object.entries(d.watchlist).filter(([, w]) => w.trade !== false && ((run === "us_evening") === /US/.test(w.name)));
-  const seen = new Set();
-  const rows = bk.flatMap(([, w]) => w.rows.map(r => ({...r, book: w.name}))).filter(r => !seen.has(r.ticker) && seen.add(r.ticker));
-  rows.sort((a, b) => (b.entry || b.held ? 1 : 0) - (a.entry || a.held ? 1 : 0));
-  const cells = rows.slice(0, 48).sort(() => Math.random() - .5);
-  const label = run === "us_evening" ? "US evening run (22:15 NL)" : "EU/UK evening run (18:15 NL)";
-  LV.replay = {t0: null, step: -1, hot: null, done: new Set(), subs: {}, cells: cells.map(r => ({...r, lit: 0})), orders: plan.orders,
-               checks: [], label, total: rows.length, sigs: rows.filter(r => r.entry && !r.held).length, run};
-  LV.parts = []; LV.packets = []; LV.texts = [];
-  $("lv-stop").hidden = false; $("lv-mode").textContent = "REPLAY"; $("lv-mode").className = "lv-mode replay";
-  $("lv-title").textContent = "Replay: " + label;
-  lvFeed([]);
-  $("lv-stop").focus();
+  const books = Object.values(d.watchlist || {}).filter(w => w.trade !== false && ((run === "us_evening") === /US|S&P|Nasdaq/i.test(w.name)));
+  const own = new Set((d.positions || []).map(x => x.ticker));    // the watchlist is from the last scan; holdings are live
+  const seen = new Set(), rows = books.flatMap(w => (w.rows || []).map(r => ({...r, book: w.name, held: r.held || own.has(r.ticker)}))).filter(r => !seen.has(r.ticker) && seen.add(r.ticker));
+  rows.sort((a, b) => a.ticker.localeCompare(b.ticker));
+  const keyRows = rows.filter(r => r.entry || r.held), shown = [...keyRows, ...rows.filter(r => !(r.entry || r.held)).slice(0, Math.max(0, 160 - keyRows.length))]
+    .sort((a, b) => a.ticker.localeCompare(b.ticker));
+  const ds = Object.entries(d.data_status || {}).filter(([k]) => (run === "us_evening") === /us/i.test(k));
+  LV.rp = {run, plan, rows: shown, more: rows.length - shown.length, orders: plan.orders || [], total: rows.length, sigs: rows.filter(r => r.entry && !r.held).length, ds, books: books.map(w => w.name),
+           time: run === "us_evening" ? (d.market || {}).us_evening || "22:15" : (d.market || {}).evening || "18:15",
+           label: run === "us_evening" ? "US evening run" : "EU/UK evening run", t: 0, speed: LV.rp ? LV.rp.speed : 1, playing: false, subs: {}, key: ""};
+  $("lx-rp-intro").hidden = true; $("lx-rp").hidden = false;
+  setText($("lx-rp-title"), `Replay: ${LV.rp.label} (${LV.rp.time} NL)`);
+  $("lx-rp-steps").replaceChildren(...RP_STEPS.map((st, i) => h("li", {}, h("button", {type: "button", "data-step": i}, `${i + 1} ${st.name}`))));
+  lvPlay(!RM.matches);
+  lvPaint();
+  $("lx-rp-play").focus();
 }
-const LV_STEPS = [
-  {at: 0, node: "sched", say: r => `The scheduler wakes up at the run time and starts the chain: data → scanner → trader.`},
-  {at: 2.5, node: "data", say: r => `The data bot downloads today's closing prices for ${r.total} tickers (about 25 seconds for the whole list).`},
-  {at: 6.5, node: "scan", say: r => `The scanner checks every ticker against the tested rules. Green = a buy signal at today's close (${r.sigs} tonight).`},
-  {at: 12, node: "trader", say: r => `The trader runs its safety checks before anything is sent: every one must pass.`},
-  {at: 16.5, node: "ibkr", say: r => r.orders.length ? `${r.orders.length} limit order(s) go to IBKR, each with its stop-loss attached. They wait for the next open.`
-                                                    : `No orders tonight: nothing passed the rules, or every slot is full.`},
-  {at: 21.5, node: "guard", say: r => `After the open the guard records the fills and moves each stop to just under the real fill price.`},
-  {at: 25, node: null, say: r => `Done. That is one ${r.label}. Back to live view in a moment.`},
-];
-const LV_CHECKS = ["Paper account only (DU…)", "IBKR positions = the books", "Today's prices, not old ones", "No buy above 75% of the book",
-                   "Never more than 100% invested", "No daily-loss stop today", "Every sleeve buy carries its stop"];
-function lvReplayTick(t) {
-  const R = LV.replay; if (R.t0 == null) R.t0 = t;
-  const e = t - R.t0, i = LV_STEPS.findLastIndex(x => e >= x.at);
-  if (i !== R.step) {
-    if (R.hot) R.done.add(R.hot);
-    R.step = i; const st = LV_STEPS[i]; R.hot = st.node; lvSay(st.say(R));
-    if (st.node) lvBurst(st.node, NEON.replay, 30);
-    lvFeed([{t: `+${e.toFixed(1).padStart(4)}s  ${st.node || "done"}`, fresh: true}, ...[...$("lv-feed").children].slice(0, 7).map(x => ({t: x.textContent}))]);
-    if (st.node === "data") R.subs.data = `${R.total} tickers`;
-    if (st.node === "scan") R.subs.scan = `${R.sigs} signal(s)`;
-    if (st.node === "trader") R.subs.trader = "checks…";
-    if (st.node === "ibkr") { R.subs.ibkr = `${R.orders.length} order(s)`; R.subs.trader = "all checks ✓";
-      R.orders.forEach((o, j) => LV.packets.push({text: (o.match(/^(BUY|SELL) \d+ \S+/) || [o.slice(0, 18)])[0], k: -j * 0.35})); }
-    if (st.node === "guard") R.subs.guard = R.orders.filter(o => o.includes("STOP")).length + " stop(s)";
-  }
-  if (R.hot === "data" && !RM.matches && Math.random() < .5) {   // ticker names flying into the data bot
-    const tk = R.cells[Math.floor(Math.random() * R.cells.length)];
-    if (tk) LV.texts.push({text: tk.ticker, x: LV.W * (.02 + Math.random() * .18), y: LV.H * (.3 + Math.random() * .45), tx: lvXY("data"), k: 0});
-  }
-  if (R.hot === "scan") { const n = RM.matches ? R.cells.length : Math.floor((e - 6.5) / 5 * R.cells.length);
-    R.cells.forEach((cl, j) => { if (j < n && !cl.lit) { cl.lit = t;
-      if (cl.entry && !cl.held && !RM.matches) { const [sx, sy] = lvXY("scan"); LV.parts.push({x: sx, y: sy + 60, vx: 3, vy: -1.2, life: 1, color: NEON.ok, free: true}); } } }); }
-  if (R.hot === "trader") R.checks = LV_CHECKS.slice(0, RM.matches ? LV_CHECKS.length : Math.min(LV_CHECKS.length, Math.floor((e - 12) / 0.55) + 1));
-  if (e > 29) lvStopReplay();
+function lvPlay(on) {
+  const R = LV.rp; if (!R) return;
+  if (on && R.t >= RP_STEPS.length * RP_STEP - 0.01) R.t = 0;
+  R.playing = on; R.last = performance.now();
+  $("lx-rp-play").textContent = on ? "❚❚" : "▶"; $("lx-rp-play").setAttribute("aria-label", on ? "Pause" : "Play");
+  if (on && !LV.raf) LV.raf = requestAnimationFrame(lvRpFrame);
 }
-function lvDrawReplayLayer(c) {
-  const R = LV.replay; if (!R) return;
-  const k = LV.k;
-  c.textAlign = "center"; c.textBaseline = "middle";
-  LV.texts = LV.texts.filter(x => x.k < 1);     // flying ticker names
-  for (const x of LV.texts) { x.k += .025; const px2 = x.x + (x.tx[0] - x.x) * x.k, py = x.y + (x.tx[1] - x.y) * x.k;
-    c.globalAlpha = 1 - x.k; c.fillStyle = "#8fd9ff"; c.font = "11px ui-monospace, Consolas, monospace"; c.fillText(x.text, px2, py); }
-  c.globalAlpha = 1;
-  if (R.step >= 2) {                            // the scanner's grid of tickers
-    const [sx, sy] = lvXY("scan"), cols = 8, cw = 58 * k, ch = 20, x0 = Math.max(4, sx - 110 * k), y0 = sy + 66 * k;
-    R.cells.forEach((cell, j) => {
-      const x = x0 + (j % cols) * cw, y = y0 + Math.floor(j / cols) * ch, lit = !!cell.lit, sig = cell.entry && !cell.held;
-      if (y > LV.H - 14) return;
-      c.fillStyle = !lit ? "rgba(30,45,80,.55)" : sig ? "rgba(57,255,158,.25)" : cell.held ? "rgba(255,176,32,.22)" : "rgba(60,90,150,.35)";
-      c.strokeStyle = !lit ? "rgba(60,90,150,.3)" : sig ? NEON.ok : cell.held ? NEON.replay : "rgba(90,130,200,.5)";
-      if (lit && sig) { c.shadowColor = NEON.ok; c.shadowBlur = 10; }
-      c.fillRect(x + 2, y + 2, cw - 4, ch - 4); c.strokeRect(x + 2, y + 2, cw - 4, ch - 4); c.shadowBlur = 0;
-      c.fillStyle = lit ? (sig ? "#c9ffe4" : "#b8c8e8") : "#6a7aa0"; c.font = `${Math.round(10 * Math.max(k, .8))}px ui-monospace, Consolas, monospace`;
-      c.fillText(cell.ticker, x + cw / 2, y + ch / 2 + 1);
-    });
-  }
-  if (R.checks.length) {                        // the trader's safety checklist
-    const [tx, ty] = lvXY("trader"), x0 = Math.max(6, tx - 190 * k); c.textAlign = "left"; c.font = `${Math.round(12 * Math.max(k, .8))}px ui-monospace, Consolas, monospace`;
-    R.checks.forEach((ck, j) => { const y = ty - 140 * k + j * 17; c.fillStyle = NEON.ok; c.fillText("✓", x0, y); c.fillStyle = "#d8e6ff"; c.fillText(ck, x0 + 16, y); });
-  }
-  if (RM.matches) return;
-  for (const p of LV.packets) {                 // orders flying to IBKR
-    p.k += .012; if (p.k < 0 || p.k > 1) continue;
-    const [x1, y1] = lvXY("trader"), [x2, y2] = lvXY("ibkr"), x = x1 + (x2 - x1) * p.k, y = y1 + (y2 - y1) * p.k - Math.sin(p.k * 3.14) * 40;
-    c.textAlign = "center"; c.font = "600 11px ui-monospace, Consolas, monospace"; const w = c.measureText(p.text).width + 14;
-    c.shadowColor = NEON.replay; c.shadowBlur = 14; c.fillStyle = "rgba(255,176,32,.2)"; c.strokeStyle = NEON.replay;
-    c.fillRect(x - w / 2, y - 10, w, 20); c.strokeRect(x - w / 2, y - 10, w, 20); c.shadowBlur = 0;
-    c.fillStyle = "#fff3d6"; c.fillText(p.text, x, y + 1);
-  }
+function lvRpFrame(now) {
+  LV.raf = 0;
+  const R = LV.rp; if (!R || !R.playing || !LV.active) return;
+  R.t = Math.min(RP_STEPS.length * RP_STEP, R.t + Math.max(0, now - R.last) / 1000 * R.speed); R.last = Math.max(now, R.last);   // a frame stamp can predate play()
+  if (R.t >= RP_STEPS.length * RP_STEP) lvPlay(false);
+  lvStage();
+  if (R.playing) LV.raf = requestAnimationFrame(lvRpFrame);
 }
+function lvSeek(t) { const R = LV.rp; if (!R) return; R.t = Math.max(0, Math.min(RP_STEPS.length * RP_STEP, t)); R.last = performance.now(); lvStage(); }
 function lvStopReplay() {
-  const hadFocus = document.activeElement === $("lv-stop");
-  LV.replay = null; LV.texts = []; LV.packets = []; $("lv-stop").hidden = true;
-  if (hadFocus) $("lv-us").focus();
-  lvPoll();
+  LV.rp = null; cancelAnimationFrame(LV.raf); LV.raf = 0;
+  $("lx-rp").hidden = true; $("lx-rp-intro").hidden = false;
+  lvPaint();
+  $("lx-rp-intro").querySelector("button").focus();
 }
-$("lv-us").addEventListener("click", () => lvReplay("us_evening"));
-$("lv-eu").addEventListener("click", () => lvReplay("evening"));
-$("lv-stop").addEventListener("click", lvStopReplay);
-
-// ---- pick a node (canvas click, or the buttons under it): what it does, when, how it went today, the live data it works with
-function lvHit(e) {
-  const r = $("lv").getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
-  for (const id of Object.keys(LV_NODES)) {
-    if (LV.replay && LV_SIDE.has(id)) continue;
-    const [x, y] = lvXY(id); if (Math.hypot(mx - x, my - y) < 36 * LV.k) return id;
+function lvStage() {
+  const R = LV.rp; if (!R) return;
+  const i = lvStepIx(), p = RM.matches ? 1 : Math.min(1, (R.t - i * RP_STEP) / (RP_STEP * .8));
+  const key = i + ":" + Math.round(p * 40);
+  const scrub = $("lx-rp-scrub"); if (document.activeElement !== scrub || !scrub.matches(":active")) scrub.value = String(Math.round(R.t / (RP_STEPS.length * RP_STEP) * 1000));
+  scrub.setAttribute("aria-valuetext", `Step ${i + 1} of ${RP_STEPS.length}: ${RP_STEPS[i].name}`);
+  if (key === R.key) return;
+  const stepChanged = !R.key.startsWith(i + ":"); R.key = key;
+  [...$("lx-rp-steps").querySelectorAll("button")].forEach((b, j) => { b.className = j < i ? "done" : j === i ? "cur" : ""; b.setAttribute("aria-current", j === i ? "step" : "false"); });
+  if (stepChanged) setText($("lx-rp-say"), RP_STEPS[i].say(R));
+  // what each node says during the replay
+  R.subs = {sched: R.time + " start", data: i >= 1 ? `${i === 1 ? Math.ceil(p * R.total) : R.total} prices` : "", scan: i >= 2 ? `${R.sigs} signals` : "",
+            trader: i >= 3 ? (i === 3 && p < 1 ? "checking…" : R.plan.stopped ? "STOPPED" : "all checks ✓") : "", ibkr: i >= 4 ? `${R.orders.length} orders` : "",
+            guard: i >= 5 ? "stops set" : ""};
+  morphInto($("lx-flow"), LV_FLOW.map(lvNodeBtn));
+  const k = (n2, total) => Math.min(total, Math.ceil(p * total));
+  const cell = (r, lit = true) => h("button", {type: "button", class: "lx-cell" + (!lit ? " dim" : r.held ? " held" : r.entry ? " sig" : ""), "data-key": r.ticker, ...chartAct(r.ticker),
+                                               title: `${r.ticker} · ${r.book}${r.held ? " · held" : r.entry ? " · buy signal" : ""} (open the chart)`}, r.ticker);
+  let body = [];
+  if (i === 0) {
+    const chain = ["data", "scan", "trader"].map(x => botInfo(x + (R.run === "us_evening" ? "_us" : "_eu"))).filter(Boolean);
+    body = [h("div", {class: "lx-stat"}, h("div", {}, h("span", {class: "lx-count"}, R.time), h("span", {class: "sub"}, "Netherlands time")),
+                                         h("div", {}, h("span", {class: "lx-count"}, String(R.books.length)), h("span", {class: "sub"}, "books traded in this run"))),
+            h("ol", {class: "lx-checks"}, chain.map((b, j) => h("li", {class: j < k(0, chain.length) ? null : "todo"}, `${b.title} · ${b.last ? "last ran " + b.last.slice(5, 16).replace("T", " ") : "not run yet"}`)))];
+  } else if (i === 1) {
+    const n2 = k(0, R.rows.length);
+    body = [h("div", {class: "lx-stat"}, h("div", {}, h("span", {class: "lx-count"}, `${Math.round(n2 / Math.max(1, R.rows.length) * R.total)}/${R.total}`), h("span", {class: "sub"}, "closing prices in")),
+              ...R.ds.map(([name, v]) => h("div", {}, h("span", {class: "lx-count"}, v.day || "–"), h("span", {class: "sub"}, `${name.toUpperCase()} bars · ${v.saved}/${v.tickers} saved` + (v.failed && v.failed.length ? ` · ${v.failed.length} failed` : ""))))),
+            h("div", {class: "lx-cells"}, R.rows.map((r, j) => cell({...r, held: false, entry: false}, j < n2)), R.more ? h("span", {class: "sub"}, `+ ${R.more} more`) : null)];
+  } else if (i === 2) {
+    const n2 = k(0, R.rows.length), lit = R.rows.slice(0, n2), sig = lit.filter(r => r.entry && !r.held).length, held = lit.filter(r => r.held).length;
+    body = [h("div", {class: "lx-stat"}, h("div", {}, h("span", {class: "lx-count"}, String(Math.round(n2 / Math.max(1, R.rows.length) * R.total))), h("span", {class: "sub"}, "checked")),
+                                         h("div", {}, h("span", {class: "lx-count ok"}, String(sig)), h("span", {class: "sub"}, "buy signals")),
+                                         h("div", {}, h("span", {class: "lx-count"}, String(held)), h("span", {class: "sub"}, "already held"))),
+            h("div", {class: "lx-cells"}, R.rows.map((r, j) => cell(r, j < n2)), R.more ? h("span", {class: "sub"}, `+ ${R.more} more without a signal`) : null)];
+  } else if (i === 3) {
+    const n2 = k(0, LV_CHECKS.length);
+    body = [h("ol", {class: "lx-checks"}, LV_CHECKS.map((c, j) => h("li", {class: j < n2 ? null : "todo"}, c))),
+            p >= 1 ? h("p", {class: "sub mt-s"}, R.plan.stopped ? "Stopped: " + R.plan.stopped : `Plan: ${R.orders.length} order(s), invested afterwards ${Math.round((R.plan.gross_after || 0) * 100)}%.`) : null];
+  } else if (i === 4) {
+    const n2 = k(0, R.orders.length);
+    body = R.orders.length ? [h("div", {class: "lx-tickets"}, R.orders.slice(0, n2).map((o, j) => { const tk = tickerIn(o);
+              return h("button", {type: "button", class: "lx-ticket" + (/^SELL/.test(o) ? " sell" : ""), "data-key": "o" + j, ...chartAct(tk), title: tk ? "Open the chart" : null}, o.replace(/ \(.*$/, "")); })),
+            (R.plan.notes || []).length && p >= 1 ? h("ul", {class: "sub"}, R.plan.notes.slice(0, 4).map(x => h("li", {}, x))) : null]
+      : [h("p", {class: "empty"}, "No orders tonight."), (R.plan.notes || []).length ? h("ul", {class: "sub"}, R.plan.notes.slice(0, 4).map(x => h("li", {}, x))) : null];
+  } else {
+    const buys = new Set(R.orders.filter(o => /^BUY/.test(o)).map(tickerIn).filter(Boolean));
+    const ps = (lastData.positions || []).filter(x => x.stop && (buys.size ? buys.has(x.ticker) : true)).slice(0, 12), n2 = k(0, ps.length);
+    body = [ps.length ? h("ul", {class: "lx-checks"}, ps.map((x, j) => h("li", {class: j < n2 ? null : "todo"}, `${x.ticker}: stop ${px(x.stop)} · ${((x.price / x.stop - 1) * 100).toFixed(1)}% room`)))
+                      : h("p", {class: "empty"}, "No stops to set: no new sleeve positions from this run yet."),
+            p >= 1 ? h("p", {class: "sub mt-s"}, "That is one run. Press ▶ to watch it again, or ✕ to go back to live.") : null];
   }
-  return null;
+  morphInto($("lx-rp-body"), body);
 }
-$("lv").addEventListener("pointermove", e => { LV.hover = lvHit(e); $("lv").style.cursor = LV.hover ? "pointer" : "default"; });
-$("lv").addEventListener("pointerleave", () => { LV.hover = null; });
-$("lv").addEventListener("click", e => lvSelect(lvHit(e)));
-$("lv-x").addEventListener("click", () => lvSelect(null));
+$("lx-rp-intro").addEventListener("click", e => { const b = e.target.closest("[data-rp]"); if (b) lvReplay(b.dataset.rp); });
+$("lx-rp-play").addEventListener("click", () => lvPlay(!(LV.rp && LV.rp.playing)));
+$("lx-rp-stop").addEventListener("click", lvStopReplay);
+$("lx-rp-back").addEventListener("click", () => { const i = lvStepIx(), into = LV.rp.t - i * RP_STEP; lvSeek((into > 1 ? i : Math.max(0, i - 1)) * RP_STEP); });
+$("lx-rp-fwd").addEventListener("click", () => lvSeek(Math.min(RP_STEPS.length - 1, lvStepIx() + 1) * RP_STEP));
+$("lx-rp-steps").addEventListener("click", e => { const b = e.target.closest("[data-step]"); if (b) lvSeek(+b.dataset.step * RP_STEP); });
+$("lx-rp-scrub").addEventListener("input", e => { if (LV.rp) { lvPlay(false); lvSeek(e.target.value / 1000 * RP_STEPS.length * RP_STEP); } });
+$("lx-rp-speed").addEventListener("click", e => { const b = e.target.closest("[data-s]"); if (!b || !LV.rp) return; LV.rp.speed = +b.dataset.s;
+  for (const x of $("lx-rp-speed").children) x.setAttribute("aria-pressed", String(x === b)); });
+
+// ---- run feed: filter, search, click a run to see it on the timeline and in the details
+const LV_FILTERS = [["all", "All"], ["trading", "Trading"], ["problems", "Problems"], ["background", "Background"]];
+function lvFeedKeep(x) {
+  const nd = BOT2NODE(x.bot), f = LV.filter, q = LV.q.trim().toLowerCase();
+  if (f === "trading" && !LV_TRADING.has(nd)) return false;
+  if (f === "background" && LV_TRADING.has(nd)) return false;
+  if (f === "problems" && okCode(x.code)) return false;
+  return !q || (x.bot + " " + botTitle(x.bot) + " " + (x.summary || "")).toLowerCase().includes(q);
+}
+function lvFeed() {
+  const all = lvRuns().slice().reverse(), selKey = LV.run && runKey(LV.run);
+  const count = f => { const keep = LV.filter; LV.filter = f; const q = LV.q; LV.q = ""; const n2 = all.filter(lvFeedKeep).length; LV.filter = keep; LV.q = q; return n2; };
+  morphInto($("lx-ff"), LV_FILTERS.map(([f, label]) => h("button", {type: "button", "data-f": f, "aria-pressed": String(LV.filter === f), "data-key": f}, `${label} (${count(f)})`)));
+  const rows = all.filter(lvFeedKeep);
+  morphInto($("lx-feed"), rows.length ? rows.slice(0, LV.feedN).map(x => {
+    const ok = okCode(x.code), nd = BOT2NODE(x.bot);
+    return h("li", {"data-key": runKey(x)}, h("button", {type: "button", class: "lx-fr" + (ok ? "" : " bad") + (LV.fresh.has(runKey(x)) ? " new" : ""), "aria-pressed": String(runKey(x) === selKey),
+                                                          "data-bot": x.bot, "data-at": x.at},
+      h("span", {class: "lx-mono"}, x.at.slice(11, 19)), h("span", {}, (nd ? LV_NODES[nd][0] + " " : "") + botTitle(x.bot)),
+      h("span", {class: "lx-fs", title: x.summary || null}, x.summary || ""), h("span", {class: "lx-mono lx-fe"}, ok ? `✓ ${x.secs != null ? x.secs + " s" : ""}` : `✕ exit ${x.code}`)));
+  }) : [h("li", {class: "empty"}, LV.dayErr && !all.length ? "Could not load the runs: " + LV.dayErr : "No runs match.")]);
+  $("lx-more").hidden = rows.length <= LV.feedN;
+}
+$("lx-ff").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (b) { LV.filter = b.dataset.f; LV.feedN = 40; lvFeed(); } });
+$("lx-q").addEventListener("input", e => { LV.q = e.target.value; LV.feedN = 40; lvFeed(); });
+$("lx-more").addEventListener("click", () => { LV.feedN += 60; lvFeed(); });
+$("lx-feed").addEventListener("click", e => {
+  const b = e.target.closest(".lx-fr"); if (!b) return;
+  const x = lvRuns().find(r => r.bot === b.dataset.bot && r.at === b.dataset.at);
+  lvPickRun(LV.run && x && runKey(LV.run) === runKey(x) ? null : x, true);
+});
+
+// ---- details: the picked bot (and run): what it does, when, today's result, the live data it works with
 function lvSelect(id, opener = null) {
   const was = LV.sel;
-  LV.sel = id;
-  for (const b of $("lv-keys").children) b.setAttribute("aria-pressed", String(b.dataset.id === id));
-  $("lv-panel").hidden = !id; $("lv-feed").style.visibility = id ? "hidden" : "";
-  if (id) {
-    if (opener) LV.opener = opener;
-    lvBurst(id, "#ffffff", 22); lvPanel();
-    if (opener) $("lv-panel").focus({preventScroll: true});
-  } else if (was && LV.opener) { LV.opener.focus({preventScroll: true}); LV.opener = null; }
+  LV.sel = id; if (!id || (LV.run && BOT2NODE(LV.run.bot) !== id)) LV.run = null;
+  lvPaint();
+  if (id && opener) { LV.opener = opener; if (matchMedia("(max-width: 980px)").matches) $("lx-side").scrollIntoView({block: "nearest", behavior: RM.matches ? "auto" : "smooth"}); }
+  else if (!id && was && LV.opener && LV.opener.isConnected) { LV.opener.focus({preventScroll: true}); LV.opener = null; }
+}
+function lvOverview() {                         // nothing picked: the day in numbers + how to use the tab
+  const runs = lvRuns(), bad = runs.filter(x => !okCode(x.code)), trade = runs.filter(x => LV_TRADING.has(BOT2NODE(x.bot)));
+  const last = bad[bad.length - 1];
+  return [h("h3", {id: "lx-panel-h"}, LV.dayKey === (LV.live || {}).now?.slice(0, 10) ? "Today so far" : "On " + LV.dayKey),
+    h("div", {class: "lx-mini"}, h("div", {}, h("span", {class: "lx-count"}, String(runs.length)), h("span", {class: "sub"}, "runs")),
+                                 h("div", {}, h("span", {class: "lx-count"}, String(trade.length)), h("span", {class: "sub"}, "trading")),
+                                 h("div", {}, h("span", {class: "lx-count" + (bad.length ? " bad" : " ok")}, String(bad.length)), h("span", {class: "sub"}, "failed"))),
+    last ? h("button", {type: "button", class: "lx-runcard bad", style: "all:unset;display:block;cursor:pointer", "data-bot": last.bot, "data-at": last.at, id: "lx-lastbad"},
+             h("b", {}, "Last failure: "), `${last.at.slice(11, 16)} ${botTitle(last.bot)} (exit ${last.code}) ${last.summary || ""}`)
+         : h("p", {class: "what ok"}, "No failed run " + (lvIsToday() ? "today." : "that day.")),
+    h("h4", {}, "How to use this tab"),
+    h("ul", {}, h("li", {}, "Click a bot in the chain, or a dot on the timeline, to see it here."),
+      h("li", {}, "Replay acts out tonight's run with the real watchlist and plan: pause, step or scrub."),
+      h("li", {}, "◀ ▶ above the timeline step through earlier days."),
+      h("li", {}, "Esc closes the details."))];
 }
 function lvPanel() {
-  const id = LV.sel; if (!id) return;
+  const body = $("lx-panel-body"); if (!body) return;
+  const id = LV.sel;
+  if (!id) { morphInto(body, lvOverview()); const lb = $("lx-lastbad"); if (lb) lb.onclick = () => lvPickRun(lvRuns().find(r => r.bot === lb.dataset.bot && r.at === lb.dataset.at), true); return; }
   const d = lastData || {}, L = LV.live || {}, day = (L.now || d.now || "").slice(0, 10);
   const bots = (L.bots || d.bots || []).filter(b => BOT2NODE(b.name) === id);
   const row = (k, v, cls = "") => h("div", {class: "row"}, h("span", {}, k), h("span", {class: cls || null}, v));
   const go = (tab, text) => h("button", {type: "button", class: "go", "data-act": "tab", "data-tab": tab}, text);
-  const st = lvState(id), stText = {run: "RUNNING NOW", ok: "OK today", bad: "PROBLEM", idle: "not run today", replay: "replaying"}[st];
-  const out = [h("h3", {id: "lv-panel-h"}, LV_NODES[id][2] + " " + LV_NODES[id][3], h("span", {class: "pill2 " + (st === "bad" ? "bad" : st === "idle" ? "" : "ok")}, stText))];
+  const st = lvState(id, true), stText = {run: "running now", ok: "ok today", bad: "problem", idle: "not run today", hot: "replaying"}[st];
+  const out = [h("h3", {id: "lx-panel-h"}, LV_NODES[id][0] + " " + LV_NODES[id][1], h("span", {class: "pill2 " + (st === "bad" ? "bad" : st === "idle" ? "" : "ok")}, stText),
+                 h("button", {type: "button", class: "btn btn-icon lx-x", "data-act": "lvsel", "data-id": id, "aria-label": "Close details (Esc)"}, "×"))];
+  if (LV.run) { const x = LV.run, ok = okCode(x.code);
+    out.push(h("div", {class: "lx-runcard " + (ok ? "ok" : "bad")}, h("b", {}, `${botTitle(x.bot)} · ${x.at.slice(0, 10)} ${x.at.slice(11, 19)}`),
+      h("div", {class: "lx-mono"}, (x.secs != null ? x.secs + " s · " : "") + (ok ? "done" : "failed, exit " + x.code)), x.summary ? h("div", {}, x.summary) : null)); }
   const WHAT = {sched: "Windows starts it every 15 minutes. It decides from Netherlands time which bots are due and runs them one after another, each in its own process with a time limit.",
                 ibkr: "Interactive Brokers paper account (no real money), reached through IB Gateway on this PC. Orders rest here until the market opens."};
   if (WHAT[id]) out.push(h("p", {class: "what"}, WHAT[id]));
-  for (const b of bots) {                       // each bot behind this node
+  for (const b of bots) {
     const ran = (b.last || "").startsWith(day);
     out.push(h("h4", {}, b.title), h("p", {class: "what"}, b.what),
       row("When (NL)", (b.repeat ? "every tick " : "once ") + b.when + (b.needs.length ? " · after " + b.needs.join(", ") : "")),
@@ -3178,10 +3529,10 @@ function lvPanel() {
       row("Result", ran ? b.result : "not run today", !b.ok ? "bad" : ran && b.result === "done" ? "ok" : ""),
       b.summary ? h("p", {class: "what"}, "“" + b.summary + "”") : null);
   }
-  const hist = (L.history || []).filter(x => BOT2NODE(x.bot) === id).slice(0, 8);
-  if (hist.length) out.push(h("h4", {}, "Recent runs"), h("ul", {}, hist.map(x => h("li", {class: okCode(x.code) ? null : "bad"},
-    `${x.at.slice(5, 16).replace("T", " ")} ${x.bot}: ${okCode(x.code) ? "✓" : "✕ exit " + x.code} ${x.summary || ""}`))));
-  const plans = d.plans || {}, wl = d.watchlist || {};   // what this node works with right now
+  const hist = lvRuns().filter(x => BOT2NODE(x.bot) === id).slice(-8).reverse();
+  if (hist.length) out.push(h("h4", {}, "Runs on " + (lvIsToday() ? "this day" : LV.dayKey)), h("ul", {}, hist.map(x => h("li", {class: okCode(x.code) ? null : "bad"},
+    h("button", {type: "button", class: "lnk", "data-bot": x.bot, "data-at": x.at, "data-runlink": "1"}, x.at.slice(11, 16)), ` ${x.bot}: ${okCode(x.code) ? "✓" : "✕ exit " + x.code} ${x.summary || ""}`))));
+  const plans = d.plans || {}, wl = d.watchlist || {};
   if (id === "sched") {
     const sc = (d.health || {}).scheduler || {}, e = d.market ? nextEvent(d, nlNow()) : null;
     out.push(h("h4", {}, "Now"), row("Windows task", (sc.state || "?") + (sc.next ? " · next " + sc.next.slice(11, 16) : ""), sc.state === "Ready" || sc.state === "Running" ? "ok" : "warn"),
@@ -3194,7 +3545,7 @@ function lvPanel() {
   }
   if (id === "scan" || id === "trader") {
     out.push(h("h4", {}, id === "scan" ? "Signals at the last close" : "Tonight's plan (what it will send)"));
-    if (id === "scan") for (const w of Object.values(wl)) { const n = (w.rows || []).filter(r => r.entry && !r.held).length; out.push(row(w.name, `${n} signal(s) of ${(w.rows || []).length}`, n ? "ok" : "")); }
+    if (id === "scan") for (const w of Object.values(wl)) { const n2 = (w.rows || []).filter(r => r.entry && !r.held).length; out.push(row(w.name, `${n2} signal(s) of ${(w.rows || []).length}`, n2 ? "ok" : "")); }
     for (const [k, p] of Object.entries(plans)) if (p) {
       out.push(row(k === "evening" ? "EU/UK 18:15" : "US 22:15", p.stopped ? "STOP: " + p.stopped : `${p.orders.length} order(s) · invested after ${Math.round((p.gross_after || 0) * 100)}%`, p.stopped ? "bad" : "ok"));
       if (id === "trader") out.push(h("ul", {}, p.orders.slice(0, 12).map(o => { const tk = tickerIn(o), txt = o.replace(/ \(.*$/, "");
@@ -3208,16 +3559,16 @@ function lvPanel() {
     out.push(h("h4", {}, "Connection"), row("IB Gateway", (d.health || {}).gateway ? "reachable" : "NOT running", (d.health || {}).gateway ? "ok" : "bad"),
       h("h4", {}, `Orders waiting at IBKR (${pend.length})`),
       pend.length ? h("ul", {}, pend.map(p => h("li", {}, `${p.action} ${p.qty - (p.filled || 0)} ${p.ticker} (${p.book})`))) : h("p", {class: "what"}, "None. Evening-run orders wait here until the next open."),
-      h("h4", {}, `Positions (${pos.length})`), h("ul", {}, pos.map(p => h("li", {}, `${p.ticker} ${p.shares} sh · ${usd(p.value)} USD · ${pct(p.pnl)}`))),
+      h("h4", {}, `Positions (${pos.length})`), h("ul", {}, pos.map(p => h("li", {}, h("button", {type: "button", class: "lnk", ...chartAct(p.ticker)}, p.ticker), ` ${p.shares} sh · ${usd(p.value)} USD · ${pct(p.pnl)}`))),
       go("portfolio", "Open Portfolio →"));
   }
   if (id === "guard" || id === "live") {
     const ps = (d.positions || []).filter(p => p.stop);
     out.push(h("h4", {}, `Stops it looks after (${ps.length})`),
-      ps.length ? h("ul", {}, ps.map(p => h("li", {}, `${p.ticker}: stop ${px(p.stop)} · ${((p.price / p.stop - 1) * 100).toFixed(1)}% room`)))
+      ps.length ? h("ul", {}, ps.map(p => h("li", {}, h("button", {type: "button", class: "lnk", ...chartAct(p.ticker, {open: true})}, p.ticker), `: stop ${px(p.stop)} · ${((p.price / p.stop - 1) * 100).toFixed(1)}% room`)))
                 : h("p", {class: "what"}, "No sleeve positions yet, so no stops. The core has no stop: its exit is the trend switch."));
     if (id === "live" && L.heart) out.push(row("Heartbeat", `${L.heart.cycles || 0} checks · last ${(L.heart.last_cycle || "").slice(11, 19)}`,
-                                               L.heart.last_cycle && Date.now() - new Date(L.heart.last_cycle) < 180000 ? "ok" : "warn"));
+                                               L.heart.last_cycle && secsSince(L.heart.last_cycle) < 180 ? "ok" : "warn"));
   }
   if (id === "watchdog") {
     const hc = d.health_checks || {};
@@ -3244,8 +3595,12 @@ function lvPanel() {
       row("Proposals", `${ps.filter(p => p.status === "proposed").length} waiting · ${ps.length} total`),
       (sc.actions || []).length ? h("ul", {}, sc.actions.slice(0, 6).map(a => h("li", {}, a))) : null, go("strategies", "Open Strategies →"));
   }
-  morphInto($("lv-panel-body"), out);
+  morphInto(body, out);
 }
+$("lx-side").addEventListener("click", e => {
+  const b = e.target.closest("[data-runlink]"); if (!b) return;
+  lvPickRun(lvRuns().find(r => r.bot === b.dataset.bot && r.at === b.dataset.at), true);
+});
 
 // ================================================================ drill-down drawer: one ticker (held or not) or one book; redrawn live while open
 const DR = {cur: null, stack: [], opener: null, err: {}};

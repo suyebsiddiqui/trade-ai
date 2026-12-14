@@ -139,6 +139,10 @@ fn handle(ctx: &Ctx, mut s: TcpStream) {
             Ok(v) => send(&mut s, 200, dumps(&v, None).as_bytes(), JSON),
             Err(e) => send(&mut s, 500, error_body(&e).as_bytes(), JSON),
         },
+        "/api/live/day" => match dashboard::status::live_day(ctx, &query_value(&req.query, "d")) {
+            Ok(v) => send(&mut s, 200, dumps(&v, None).as_bytes(), JSON),
+            Err(e) => send(&mut s, 400, error_body(&e).as_bytes(), JSON),
+        },
         "/api/strategies" => {
             let r = tradecore::config::load_settings(&ctx.root).map_err(|e| e.to_string())
                 .and_then(|st| dashboard::status::load_state(ctx).and_then(|state| dashboard::strategies::strategies(ctx, &st, &state)));

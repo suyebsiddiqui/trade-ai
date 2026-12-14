@@ -427,6 +427,24 @@ pub fn live(ctx: &Ctx) -> Result<Value, String> {
               "heart": ctx.read("bots/live.json", json!({}))}))
 }
 
+/// /api/live/day?d=YYYY-MM-DD: every bot run of one day (default today, NL) for the Live tab's timeline,
+/// oldest first, plus the days the recent log covers so the page can step back. Read-only.
+pub fn live_day(ctx: &Ctx, day: &str) -> Result<Value, String> {
+    let now = common::now_nl();
+    let today = common::today(&now);
+    let ok = day.len() == 10 && day.bytes().enumerate().all(|(i, c)| if i == 4 || i == 7 { c == b'-' } else { c.is_ascii_digit() });
+    let day = if day.is_empty() { today.clone() } else if ok { day.to_string() } else { return Err("bad day: use YYYY-MM-DD".into()) };
+    let all = json_lines(&tail(&ctx.logs("bots/history.jsonl"), 4000))?;
+    let mut days: Vec<String> = vec![];
+    for x in &all {
+        if let Some(d) = x.get("at").and_then(|v| v.as_str()).map(|a| a.chars().take(10).collect::<String>()) {
+            if !days.contains(&d) { days.push(d); }
+        }
+    }
+    let runs: Vec<Value> = all.into_iter().filter(|x| x.get("at").and_then(|v| v.as_str()).map_or(false, |a| a.starts_with(&day))).collect();
+    Ok(json!({"now": common::iso(&now), "today": today, "day": day, "days": days, "history": runs}))
+}
+
 /// Unused helper kept for symmetry with app.read on absolute paths.
 pub fn read_abs(p: &std::path::Path) -> Option<Value> {
     read_json_file(p)
